@@ -1,4 +1,4 @@
-package ar.edu.unsam.phm.domain;
+package ar.edu.unsam.phm.domain
 
 import kotlin.math.ceil
 
