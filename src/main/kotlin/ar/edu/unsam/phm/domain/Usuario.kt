@@ -1,4 +1,4 @@
-package org.example.ar.edu.unsam.phm
+package ar.edu.unsam.phm.domain
 
 import java.time.LocalDate
 
@@ -36,8 +36,8 @@ class Publicador : TipoUsuario {
 }
 
 class LectorPublicador (
-        val tipoCombinado : List<TipoUsuario>
-    )
+    val tipoCombinado : List<TipoUsuario>
+)
     : TipoUsuario {
     // "Por el momento no tiene comportamiento asociado."
 }
