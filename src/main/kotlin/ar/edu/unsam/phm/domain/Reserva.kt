@@ -1,0 +1,49 @@
+package ar.edu.unsam.phm.domain
+
+import org.example.ar.edu.unsam.phm.Libro
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+class Reserva(
+//    val lector: Usuario,
+    val libro: Libro,
+    val fechaDesde: LocalDate,
+    val fechaHasta: LocalDate,
+) {
+    init {
+        require(!fechaHasta.isBefore(fechaDesde)){
+            "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
+        }
+    }
+
+    fun diasDeReserva(): Int {
+        return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt()
+    }
+
+    fun seSuperpone(otra: Reserva): Boolean {
+        return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
+    }
+
+    fun diasRestantes():Int{
+        return ChronoUnit.DAYS.between(LocalDate.now(), fechaHasta).toInt()
+    }
+
+    fun estaProximaAVencer(): Boolean{
+        val dias = diasRestantes()
+        return dias in 0..3
+    }
+
+//    fun calcularBiblioKarmas(): Int{
+//        val dias = diasDeReserva()
+//        return libro.calcularBiblioKarmas(dias,lector)
+//    }
+
+    fun estaActiva(): Boolean {
+        val hoy = LocalDate.now()
+        return !hoy.isBefore(fechaDesde) && !hoy.isAfter(fechaHasta)
+    }
+
+    fun estaVencida(): Boolean {
+        return LocalDate.now().isAfter(fechaHasta)
+    }
+}
