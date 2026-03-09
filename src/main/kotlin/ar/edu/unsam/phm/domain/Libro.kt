@@ -1,26 +1,24 @@
-package org.example.ar.edu.unsam.phm
+package ar.edu.unsam.phm.domain
 
-import ar.edu.unsam.phm.domain.TipoLibro
-import ar.edu.unsam.phm.domain.Genero
-import ar.edu.unsam.phm.domain.Idioma
-import ar.edu.unsam.phm.domain.EstadoLibro
 import java.time.LocalDate
 
-
 class Libro(
-    titulo: String,
-    tipo: TipoLibro,
-    descripcion: String,
-    genero: Genero,
-    autor: String,
-    cantidadPaginas: Int,
-    isbn13: String,
-    idioma: Idioma,
-    editorial: String,
-    fechaPublicacion: LocalDate,
-    estado: EstadoLibro
+    val titulo: String,
+    val tipo: TipoLibro,
+    val descripcion: String,
+    val genero: Genero,
+    val autor: String,
+    val cantidadPaginas: Int,
+    val isbn13: String,
+    val idioma: Idioma,
+    val editorial: String,
+    val fechaPublicacion: LocalDate,
+    val estado: EstadoLibro,
+    var cantidadReservas: Int = 0
 ) {
-
+    fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
+        return (dias * 5)  + tipo.calcularPlus(this, usuario)
+    }
 }
 //Los tipos de libros determinan cuántos BiblioKarmas le suman al lector. Los bibliokarmas son la unidad de scoring que pondera el nivel de lectura de un usuario. En todos los casos suma 5 bibliokarmas por cada día de reserva + un plus que depende del tipo.
 //
