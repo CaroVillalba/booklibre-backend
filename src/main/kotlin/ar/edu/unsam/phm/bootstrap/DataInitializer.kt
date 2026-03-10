@@ -7,13 +7,14 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroColeccionable
 import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
+import ar.edu.unsam.phm.domain.LibroRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 
 @Component
 class DataInitializer(
-    private val libroRepository: libroRepository,
+    private val libroRepository: LibroRepository,
 ) {
     @PostConstruct
     fun init() {
@@ -66,7 +67,7 @@ class DataInitializer(
         )
 
         libroRepository.create(
-            Libro("La tregua", LibroConDedicatoria, "Historia íntima en Montevideo", Genero.ROMANCE, "Mario Benedetti", 240, "9788420422145", Idioma.ESPANIOL, "Alianza", LocalDate.of(1960,1,1), EstadoLibro.BUENO)
+            Libro("La tregua", LibroConDedicatoria, "Historia íntima en Montevideo", Genero.ROMANCE, "Mario Benedetti", 240, "9788420422145", Idioma.ESPANOL, "Alianza", LocalDate.of(1960,1,1), EstadoLibro.BUENO)
         )
 
         libroRepository.create(
@@ -92,15 +93,15 @@ class DataInitializer(
         )
 
         libroRepository.create(
-            Libro("Don Quijote de la Mancha", LibroColeccionable, "Aventuras del caballero de la triste figura", Genero.LITERATURA_CLASICA, "Miguel de Cervantes", 863, "9780060934347", Idioma.ESPANIOL, "Harper", LocalDate.of(1605,1,16), EstadoLibro.REGULAR)
+            Libro("Don Quijote de la Mancha", LibroColeccionable, "Aventuras del caballero de la triste figura", Genero.LITERATURA, "Miguel de Cervantes", 863, "9780060934347", Idioma.ESPANOL, "Harper", LocalDate.of(1605,1,16), EstadoLibro.REGULAR)
         )
 
         libroRepository.create(
-            Libro("La Odisea", LibroColeccionable, "Viaje de regreso de Ulises", Genero.LITERATURA_CLASICA, "Homero", 500, "9780140268867", Idioma.GRIEGO, "Penguin Classics", LocalDate.of(-800,1,1), EstadoLibro.BUENO)
+            Libro("La Odisea", LibroColeccionable, "Viaje de regreso de Ulises", Genero.LITERATURA, "Homero", 500, "9780140268867", Idioma.INGLES, "Penguin Classics", LocalDate.of(-800,1,1), EstadoLibro.BUENO)
         )
 
         libroRepository.create(
-            Libro("La Ilíada", LibroColeccionable, "Historia de la guerra de Troya", Genero.LITERATURA, "Homero", 540, "9780140275360", Idioma.GRIEGO, "Penguin Classics", LocalDate.of(-750,1,1), EstadoLibro.BUENO)
+            Libro("La Ilíada", LibroColeccionable, "Historia de la guerra de Troya", Genero.LITERATURA, "Homero", 540, "9780140275360", Idioma.INGLES, "Penguin Classics", LocalDate.of(-750,1,1), EstadoLibro.BUENO)
         )
 
         libroRepository.create(

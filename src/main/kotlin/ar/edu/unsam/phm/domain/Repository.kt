@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.domain
 
 import org.springframework.stereotype.Repository
+import java.time.LocalDate
 
 //Repositorio para cada una de las entidades
 //Deberia haber una entidad global de cada tipo de repositorio, y en este se deben
@@ -54,4 +55,26 @@ class LibroRepository : InMemoryRepository<Libro>() {
         }
     }
 
+}
+
+@Repository
+class ReservaRepository : InMemoryRepository<Reserva>() {
+    override fun search(value: String): List<Reserva> {
+        return elements.values.filter { reserva ->
+            reserva.libro.titulo.contains(value, ignoreCase = true) ||
+            reserva.lector.nombre.contains(value, ignoreCase = true)
+        }
+    }
+
+    fun reservasDelLibro(libro: Libro): List<Reserva> {
+        return elements.values.filter {it.libro.id == libro.id}
+    }
+
+    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
+        return elements.values.filter{it.lector.id == usuario.id}
+    }
+
+    fun existeReservaSuperpuesta(libro:Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+        return reservasDelLibro(libro).any{it.seSuperponeConRango(desde,hasta)}
+    }
 }

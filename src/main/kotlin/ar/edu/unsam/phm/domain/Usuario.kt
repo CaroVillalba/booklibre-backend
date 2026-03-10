@@ -11,7 +11,7 @@ class Usuario (
     var tipoUsuario : TipoUsuario,
     var reservas : MutableList<Reserva>,
     var biblioKarmas : Int,
-)
+) : Entity()
 {
 
     fun reservarLibro(libro : Libro, desde : LocalDate, hasta : LocalDate) {

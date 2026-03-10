@@ -3,7 +3,7 @@ package ar.edu.unsam.phm.domain
 import java.time.LocalDate
 
 class Libro(
-    id: Int?,
+    //id: Int?,
     val titulo: String,
     val tipo: TipoLibro,
     val descripcion: String,
@@ -17,7 +17,7 @@ class Libro(
     val estado: EstadoLibro,
     var cantidadReservas: Int = 0, //length?
     val reservas: MutableList<Reserva> = mutableListOf()
-) : Entity (id){
+) : Entity (){
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
         return (dias * 5)  + tipo.calcularPlus(this, usuario)
     }
