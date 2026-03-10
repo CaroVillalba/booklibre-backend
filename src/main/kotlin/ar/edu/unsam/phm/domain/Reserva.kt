@@ -24,6 +24,10 @@ class Reserva(
         return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
     }
 
+    fun seSuperponeConRango(desde: LocalDate, hasta: LocalDate): Boolean {
+        return !(fechaHasta.isBefore(desde) || fechaDesde.isAfter(hasta))
+    }
+
     fun diasRestantes():Int{
         return ChronoUnit.DAYS.between(LocalDate.now(), fechaHasta).toInt()
     }

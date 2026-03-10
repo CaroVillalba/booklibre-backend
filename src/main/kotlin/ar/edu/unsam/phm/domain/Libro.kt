@@ -15,9 +15,18 @@ class Libro(
     val editorial: String,
     val fechaPublicacion: LocalDate,
     val estado: EstadoLibro,
-    var cantidadReservas: Int = 0
+    var cantidadReservas: Int = 0, //length?
+    val reservas: MutableList<Reserva> = mutableListOf()
 ) : Entity (id){
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
         return (dias * 5)  + tipo.calcularPlus(this, usuario)
     }
+
+    fun estaDisponible(desde: LocalDate, hasta: LocalDate): Boolean {
+        return reservas.none { reserva ->
+            reserva.seSuperponeConRango(desde, hasta)
+        }
+    }
+
+
 }
