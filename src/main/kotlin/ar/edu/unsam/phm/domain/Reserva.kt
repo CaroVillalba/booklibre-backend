@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 class Reserva(
-//    val lector: Usuario,
+    val lector: Usuario,
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,

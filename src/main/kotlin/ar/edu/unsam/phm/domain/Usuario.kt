@@ -9,7 +9,7 @@ class Usuario (
     var celular : Int,
     var ciudad : String,
     var tipoUsuario : TipoUsuario,
-    var reservas : List<Reserva>,
+    var reservas : MutableList<Reserva>,
     var biblioKarmas : Int,
 )
 {
@@ -17,7 +17,7 @@ class Usuario (
     fun reservarLibro(libro : Libro, desde : LocalDate, hasta : LocalDate) {
         val reserva = Reserva(this, libro, desde, hasta)
         reservas.add(reserva)
-        libro.calcularBiblioKarma()
+        libro.calcularBiblioKarmas(reserva.diasDeReserva(), this)
     }
 
 }
