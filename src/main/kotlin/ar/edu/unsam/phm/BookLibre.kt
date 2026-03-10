@@ -4,8 +4,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
 @SpringBootApplication
-class AlgoQuePedir
+class BookLibre
 
 fun main(args: Array<String>) {
-    runApplication<AlgoQuePedir>(*args)
+    runApplication<BookLibre>(*args)
 }
