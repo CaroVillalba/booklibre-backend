@@ -37,11 +37,6 @@ class Reserva(
         return dias in 0..3
     }
 
-    fun calcularBiblioKarmas(): Int{
-        val dias = diasDeReserva()
-        return libro.calcularBiblioKarmas(dias,lector)
-    }
-
     fun estaActiva(): Boolean {
         val hoy = LocalDate.now()
         return !hoy.isBefore(fechaDesde) && !hoy.isAfter(fechaHasta)
