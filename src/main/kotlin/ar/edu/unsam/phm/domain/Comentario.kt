@@ -1,5 +1,5 @@
 package ar.edu.unsam.phm.domain
-import org.example.ar.edu.unsam.phm.Libro
+//import org.example.ar.edu.unsam.phm.Libro
 import java.time.LocalDate
 
 class Comentario (

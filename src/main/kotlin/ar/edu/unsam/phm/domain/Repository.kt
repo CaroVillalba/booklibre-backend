@@ -44,3 +44,13 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
         return elements.values.toList()
     }
 }
+
+@Repository
+class LibroRepository : InMemoryRepository<Libro>() {
+    override fun search(value: String): List<Libro> {
+        return elements.values.filter { libro ->
+            libro.titulo.contains(value, ignoreCase = true) ||
+                    libro.autor.contains(value, ignoreCase = true)
+        }
+    }
+}
