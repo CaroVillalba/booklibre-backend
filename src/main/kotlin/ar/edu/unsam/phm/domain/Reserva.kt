@@ -9,7 +9,7 @@ class Reserva(
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
-) {
+): Entity() {
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
@@ -37,10 +37,10 @@ class Reserva(
         return dias in 0..3
     }
 
-//    fun calcularBiblioKarmas(): Int{
-//        val dias = diasDeReserva()
-//        return libro.calcularBiblioKarmas(dias,lector)
-//    }
+    fun calcularBiblioKarmas(): Int{
+        val dias = diasDeReserva()
+        return libro.calcularBiblioKarmas(dias,lector)
+    }
 
     fun estaActiva(): Boolean {
         val hoy = LocalDate.now()

@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.service
 
-import ar.edu.unsam.phm.repository.ComentarioRepository
+
+import ar.edu.unsam.phm.domain.ComentarioRepository
 import org.springframework.stereotype.Service
 
 @Service
