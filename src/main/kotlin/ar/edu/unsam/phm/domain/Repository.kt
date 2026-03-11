@@ -47,6 +47,20 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
 }
 
 @Repository
+class UsuarioRepository : InMemoryRepository<Usuario>(){
+
+    fun searchByUsername(value: String): List<Usuario>  {
+        return elements.values.filter { it.username.contains(value, ignoreCase = true) }
+    }
+
+    override fun search(value: String): List<Usuario> {
+        return searchByUsername(value)
+    }
+}
+
+
+
+@Repository
 class LibroRepository : InMemoryRepository<Libro>() {
     override fun search(value: String): List<Libro> {
         return elements.values.filter { libro ->
