@@ -23,9 +23,6 @@ class LibroController (
     private val libroService: LibroService,
     private val libroRepository: LibroRepository
 ) {
-    // GET
-    @GetMapping("/libros") //provisional
-    fun obtenerLibro() //completar
 
     // POST
     @PostMapping
