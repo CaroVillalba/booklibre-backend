@@ -47,6 +47,20 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
 }
 
 @Repository
+class UsuarioRepository : InMemoryRepository<Usuario>(){
+
+    fun searchByUsername(value: String): List<Usuario>  {
+        return elements.values.filter { it.username.contains(value, ignoreCase = true) }
+    }
+
+    override fun search(value: String): List<Usuario> {
+        return searchByUsername(value)
+    }
+}
+
+
+
+@Repository
 class LibroRepository : InMemoryRepository<Libro>() {
     override fun search(value: String): List<Libro> {
         return elements.values.filter { libro ->
@@ -55,6 +69,24 @@ class LibroRepository : InMemoryRepository<Libro>() {
         }
     }
 
+    fun searchConFiltros(
+        titulo: String?,
+        generos: List<Genero>?,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn: String?,
+        desde: LocalDate,
+        hasta: LocalDate,
+        prestadoPorUsuario: String?
+    ): List<Libro> {
+        return search(titulo ?: "")
+            .filter { generos.isNullOrEmpty() || it.genero in generos }
+            .filter { paginasMin == null || it.cantidadPaginas >= paginasMin }
+            .filter { paginasMax == null || it.cantidadPaginas <= paginasMax }
+            .filter { isbn.isNullOrBlank() || it.isbn13.contains(isbn, ignoreCase = true) }
+            .filter { it.estaDisponible(desde, hasta) }
+            .filter { prestadoPorUsuario.isNullOrBlank() || it.reservas.any { r -> r.lector.nombre == prestadoPorUsuario } }
+    }
 }
 
 @Repository

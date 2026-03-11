@@ -1,6 +1,10 @@
 package ar.edu.unsam.phm.dto
 
+import ar.edu.unsam.phm.domain.Libro
+import java.time.LocalDate
+
 data class LibroDTO(
+    val id: Int?,
     val titulo: String,
     val tipo: String,
     val descripcion: String,

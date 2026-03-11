@@ -27,6 +27,4 @@ class Libro(
             reserva.seSuperponeConRango(desde, hasta)
         }
     }
-
-
 }
