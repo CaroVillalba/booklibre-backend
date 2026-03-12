@@ -4,18 +4,17 @@ import java.time.LocalDate
 
 class Libro(
     //id: Int?,
-    val titulo: String,
+    var titulo: String,
     val tipo: TipoLibro,
-    val descripcion: String,
-    val genero: Genero,
-    val autor: String,
-    val cantidadPaginas: Int,
-    val isbn13: String,
-    val idioma: Idioma,
-    val editorial: String,
-    val fechaPublicacion: LocalDate,
-    val estado: EstadoLibro,
-    var cantidadReservas: Int = 0, //length?
+    var descripcion: String,
+    var genero: Genero,
+    var autor: String,
+    var cantidadPaginas: Int,
+    var isbn13: String,
+    var idioma: Idioma,
+    var editorial: String,
+    var fechaPublicacion: LocalDate,
+    var estado: EstadoLibro,
     val reservas: MutableList<Reserva> = mutableListOf()
 ) : Entity (){
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {

@@ -17,7 +17,7 @@ class Reserva(
     }
 
     fun diasDeReserva(): Int {
-        return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt()
+        return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
     }
 
     fun seSuperpone(otra: Reserva): Boolean {
@@ -34,12 +34,7 @@ class Reserva(
 
     fun estaProximaAVencer(): Boolean{
         val dias = diasRestantes()
-        return dias in 0..3
-    }
-
-    fun calcularBiblioKarmas(): Int{
-        val dias = diasDeReserva()
-        return libro.calcularBiblioKarmas(dias,lector)
+        return dias in 0..2
     }
 
     fun estaActiva(): Boolean {
@@ -50,4 +45,5 @@ class Reserva(
     fun estaVencida(): Boolean {
         return LocalDate.now().isAfter(fechaHasta)
     }
+
 }
