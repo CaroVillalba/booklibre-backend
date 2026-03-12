@@ -15,7 +15,6 @@ class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    var cantidadReservas: Int = 0, //length?
     val reservas: MutableList<Reserva> = mutableListOf()
 ) : Entity (){
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {

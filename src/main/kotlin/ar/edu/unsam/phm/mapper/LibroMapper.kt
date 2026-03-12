@@ -16,6 +16,7 @@ import java.time.LocalDate
 object LibroMapper {
     fun toDTO(libro: Libro): LibroDTO {
         return LibroDTO(
+            libro.id,
             libro.titulo,
             libro.toDTO(),
             libro.descripcion,
