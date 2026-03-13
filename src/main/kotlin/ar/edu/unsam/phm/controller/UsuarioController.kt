@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/v1/users")
 @CrossOrigin(origins = [
-    "http://localhost:5173",
-    "http://localhost:5174"
+    "http://localhost:5173"
 ])
 class UsuarioController( private val usuarioService: UsuarioService) {
 

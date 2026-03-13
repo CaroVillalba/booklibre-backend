@@ -15,7 +15,7 @@ object LibroComun : TipoLibro {
 
 object LibroConDedicatoria : TipoLibro {
     override fun calcularPlus(libro: Libro, usuario: Usuario): Int {
-        return 200 + (10 * libro.cantidadReservas)
+        return 200 + (10 * libro.reservas.size)
     }
 }
 
@@ -25,3 +25,5 @@ object LibroColeccionable : TipoLibro {
         return quintaParte + libro.cantidadPaginas
     }
 }
+
+//hacerlo con herencia -- template

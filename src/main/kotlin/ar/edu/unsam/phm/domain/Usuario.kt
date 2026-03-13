@@ -13,14 +13,24 @@ class Usuario (
     var biblioKarmas : Int,
 ) : Entity()
 {
+    fun reservarLibro(libro : Libro, desde : LocalDate, hasta : LocalDate): Reserva {
+        require(libro.estaDisponible(desde, hasta)) {
+            "El libro no está disponible en ese rango de fechas"
+        }
 
-    fun reservarLibro(libro : Libro, desde : LocalDate, hasta : LocalDate) {
         val reserva = Reserva(this, libro, desde, hasta)
+
         reservas.add(reserva)
-        libro.calcularBiblioKarmas(reserva.diasDeReserva(), this)
+        libro.reservas.add(reserva)
+        val karmas = libro.calcularBiblioKarmas(reserva.diasDeReserva(), this)
+        biblioKarmas += karmas
+
+        return reserva
     }
 
 }
+
+//implementar ENUM acá:
 
 interface TipoUsuario{
     // "Por el momento no tiene comportamiento asociado."
