@@ -43,7 +43,8 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    val reservas: MutableList<Reserva> = mutableListOf()
+    val reservas: MutableList<Reserva> = mutableListOf(),
+    open val tipo: String = "ABSTRACT"
 ) : Entity() {
 
     // Template Method: el algoritmo general está acá
@@ -72,7 +73,8 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: java.time.LocalDate,
     estado: EstadoLibro,
-    reservas: MutableList<Reserva> = mutableListOf()
+    reservas: MutableList<Reserva> = mutableListOf(),
+    override val tipo: String = "COMUN"
 ) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, reservas) {
 
     override fun calcularPlus(usuario: Usuario): Int {
@@ -92,7 +94,8 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: java.time.LocalDate,
     estado: EstadoLibro,
-    reservas: MutableList<Reserva> = mutableListOf()
+    reservas: MutableList<Reserva> = mutableListOf(),
+    override val tipo: String = "DEDICATORIA"
 ) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, reservas) {
 
     override fun calcularPlus(usuario: Usuario): Int {
@@ -111,7 +114,8 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: java.time.LocalDate,
     estado: EstadoLibro,
-    reservas: MutableList<Reserva> = mutableListOf()
+    reservas: MutableList<Reserva> = mutableListOf(),
+    override val tipo: String = "COLECCIONABLE"
 ) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, reservas) {
 
     override fun calcularPlus(usuario: Usuario): Int {
