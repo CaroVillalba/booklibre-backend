@@ -25,3 +25,5 @@ object LibroColeccionable : TipoLibro {
         return quintaParte + libro.cantidadPaginas
     }
 }
+
+//hacerlo con herencia -- template

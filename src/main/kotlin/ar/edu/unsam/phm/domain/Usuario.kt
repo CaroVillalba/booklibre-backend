@@ -30,6 +30,8 @@ class Usuario (
 
 }
 
+//implementar ENUM acá:
+
 interface TipoUsuario{
     // "Por el momento no tiene comportamiento asociado."
 }
