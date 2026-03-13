@@ -1,0 +1,23 @@
+package ar.edu.unsam.phm.service
+
+import ar.edu.unsam.phm.domain.Lector
+import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.RegisterUserDTO
+import org.springframework.stereotype.Service
+
+@Service
+class AuthService (private val usuarioRepository: UsuarioRepository) {
+    fun register(userDto: RegisterUserDTO) {
+        usuarioRepository.create(Usuario(
+            userDto.nombre,
+            "",
+            userDto.email,
+            0,
+            "",
+            Lector(),
+            mutableListOf<Reserva>(),
+            0))
+    }
+}

@@ -17,8 +17,7 @@ class Libro(
     val estado: EstadoLibro,
     var cantidadReservas: Int = 0, //length?
     val reservas: MutableList<Reserva> = mutableListOf(),
-    id: Int
-): Entity (id) {
+): Entity () {
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
         return (dias * 5)  + tipo.calcularPlus(this, usuario)
     }
