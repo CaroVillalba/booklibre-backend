@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.domain
 
 import kotlin.math.ceil
@@ -26,4 +27,4 @@ object LibroColeccionable : TipoLibro {
     }
 }
 
-//hacerlo con herencia -- template
+//hacerlo con herencia -- template*/

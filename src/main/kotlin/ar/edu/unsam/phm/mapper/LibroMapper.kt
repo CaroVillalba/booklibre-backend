@@ -7,7 +7,6 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroColeccionable
 import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
-import ar.edu.unsam.phm.domain.TipoLibro
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
@@ -18,7 +17,7 @@ object LibroMapper {
         return LibroDTO(
             libro.id,
             libro.titulo,
-            libro.toDTO(),
+            libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
             libro.autor,
@@ -31,41 +30,64 @@ object LibroMapper {
         )
     }
 
-    private fun Libro.toDTO(): String =
-        when (tipo) {
-            LibroComun -> "COMUN"
-            LibroConDedicatoria -> "DEDICATORIA"
-            LibroColeccionable -> "COLECCIONABLE"
-            else -> throw TipoLibroDesconocidoException("El tipo de libro $tipo no es reconocido por el sistema")
+    private fun Libro.tipoToDTO(): String =
+        when (this) {
+            is LibroComun -> "COMUN"
+            is LibroConDedicatoria -> "DEDICATORIA"
+            is LibroColeccionable -> "COLECCIONABLE"
+            else -> throw TipoLibroDesconocidoException("El tipo de libro ${this::class.simpleName} no es reconocido por el sistema")
         }
 
     fun toEntity(dto: LibroDTO): Libro {
         validarDTO(dto)
 
-        return Libro(
-            dto.titulo,
-            tipoLibroDesdeDTO(dto.tipo),
-            dto.descripcion,
-            Genero.valueOf(dto.genero),
-            dto.autor,
-            dto.cantidadPaginas,
-            dto.isbn13,
-            Idioma.valueOf(dto.idioma),
-            dto.editorial,
-            LocalDate.parse(dto.fechaPublicacion),
-            EstadoLibro.valueOf(dto.estado)
-        )
+        val genero = Genero.valueOf(dto.genero)
+        val idioma = Idioma.valueOf(dto.idioma)
+        val fechaPublicacion = LocalDate.parse(dto.fechaPublicacion)
+        val estado = EstadoLibro.valueOf(dto.estado)
+
+        return when (dto.tipo) {
+            "COMUN" -> LibroComun(
+                dto.titulo,
+                dto.descripcion,
+                genero,
+                dto.autor,
+                dto.cantidadPaginas,
+                dto.isbn13,
+                idioma,
+                dto.editorial,
+                fechaPublicacion,
+                estado
+            )
+            "DEDICATORIA" -> LibroConDedicatoria(
+                dto.titulo,
+                dto.descripcion,
+                genero,
+                dto.autor,
+                dto.cantidadPaginas,
+                dto.isbn13,
+                idioma,
+                dto.editorial,
+                fechaPublicacion,
+                estado
+            )
+            "COLECCIONABLE" -> LibroColeccionable(
+                dto.titulo,
+                dto.descripcion,
+                genero,
+                dto.autor,
+                dto.cantidadPaginas,
+                dto.isbn13,
+                idioma,
+                dto.editorial,
+                fechaPublicacion,
+                estado
+            )
+            else -> throw TipoLibroDesconocidoException(dto.tipo)
+        }
     }
 
-    private fun tipoLibroDesdeDTO(tipo: String): TipoLibro =
-        when (tipo) {
-            "COMUN" -> LibroComun
-            "DEDICATORIA" -> LibroConDedicatoria
-            "COLECCIONABLE" -> LibroColeccionable
-            else -> throw TipoLibroDesconocidoException(tipo)
-        }
-
-    fun updateEntity(dto: LibroDTO, existente: Libro) : Libro {
+    fun updateEntity(dto: LibroDTO, existente: Libro): Libro {
         validarDTO(dto)
 
         existente.titulo = dto.titulo
