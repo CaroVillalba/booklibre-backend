@@ -3,9 +3,9 @@ package ar.edu.unsam.phm.domain
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 
-//Repositorio para cada una de las entidades
-//Deberia haber una entidad global de cada tipo de repositorio, y en este se deben
-//guardar todas las entidades disponibles.
+// Repositorio para cada una de las entidades.
+// Deberia haber una entidad global de cada tipo de repositorio, y en este se deben
+// guardar todas las entidades disponibles.
 abstract class InMemoryRepository<T: Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
@@ -44,12 +44,16 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
     override fun search(value: String): List<Comentario> {
         return elements.values.toList()
     }
+
+    fun comentariosDelLibro(libro: Libro): List<Comentario> {
+        return elements.values.filter { it.libro.id == libro.id }
+    }
 }
 
 @Repository
-class UsuarioRepository : InMemoryRepository<Usuario>(){
+class UsuarioRepository : InMemoryRepository<Usuario>() {
 
-    fun searchByUsername(value: String): List<Usuario>  {
+    fun searchByUsername(value: String): List<Usuario> {
         return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
     }
 
@@ -60,6 +64,7 @@ class UsuarioRepository : InMemoryRepository<Usuario>(){
 
 @Repository
 class LibroRepository : InMemoryRepository<Libro>() {
+
     override fun search(value: String): List<Libro> {
         return elements.values.filter { libro ->
             libro.titulo.contains(value, ignoreCase = true) ||
@@ -67,44 +72,56 @@ class LibroRepository : InMemoryRepository<Libro>() {
         }
     }
 
+    // La disponibilidad y el filtro por usuario prestador se delegan al llamador
+    // (LibroService), que tiene acceso a ReservaRepository. El repositorio solo
+    // filtra por los atributos propios del libro.
     fun searchConFiltros(
         titulo: String?,
         generos: List<Genero>?,
         paginasMin: Int?,
         paginasMax: Int?,
-        isbn: String?,
-        desde: LocalDate,
-        hasta: LocalDate,
-        prestadoPorUsuario: String?
+        isbn: String?
     ): List<Libro> {
         return search(titulo ?: "")
             .filter { generos.isNullOrEmpty() || it.genero in generos }
             .filter { paginasMin == null || it.cantidadPaginas >= paginasMin }
             .filter { paginasMax == null || it.cantidadPaginas <= paginasMax }
             .filter { isbn.isNullOrBlank() || it.isbn13.contains(isbn, ignoreCase = true) }
-            .filter { it.estaDisponible(desde, hasta) }
-            .filter { prestadoPorUsuario.isNullOrBlank() || it.reservas.any { r -> r.lector.nombre == prestadoPorUsuario } }
+    }
+
+    fun librosDeDuenio(usuario: Usuario): List<Libro> {
+        return elements.values.filter { it.duenio.id == usuario.id }
     }
 }
 
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
+
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->
             reserva.libro.titulo.contains(value, ignoreCase = true) ||
-            reserva.lector.nombre.contains(value, ignoreCase = true)
+                    reserva.lector.nombre.contains(value, ignoreCase = true)
         }
     }
 
     fun reservasDelLibro(libro: Libro): List<Reserva> {
-        return elements.values.filter {it.libro.id == libro.id}
+        return elements.values.filter { it.libro.id == libro.id }
     }
 
     fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
-        return elements.values.filter{it.lector.id == usuario.id}
+        return elements.values.filter { it.lector.id == usuario.id }
     }
 
-    fun existeReservaSuperpuesta(libro:Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return reservasDelLibro(libro).any{it.seSuperponeConRango(desde,hasta)}
+    // Reservas de libros cuyo dueño es el usuario (préstamos recibidos por él)
+    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
+        return elements.values.filter { it.libro.duenio.id == usuario.id }
+    }
+
+    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
+    }
+
+    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+        return !existeReservaSuperpuesta(libro, desde, hasta)
     }
 }
