@@ -27,28 +27,10 @@ class Usuario (
 
         return reserva
     }
-
 }
 
-//implementar ENUM acá:
-
-interface TipoUsuario{
-    // "Por el momento no tiene comportamiento asociado."
+enum class TipoUsuario {
+    LECTOR,
+    PUBLICADOR,
+    LECTOR_PUBLICADOR
 }
-
-class Lector : TipoUsuario {
-    // "Por el momento no tiene comportamiento asociado."
-}
-
-
-class Publicador : TipoUsuario {
-    // "Por el momento no tiene comportamiento asociado."
-}
-
-class LectorPublicador (
-    val tipoCombinado : List<TipoUsuario>
-)
-    : TipoUsuario {
-    // "Por el momento no tiene comportamiento asociado."
-}
-
