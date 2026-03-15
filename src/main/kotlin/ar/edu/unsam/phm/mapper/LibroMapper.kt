@@ -29,7 +29,8 @@ object LibroMapper {
             libro.editorial,
             libro.fechaPublicacion.toString(),
             libro.estado.name,
-            libro.duenio.id
+            libro.duenio.id,
+            libro.duenio.nombre       // <-- nuevo campo
         )
     }
 
@@ -41,8 +42,6 @@ object LibroMapper {
             else -> throw TipoLibroDesconocidoException("El tipo de libro ${this::class.simpleName} no es reconocido")
         }
 
-    // duenio se resuelve en el controller a partir del usuario logueado,
-    // no viene dentro del DTO
     fun toEntity(dto: LibroDTO, duenio: Usuario): Libro {
         validarDTO(dto)
 
