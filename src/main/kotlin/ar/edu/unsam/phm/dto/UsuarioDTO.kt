@@ -11,6 +11,5 @@ data class UsuarioDTO (
         var celular : Int,
         var ciudad : String,
         var tipoUsuario : TipoUsuario,
-        var reservas : MutableList<Reserva>,
         var biblioKarmas : Int,
 )
