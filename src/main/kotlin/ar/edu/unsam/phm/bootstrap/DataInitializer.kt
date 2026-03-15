@@ -1,18 +1,6 @@
 package ar.edu.unsam.phm.bootstrap
 
-import ar.edu.unsam.phm.domain.EstadoLibro
-import ar.edu.unsam.phm.domain.Genero
-import ar.edu.unsam.phm.domain.Idioma
-import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.LibroColeccionable
-import ar.edu.unsam.phm.domain.LibroComun
-import ar.edu.unsam.phm.domain.LibroConDedicatoria
-import ar.edu.unsam.phm.domain.LibroRepository
-import ar.edu.unsam.phm.domain.Reserva
-import ar.edu.unsam.phm.domain.ReservaRepository
-import ar.edu.unsam.phm.domain.TipoUsuario
-import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.domain.*
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
@@ -23,6 +11,7 @@ class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
     private val reservaRepository: ReservaRepository,
+    private val comentarioRepository: ComentarioRepository,
 ) {
     @PostConstruct
     fun init() {
@@ -95,5 +84,27 @@ class DataInitializer(
         val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
         reservaRepository.create(reserva1)
 
+        //------------------------ RESEÑAS ------------------------
+        val reseñaDune = Comentario(5, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos, libro1)
+
+        val reseña1984 = Comentario(5, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura, libro2)
+
+        val reseñaDiseno = Comentario(5, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), marcos, libro6)
+
+        val reseñaExtranjero = Comentario(4, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2), ana, libro14)
+
+        val reseñaOrgullo = Comentario(5, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3), sofia, libro10)
+
+        val reseñaQuijote = Comentario(5, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), pablo, libro20)
+
+        val reseñaAM = Comentario(4, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), carlos, libro27)
+
+        comentarioRepository.create(reseñaDune)
+        comentarioRepository.create(reseña1984)
+        comentarioRepository.create(reseñaDiseno)
+        comentarioRepository.create(reseñaExtranjero)
+        comentarioRepository.create(reseñaOrgullo)
+        comentarioRepository.create(reseñaQuijote)
+        comentarioRepository.create(reseñaAM)
     }
 }
