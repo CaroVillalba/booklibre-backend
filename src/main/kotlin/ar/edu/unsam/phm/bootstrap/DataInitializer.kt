@@ -3,24 +3,31 @@ package ar.edu.unsam.phm.bootstrap
 import ar.edu.unsam.phm.domain.EstadoLibro
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Idioma
+import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroColeccionable
 import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
 import ar.edu.unsam.phm.domain.LibroRepository
+import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
+import java.time.temporal.TemporalQueries.localDate
 
 @Component
 class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
+    private val reservaRepository: ReservaRepository,
 ) {
     @PostConstruct
     fun init() {
+
+        //Agregar las reservas Y comentarios
 
         // ----------------------- USUARIOS ------------------------------------
         val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", 1123456789, "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345)
@@ -79,5 +86,12 @@ class DataInitializer(
         libroRepository.create(LibroColeccionable("Pensar con tipos", "Guía esencial de tipografía para diseñadores", Genero.DISENO, "Ellen Lupton", 224, "9781568989693", Idioma.INGLES, "Princeton Architectural Press", LocalDate.of(2010, 6, 1), EstadoLibro.BUENO, marcos))
         // Ana
         libroRepository.create(LibroColeccionable("No tengo boca y debo gritar", "Relato de ciencia ficción donde una supercomputadora tortura a los últimos humanos", Genero.CIENCIA_FICCION, "Harlan Ellison", 11, "9781491515846", Idioma.INGLES, "Open Road Media", LocalDate.of(1967, 3, 1), EstadoLibro.MUY_BUENO, ana))
+
+        val libro1 = LibroConDedicatoria("Herbert West–Reanimador BR", "Relato de terror sobre un científico obsesionado con devolver la vida a los muertos", Genero.CIENCIA_FICCION, "H. P. Lovecraft", 120, "9788498009231", Idioma.PORTUGUES, "Home Brew Press", LocalDate.of(1922, 2, 1), EstadoLibro.EXCELENTE, pablo)
+        libroRepository.create(libro1)
+
+        val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
+        reservaRepository.create(reserva1)
+
     }
 }
