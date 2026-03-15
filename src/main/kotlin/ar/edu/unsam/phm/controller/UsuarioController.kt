@@ -8,13 +8,19 @@ import org.springframework.web.bind.annotation.*
 
 
 @RestController
-@RequestMapping("/v1/local")
+@RequestMapping("/v1/users")
 @CrossOrigin(origins = [
     "http://localhost:5173"
 ])
 class UsuarioController( private val usuarioService: UsuarioService) {
 
-    @GetMapping("/usuarios/{id}")
+    @GetMapping()
+    fun getUsuarios(): ResponseEntity<List<UsuarioDTO>> {
+        val usuarios = usuarioService.getUsuarios()
+        return ResponseEntity.ok(usuarios.map{ UsuarioMapper.toDTO(it) })
+    }
+
+    @GetMapping("/{id}")
     fun getUsuarioPorId(@PathVariable id: Int): ResponseEntity<UsuarioDTO> {
         val usuario = usuarioService.getUsuarioPorId(id)
         return ResponseEntity.ok(UsuarioMapper.toDTO(usuario))
