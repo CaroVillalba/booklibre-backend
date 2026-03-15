@@ -2,7 +2,6 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
-import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
 import org.springframework.format.annotation.DateTimeFormat
@@ -36,14 +35,14 @@ class LibroController(
         @RequestParam(required = false) prestadoPorUsuario: String?
     ): List<LibroDTO> {
         return libroService.buscarLibros(
-            titulo = titulo,
-            generos = generos?.split(",")?.map { it.trim() },
-            paginasMin = paginasMin,
-            paginasMax = paginasMax,
-            isbn = isbn,
-            desde = desde,
-            hasta = hasta,
-            prestadoPorUsuario = prestadoPorUsuario
+            titulo,
+            generos?.split(",")?.map { it.trim() },
+            paginasMin,
+            paginasMax,
+            isbn,
+            desde,
+            hasta,
+            prestadoPorUsuario
         ).map { LibroMapper.toDTO(it) }
     }
 
