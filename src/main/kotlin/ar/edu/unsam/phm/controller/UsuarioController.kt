@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.UsuarioDTO
+import ar.edu.unsam.phm.dto.UsuarioEstadisticasDTO
 import ar.edu.unsam.phm.mapper.UsuarioMapper
 import ar.edu.unsam.phm.service.UsuarioService
 import org.springframework.http.ResponseEntity
@@ -31,6 +32,11 @@ class UsuarioController( private val usuarioService: UsuarioService) {
         val usuarioExistente = usuarioService.getUsuarioPorId(dto.id?: throw IllegalArgumentException("ID de usuario es requerido"))
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente, dto)
         usuarioService.actualizarUsuario(usuarioActualizado)
+    }
+
+    @GetMapping("/{id}/estadisticas")
+    fun getEstadisticasUsuario(@PathVariable id: Int): ResponseEntity<UsuarioEstadisticasDTO> {
+        return ResponseEntity.ok(usuarioService.getEstadisticasUsuario(id))
     }
 
 }

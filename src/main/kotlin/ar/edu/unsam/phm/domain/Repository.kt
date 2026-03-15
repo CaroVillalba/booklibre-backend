@@ -124,4 +124,12 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
     fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
         return !existeReservaSuperpuesta(libro, desde, hasta)
     }
+
+    fun cantidadReservasDuenio(duenioId:Int):Int{
+        return elements.values.count { it.libro.duenio.id == duenioId }
+    }
+
+    fun cantidadReservasDelUsuario(lectorId:Int): Int{
+        return elements.values.count { it.lector.id == lectorId}
+    }
 }
