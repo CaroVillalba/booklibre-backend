@@ -72,17 +72,17 @@ class DataInitializer(
 
         // ----------------------- LIBROS COLECCIONABLES -----------------------
         // Pablo tiene la mayoría de los coleccionables (es coleccionista)
-        val libro19 = LibroColeccionable("", "Herbert West–Reanimador","Relato de terror",Genero.CIENCIA_FICCION,"H. P. Lovecraft",120,"9788498009231",Idioma.INGLES,"Home Brew Press",LocalDate.of(1922,2,1),EstadoLibro.EXCELENTE,pablo)
-        val libro20 = LibroColeccionable("", "Don Quijote de la Mancha","Aventuras del caballero",Genero.LITERATURA,"Miguel de Cervantes",863,"9780060934347",Idioma.ESPANOL,"Harper",LocalDate.of(1605,1,16),EstadoLibro.REGULAR,pablo)
-        val libro21 = LibroColeccionable("", "La Odisea","Viaje de Ulises",Genero.LITERATURA,"Homero",500,"9780140268867",Idioma.INGLES,"Blackie Books",LocalDate.of(-800,1,1),EstadoLibro.BUENO,pablo)
-        val libro22 = LibroColeccionable("", "La Ilíada","Guerra de Troya",Genero.LITERATURA,"Homero",540,"9780140275360",Idioma.INGLES,"Penguin Classics",LocalDate.of(-750,1,1),EstadoLibro.BUENO,pablo)
-        val libro23 = LibroColeccionable("", "Los Miserables","Historia social francesa",Genero.DRAMA,"Victor Hugo",1232,"9780451419439",Idioma.FRANCES,"A. Lacroix",LocalDate.of(1862,1,1),EstadoLibro.REGULAR,pablo)
-        val libro24 = LibroColeccionable("", "Cuando las Gaviotas Lloran","Novela de misterio",Genero.DRAMA,"Ryukishi07",1200,"9784861821912",Idioma.PORTUGUES,"Alchemist",LocalDate.of(2007,8,17),EstadoLibro.EXCELENTE,pablo)
+        val libro19 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/3f/5f/3f5ff08715043ce997f5791db8b30e95.jpg", "Herbert West–Reanimador","Relato de terror",Genero.CIENCIA_FICCION,"H. P. Lovecraft",120,"9788498009231",Idioma.INGLES,"Home Brew Press",LocalDate.of(1922,2,1),EstadoLibro.EXCELENTE,pablo)
+        val libro20 = LibroColeccionable("https://www.elejandria.com/covers/Don_Quijote_de_la_Mancha-Cervantes_Miguel-md.png", "Don Quijote de la Mancha","Aventuras del caballero",Genero.LITERATURA,"Miguel de Cervantes",863,"9780060934347",Idioma.ESPANOL,"Harper",LocalDate.of(1605,1,16),EstadoLibro.REGULAR,pablo)
+        val libro21 = LibroColeccionable("https://www.loqueleo.com/do/uploads/2021/08/resized/800_portada-la-odisea.jpg", "La Odisea","Viaje de Ulises",Genero.LITERATURA,"Homero",500,"9780140268867",Idioma.INGLES,"Blackie Books",LocalDate.of(-800,1,1),EstadoLibro.BUENO,pablo)
+        val libro22 = LibroColeccionable("https://www.elejandria.com/covers/La_Iliada-Homero-md.png", "La Ilíada","Guerra de Troya",Genero.LITERATURA,"Homero",540,"9780140275360",Idioma.INGLES,"Penguin Classics",LocalDate.of(-750,1,1),EstadoLibro.BUENO,pablo)
+        val libro23 = LibroColeccionable("https://static.wikia.nocookie.net/biblioteca-virtual-de-literatura/images/2/24/Los_miserables.jpg/revision/latest?cb=20180605014720&path-prefix=es", "Los Miserables","Historia social francesa",Genero.DRAMA,"Victor Hugo",1232,"9780451419439",Idioma.FRANCES,"A. Lacroix",LocalDate.of(1862,1,1),EstadoLibro.REGULAR,pablo)
+        val libro24 = LibroColeccionable("https://m.media-amazon.com/images/I/41R6ZuZOvDL._SY445_SX342_QL70_FMwebp_.jpg", "Cuando las Gaviotas Lloran","Novela de misterio",Genero.DRAMA,"Ryukishi07",1200,"9784861821912",Idioma.PORTUGUES,"Alchemist",LocalDate.of(2007,8,17),EstadoLibro.EXCELENTE,pablo)
         // Marcos tiene los coleccionables de diseño
-        val libro25 = LibroColeccionable("", "No me hagas pensar","Libro de usabilidad",Genero.DISENO,"Steve Krug",216,"9780321965516",Idioma.INGLES,"New Riders",LocalDate.of(2013,1,1),EstadoLibro.MALO,marcos)
-        val libro26 = LibroColeccionable("", "Pensar con tipos","Guía de tipografía",Genero.DISENO,"Ellen Lupton",224,"9781568989693",Idioma.INGLES,"Princeton Architectural Press",LocalDate.of(2010,6,1),EstadoLibro.BUENO,marcos)
+        val libro25 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/f8/24/f824e7c4b1f395640405b337467ce138.jpg", "No me hagas pensar","Libro de usabilidad",Genero.DISENO,"Steve Krug",216,"9780321965516",Idioma.INGLES,"New Riders",LocalDate.of(2013,1,1),EstadoLibro.MALO,marcos)
+        val libro26 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/da/1b/da1b2246341aab20f0eb22c52cba3a29.jpg", "Pensar con tipos","Guía de tipografía",Genero.DISENO,"Ellen Lupton",224,"9781568989693",Idioma.INGLES,"Princeton Architectural Press",LocalDate.of(2010,6,1),EstadoLibro.BUENO,marcos)
         // Ana
-        val libro27 = LibroColeccionable("", "No tengo boca y debo gritar","Relato de sci-fi oscuro",Genero.CIENCIA_FICCION,"Harlan Ellison",11,"9781491515846",Idioma.INGLES,"Open Road Media",LocalDate.of(1967,3,1),EstadoLibro.MUY_BUENO,ana)
+        val libro27 = LibroColeccionable("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7ZHPtvzGtZWcHFR3Ub9bWVfgSAuBdFQ0dOY_R6vCvB99IB0KXxwseXRQk5vXu7S4lTR75mMfZlibmosQlsMZ5uxSeew8bEfZfNy1-5i_Yy4l3K1ACsQwFzTMCX9vFyGugk44h4oqct2A/s1600/Cover.jpg", "No tengo boca y debo gritar","Relato de sci-fi oscuro",Genero.CIENCIA_FICCION,"Harlan Ellison",11,"9781491515846",Idioma.INGLES,"Open Road Media",LocalDate.of(1967,3,1),EstadoLibro.MUY_BUENO,ana)
 
         listOf(
             libro1, libro2, libro3, libro4, libro5, libro6, libro7, libro8, libro9,
