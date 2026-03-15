@@ -58,17 +58,17 @@ class DataInitializer(
 
         // ----------------------- LIBROS CON DEDICATORIA ----------------------
         // Sofía tiene los de romance y drama
-        val libro10 = LibroConDedicatoria("", "Orgullo y Prejuicio","Clásico romance inglés",Genero.ROMANCE,"Jane Austen",432,"9780141439518",Idioma.INGLES,"Penguin Classics",LocalDate.of(1813,1,28),EstadoLibro.BUENO,sofia)
-        val libro11 = LibroConDedicatoria("", "La tregua","Historia íntima en Montevideo",Genero.ROMANCE,"Mario Benedetti",240,"9788420422145",Idioma.ESPANOL,"Alianza",LocalDate.of(1960,1,1),EstadoLibro.BUENO,sofia)
-        val libro12 = LibroConDedicatoria("", "Eso","Novela de terror sobre un ente",Genero.DRAMA,"Stephen King",1138,"9781501142970",Idioma.INGLES,"Viking Press",LocalDate.of(1986,9,15),EstadoLibro.MUY_BUENO,sofia)
+        val libro10 = LibroConDedicatoria("https://acdn-us.mitiendanube.com/stores/004/088/117/products/577666-1905950e1b6372b15917273704306206-1024-1024.webp", "Orgullo y Prejuicio","Clásico romance inglés",Genero.ROMANCE,"Jane Austen",432,"9780141439518",Idioma.INGLES,"Penguin Classics",LocalDate.of(1813,1,28),EstadoLibro.BUENO,sofia)
+        val libro11 = LibroConDedicatoria("https://images.cdn1.buscalibre.com/fit-in/360x360/0b/3b/0b3b5778165bc3dad053eac37ee0ebb7.jpg", "La tregua","Historia íntima en Montevideo",Genero.ROMANCE,"Mario Benedetti",240,"9788420422145",Idioma.ESPANOL,"Alianza",LocalDate.of(1960,1,1),EstadoLibro.BUENO,sofia)
+        val libro12 = LibroConDedicatoria("https://images.cdn1.buscalibre.com/fit-in/360x360/75/1a/751a104ecc4eb34bf44886a31af7fa9d.jpg", "Eso","Novela de terror sobre un ente",Genero.DRAMA,"Stephen King",1138,"9781501142970",Idioma.INGLES,"Viking Press",LocalDate.of(1986,9,15),EstadoLibro.MUY_BUENO,sofia)
         // Carlos
-        val libro13 = LibroConDedicatoria("", "Cien años de soledad","Historia de la familia Buendía",Genero.DRAMA,"Gabriel García Márquez",417,"9780307474728",Idioma.ESPANOL,"Sudamericana",LocalDate.of(1967,5,30),EstadoLibro.MUY_BUENO,carlos)
-        val libro14 = LibroConDedicatoria("", "El extranjero","Novela existencialista",Genero.DRAMA,"Albert Camus",184,"9782070360024",Idioma.FRANCES,"Gallimard",LocalDate.of(1942,5,1),EstadoLibro.MALO,carlos)
-        val libro15 = LibroConDedicatoria("", "Todos los mañanas","Relato de evolución especulativa",Genero.CIENCIA_FICCION,"C. M. Kosemen",111,"9789750013904",Idioma.INGLES,"Self-published",LocalDate.of(2006,1,1),EstadoLibro.BUENO,carlos)
-        val libro16 = LibroConDedicatoria("", "El alquimista","Novela espiritual",Genero.AUTOAYUDA,"Paulo Coelho",208,"9780061122415",Idioma.PORTUGUES,"HarperCollins",LocalDate.of(1988,1,1),EstadoLibro.BUENO,carlos)
+        val libro13 = LibroConDedicatoria("https://images.cdn3.buscalibre.com/fit-in/360x360/61/8d/618d227e8967274cd9589a549adff52d.jpg", "Cien años de soledad","Historia de la familia Buendía",Genero.DRAMA,"Gabriel García Márquez",417,"9780307474728",Idioma.ESPANOL,"Sudamericana",LocalDate.of(1967,5,30),EstadoLibro.MUY_BUENO,carlos)
+        val libro14 = LibroConDedicatoria("https://acdn-us.mitiendanube.com/stores/003/425/766/products/fuci-31719789500443159-df5c878a569652862817708557450572-1024-1024.webp", "El extranjero","Novela existencialista",Genero.DRAMA,"Albert Camus",184,"9782070360024",Idioma.FRANCES,"Gallimard",LocalDate.of(1942,5,1),EstadoLibro.MALO,carlos)
+        val libro15 = LibroConDedicatoria("https://images.cdn2.buscalibre.com/fit-in/360x360/cc/1c/cc1c0a5d441173fbeeb188e41f7af9f8.jpg", "Todos los mañanas","Relato de evolución especulativa",Genero.CIENCIA_FICCION,"C. M. Kosemen",111,"9789750013904",Idioma.INGLES,"Self-published",LocalDate.of(2006,1,1),EstadoLibro.BUENO,carlos)
+        val libro16 = LibroConDedicatoria("https://pdlibrosarg.cdnstatics2.com/usuaris/libros/thumbs/ded31e21-aa2a-40e2-b35b-cd9c85b793da/d_1200_1200/383561_portada_el-alquimista_paulo-coelho_201612191218.webp", "El alquimista","Novela espiritual",Genero.AUTOAYUDA,"Paulo Coelho",208,"9780061122415",Idioma.PORTUGUES,"HarperCollins",LocalDate.of(1988,1,1),EstadoLibro.BUENO,carlos)
         // Ana
-        val libro17 = LibroConDedicatoria("", "Meridiano de sangre","Violenta novela del oeste",Genero.DRAMA,"Cormac McCarthy",337,"9780679728757",Idioma.INGLES,"Random House",LocalDate.of(1985,4,28),EstadoLibro.BUENO,ana)
-        val libro18 = LibroConDedicatoria("", "Ficciones","Colección de cuentos fantásticos",Genero.LITERATURA,"Jorge Luis Borges",174,"9788420633138",Idioma.ESPANOL,"Sur",LocalDate.of(1944,1,1),EstadoLibro.EXCELENTE,ana)
+        val libro17 = LibroConDedicatoria("https://www.penguinlibros.com/ar/2666682-thickbox_default/meridiano-de-sangre.jpg", "Meridiano de sangre","Violenta novela del oeste",Genero.DRAMA,"Cormac McCarthy",337,"9780679728757",Idioma.INGLES,"Random House",LocalDate.of(1985,4,28),EstadoLibro.BUENO,ana)
+        val libro18 = LibroConDedicatoria("https://images.cdn3.buscalibre.com/fit-in/360x360/46/85/4685286dbc1ec2013245afe1d537acfb.jpg", "Ficciones","Colección de cuentos fantásticos",Genero.LITERATURA,"Jorge Luis Borges",174,"9788420633138",Idioma.ESPANOL,"Sur",LocalDate.of(1944,1,1),EstadoLibro.EXCELENTE,ana)
 
         // ----------------------- LIBROS COLECCIONABLES -----------------------
         // Pablo tiene la mayoría de los coleccionables (es coleccionista)
