@@ -18,6 +18,7 @@ object LibroMapper {
     fun toDTO(libro: Libro): LibroDTO {
         return LibroDTO(
             libro.id,
+            libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
             libro.descripcion,
@@ -53,15 +54,15 @@ object LibroMapper {
 
         return when (dto.tipo) {
             "COMUN" -> LibroComun(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             "DEDICATORIA" -> LibroConDedicatoria(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             "COLECCIONABLE" -> LibroColeccionable(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             else -> throw TipoLibroDesconocidoException(dto.tipo)
@@ -70,6 +71,7 @@ object LibroMapper {
 
     fun updateEntity(dto: LibroDTO, existente: Libro): Libro {
         validarDTO(dto)
+        existente.imgUrl = dto.imgUrl
         existente.titulo = dto.titulo
         existente.descripcion = dto.descripcion
         existente.autor = dto.autor
