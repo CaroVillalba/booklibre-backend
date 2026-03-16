@@ -19,12 +19,12 @@ class DataInitializer(
         //Agregar las reservas Y comentarios
 
         // ----------------------- USUARIOS ------------------------------------
-        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", 1123456789, "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345)
-        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", 1134567890, "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870)
-        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", 1145678901, "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200)
-        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", 1156789012, "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430)
-        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", 1167890123, "La Plata", TipoUsuario.LECTOR, 650)
-        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", 1178901234, "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100)
+        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345, fotoPerfil = "https://i.pravatar.cc/150?img=32",fechaRegistro = LocalDate.of(2021, 3, 15))
+        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870, fotoPerfil = "https://i.pravatar.cc/150?img=17",fechaRegistro = LocalDate.of(2022, 7, 29))
+        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200, fotoPerfil = "https://i.pravatar.cc/150?img=21",fechaRegistro = LocalDate.of(2019, 11,9))
+        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430, fotoPerfil = "https://i.pravatar.cc/150?img=12",fechaRegistro = LocalDate.of(2024, 2, 21))
+        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 650, fotoPerfil = "https://i.pravatar.cc/150?img=24")
+        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100, fotoPerfil = null)
 
         listOf(
             ana, carlos, laura, marcos, sofia, pablo
@@ -65,7 +65,7 @@ class DataInitializer(
         val libro20 = LibroColeccionable("https://www.elejandria.com/covers/Don_Quijote_de_la_Mancha-Cervantes_Miguel-md.png", "Don Quijote de la Mancha","Aventuras del caballero",Genero.LITERATURA,"Miguel de Cervantes",863,"9780060934347",Idioma.ESPANOL,"Harper",LocalDate.of(1605,1,16),EstadoLibro.REGULAR,pablo)
         val libro21 = LibroColeccionable("https://www.loqueleo.com/do/uploads/2021/08/resized/800_portada-la-odisea.jpg", "La Odisea","Viaje de Ulises",Genero.LITERATURA,"Homero",500,"9780140268867",Idioma.INGLES,"Blackie Books",LocalDate.of(-800,1,1),EstadoLibro.BUENO,pablo)
         val libro22 = LibroColeccionable("https://www.elejandria.com/covers/La_Iliada-Homero-md.png", "La Ilíada","Guerra de Troya",Genero.LITERATURA,"Homero",540,"9780140275360",Idioma.INGLES,"Penguin Classics",LocalDate.of(-750,1,1),EstadoLibro.BUENO,pablo)
-        val libro23 = LibroColeccionable("https://static.wikia.nocookie.net/biblioteca-virtual-de-literatura/images/2/24/Los_miserables.jpg/revision/latest?cb=20180605014720&path-prefix=es", "Los Miserables","Historia social francesa",Genero.DRAMA,"Victor Hugo",1232,"9780451419439",Idioma.FRANCES,"A. Lacroix",LocalDate.of(1862,1,1),EstadoLibro.REGULAR,pablo)
+        val libro23 = LibroColeccionable("https://www.elejandria.com/covers/Los_Miserables-Hugo_Victor-md.png", "Los Miserables","Historia social francesa",Genero.DRAMA,"Victor Hugo",1232,"9780451419439",Idioma.FRANCES,"A. Lacroix",LocalDate.of(1862,1,1),EstadoLibro.REGULAR,pablo)
         val libro24 = LibroColeccionable("https://m.media-amazon.com/images/I/41R6ZuZOvDL._SY445_SX342_QL70_FMwebp_.jpg", "Cuando las Gaviotas Lloran","Novela de misterio",Genero.DRAMA,"Ryukishi07",1200,"9784861821912",Idioma.PORTUGUES,"Alchemist",LocalDate.of(2007,8,17),EstadoLibro.EXCELENTE,pablo)
         // Marcos tiene los coleccionables de diseño
         val libro25 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/f8/24/f824e7c4b1f395640405b337467ce138.jpg", "No me hagas pensar","Libro de usabilidad",Genero.DISENO,"Steve Krug",216,"9780321965516",Idioma.INGLES,"New Riders",LocalDate.of(2013,1,1),EstadoLibro.MALO,marcos)

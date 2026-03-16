@@ -15,7 +15,8 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    val duenio: Usuario
+    val duenio: Usuario,
+    val fechaAgregado: LocalDate = LocalDate.now(),
 ) : Entity() {
 
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {

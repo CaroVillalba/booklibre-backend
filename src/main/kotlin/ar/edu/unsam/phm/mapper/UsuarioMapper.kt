@@ -14,7 +14,9 @@ object UsuarioMapper {
             celular = usuario.celular,
             ciudad = usuario.ciudad,
             tipoUsuario = usuario.tipoUsuario,
-            biblioKarmas = usuario.biblioKarmas
+            biblioKarmas = usuario.biblioKarmas,
+            fotoPerfil = usuario.fotoPerfil,
+            fechaRegistro = usuario.fechaRegistro,
         )
     }
 
@@ -27,7 +29,9 @@ object UsuarioMapper {
             celular = dto.celular,
             ciudad = dto.ciudad,
             tipoUsuario = dto.tipoUsuario,
-            biblioKarmas = dto.biblioKarmas
+            biblioKarmas = dto.biblioKarmas,
+            fotoPerfil = dto.fotoPerfil,
+            fechaRegistro = dto.fechaRegistro,
         )
     }
 
@@ -39,13 +43,14 @@ object UsuarioMapper {
         usuario.ciudad = dto.ciudad
         usuario.tipoUsuario = dto.tipoUsuario
         usuario.biblioKarmas = dto.biblioKarmas
+        usuario.fotoPerfil = dto.fotoPerfil
         return usuario
     }
 
     private fun validate(dto: UsuarioDTO) {
         if (dto.nombre.isBlank()) throw IllegalArgumentException("El nombre no puede estar vacío")
         if (dto.email.isBlank()) throw IllegalArgumentException("El email no puede estar vacío")
-        if (dto.celular <= 0) throw IllegalArgumentException("El celular debe ser un número positivo")
+        if (dto.celular.isBlank()) throw IllegalArgumentException("El no puede estar vacío")
         if (dto.ciudad.isBlank()) throw IllegalArgumentException("La ciudad no puede estar vacía")
     }
 }
