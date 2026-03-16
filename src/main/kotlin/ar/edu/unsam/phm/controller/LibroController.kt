@@ -43,11 +43,14 @@ class LibroController(
             desde,
             hasta,
             prestadoPorUsuario
+        ).map { (libro, rating) -> LibroMapper.toDTO(libro, rating) }
         ).map { (libro, lector) -> LibroMapper.toDTO(libro, lector, desde, hasta) }
     }
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
+        val (libro, rating) = libroService.obtenerPorId(id)
+        return LibroMapper.toDTO(libro, rating)
         val libro = libroService.obtenerPorId(id)
         val lector = libroService.getLectorActual()
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
@@ -57,10 +60,31 @@ class LibroController(
     }
 
     // PUT
-    @PutMapping("/{id}")
+    /*@PutMapping("/{id}")
     fun actualizar(@PathVariable id: Int, @RequestBody dto: LibroDTO) {
         val libroViejo = libroService.obtenerPorId(id)
         val libroActualizado = LibroMapper.updateEntity(dto, libroViejo)
         libroService.actualizarLibro(libroActualizado)
     }
+*/
+    //POSIBLES CAMBIOS DEL POST Y EL PUT LUEGO DE VERIFICAR QUE LA CONEXIÓN Y LOS GET ANDAN BIEN
+
+   /* @PostMapping
+    fun crearLibro(
+        @RequestBody dto: LibroDTO,
+        @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
+    ) {
+        val duenio = usuarioRepository.getById(duenioId)
+            ?: throw ElementDoesNotExistException("Usuario $duenioId no encontrado")
+        val libro = LibroMapper.toEntity(dto, duenio)
+        libroService.crearLibro(libro)
+    }
+
+    @PutMapping("/{id}")
+    fun actualizar(@PathVariable id: Int, @RequestBody dto: LibroDTO) {
+        val libroExistente = libroService.obtenerPorId(id)
+        val libroActualizado = LibroMapper.updateEntity(dto, libroExistente)
+        libroService.actualizarLibro(libroActualizado)
+    }*/
+
 }

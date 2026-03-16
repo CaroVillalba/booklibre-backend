@@ -18,8 +18,14 @@ class LibroService(
     private val reservaRepository: ReservaRepository,
     private val usuarioRepository: UsuarioRepository
 ) {
-    fun obtenerPorId(id: Int): Libro =
-        libroRepository.getById(id) ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+    fun obtenerPorId(id: Int): Pair<Libro, Double> {
+        val libro =libroRepository.getById(id)
+            ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+
+        val rating = reservaRepository.ratingPromedio(libro)
+
+        return Pair(libro,rating)
+    }
 
     // TODO: reemplazar esta función por la versión con auth cuando esté implementada.
     // La versión futura debería leer el usuario de la sesión HTTP, por ejemplo:
@@ -46,6 +52,7 @@ class LibroService(
         desde: LocalDate,
         hasta: LocalDate,
         prestadoPorUsuario: String?
+    ): List<Pair<Libro, Double>> {
     ): List<Pair<Libro, Usuario>> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
         val lector = getLectorActual()
@@ -55,6 +62,9 @@ class LibroService(
             .filter { libro ->
                 prestadoPorUsuario.isNullOrBlank() ||
                         libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
+            }
+            .map { libro ->
+                Pair(libro, reservaRepository.ratingPromedio(libro))
             }
             .map { it to lector }
     }
@@ -145,4 +155,5 @@ class LibroService(
             totalPages = totalPages,
         )
     }
+
 }
