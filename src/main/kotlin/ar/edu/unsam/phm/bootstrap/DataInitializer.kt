@@ -4,7 +4,6 @@ import ar.edu.unsam.phm.domain.*
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
-import java.time.temporal.TemporalQueries.localDate
 
 @Component
 class DataInitializer(
