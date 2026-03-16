@@ -54,11 +54,23 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
 class UsuarioRepository : InMemoryRepository<Usuario>() {
 
     fun searchByExactUsername(value: String): Usuario? {
-        return elements.values.filter {it.nombre == value}[0]
+        val results = elements.values.filter {it.nombre == value}
+        if (results.isNotEmpty()) {
+            return results[0]
+        }
+        else {
+            return null
+        }
     }
 
     fun searchByExactEmail(value: String): Usuario? {
-        return elements.values.filter {it.email == value}[0]
+        val results = elements.values.filter {it.email == value}
+        if (results.isNotEmpty()) {
+            return results[0]
+        }
+        else {
+            return null
+        }
     }
 
     fun searchByUsername(value: String): List<Usuario> {
