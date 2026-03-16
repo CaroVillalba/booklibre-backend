@@ -1,4 +1,4 @@
-/*
+
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.Reserva
@@ -6,21 +6,36 @@ import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.RegisterUserDTO
+import ar.edu.unsam.phm.exception.*
 import org.springframework.stereotype.Service
 
 @Service
 class AuthService (private val usuarioRepository: UsuarioRepository) {
     fun register(userDto: RegisterUserDTO) {
-        usuarioRepository.create(Usuario(
+        var userConflicts = ""
+
+        if (usuarioRepository.searchByExactUsername(userDto.nombre) != null) {
+            userConflicts += "USERNAME_ALREADY_EXISTS,"
+        }
+
+        if (usuarioRepository.searchByExactEmail(userDto.email) != null) {
+            userConflicts += "EMAIL_ALREADY_EXISTS,"
+        }
+
+        if (userConflicts != "") {
+            throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
+        }
+
+        usuarioRepository.create(
+            Usuario(
             userDto.nombre,
             "",
             userDto.email,
-            "123456789",
+            "12345",
             "",
             TipoUsuario.LECTOR_PUBLICADOR,
             0,
-            null))
+            null)
+        )
     }
 }
-
- */
