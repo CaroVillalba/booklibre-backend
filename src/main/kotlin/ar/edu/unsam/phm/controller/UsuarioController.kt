@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*
 
 
 @RestController
-@RequestMapping("/v1/users")
+@RequestMapping("/v1/usuario")
 @CrossOrigin(origins = [
     "http://localhost:5173"
 ])
@@ -30,8 +30,8 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
         return ResponseEntity.ok(UsuarioMapper.toDTO(usuario))
     }
 
-    @PatchMapping
-    fun actualizarUsuario(@RequestBody dto: UsuarioDTO) {
+    @PatchMapping("/{id}")
+    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioDTO) {
         val usuarioExistente = usuarioService.getUsuarioPorId(dto.id?: throw IllegalArgumentException("ID de usuario es requerido"))
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente, dto)
         usuarioService.actualizarUsuario(usuarioActualizado)
