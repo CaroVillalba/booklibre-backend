@@ -12,10 +12,12 @@ import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 object LibroMapper {
 
-    fun toDTO(libro: Libro): LibroDTO {
+    fun toDTO(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): LibroDTO {
+        val dias = ChronoUnit.DAYS.between(desde, hasta).toInt().coerceAtLeast(1)
         return LibroDTO(
             libro.id,
             libro.imgUrl,
@@ -31,7 +33,8 @@ object LibroMapper {
             libro.fechaPublicacion.toString(),
             libro.estado.name,
             libro.duenio.id,
-            libro.duenio.nombre       // <-- nuevo campo
+            libro.duenio.nombre,
+            libro.calcularBiblioKarmas(dias, lector)
         )
     }
 

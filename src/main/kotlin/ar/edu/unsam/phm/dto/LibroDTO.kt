@@ -15,5 +15,6 @@ data class LibroDTO(
     val fechaPublicacion: String,
     val estado: String,
     val duenioId: Int?,
-    val duenioNombre: String
+    val duenioNombre: String,
+    val bibliokarma: Int
 )
