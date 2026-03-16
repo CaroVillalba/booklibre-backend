@@ -4,6 +4,8 @@ import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
+import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import org.springframework.stereotype.Service
 import java.time.LocalDate
@@ -44,4 +46,83 @@ class LibroService(
     fun actualizarLibro(libro: Libro) {
         libroRepository.update(libro)
     }
+
+    fun getLibrosDeDuenioPaginados(
+        usuarioId: Int,
+        page: Int,
+        size: Int,
+        sortBy: String,
+        direction: String,
+        estado: String,
+    ): PageDTO<LibroUsuarioDTO>{
+        val hoy = LocalDate.now()
+
+        val librosConEstado = libroRepository.librosDeDuenio(usuarioId).map { libro ->
+            val disponible = reservaRepository.libroEstaDisponible(libro, hoy,hoy)
+
+            LibroUsuarioDTO(
+                id=libro.id,
+                disponible = disponible,
+                titulo = libro.titulo,
+                fechaAgregado = libro.fechaAgregado,
+                autor = libro.autor,
+                genero = libro.genero,
+            )
+        }
+
+        val librosFiltrados = when (estado.uppercase()) {
+            "DISPONIBLE"->librosConEstado.filter {it.disponible}
+            "PRESTADO"-> librosConEstado.filter {!it.disponible}
+            else -> librosConEstado
+        }
+
+        val librosOrdenados = when (sortBy.lowercase()) {
+            "titulo" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.titulo.lowercase() }
+                }else{
+                    librosFiltrados.sortedBy { it.titulo.lowercase() }
+                }
+            }
+            "disponibilidad" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.disponible }
+                }else{
+                    librosFiltrados.sortedBy { it.disponible }
+                }
+            }
+            "fechaagregado" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.fechaAgregado }
+                }else{
+                    librosFiltrados.sortedBy { it.fechaAgregado }
+                }
+            }
+            else -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.fechaAgregado }
+                }else{
+                    librosFiltrados.sortedBy { it.fechaAgregado }
+                }
+            }
+        }
+        val totalElements = librosOrdenados.size
+        val totalPages = if(totalElements==0) 0 else (totalElements + size - 1) / size
+        val fromIndex = page * size
+        val content = if(fromIndex>=totalElements) {
+            emptyList()
+        } else{
+            val toIndex = minOf(fromIndex + size, totalElements)
+            librosOrdenados.subList(fromIndex, toIndex)
+        }
+
+        return PageDTO(
+            content = content,
+            page = page,
+            size = size,
+            totalElements = totalElements,
+            totalPages = totalPages,
+        )
+        }
+
 }
