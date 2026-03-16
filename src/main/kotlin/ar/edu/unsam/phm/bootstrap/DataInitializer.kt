@@ -82,29 +82,48 @@ class DataInitializer(
 
         // ----------------------- RESERVAS -----------------------
         val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1), 5.0)
-        reservaRepository.create(reserva1)
+        val reserva2 = Reserva(ana, libro5, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15), 4.0)
+
+        val reserva3 = Reserva(carlos, libro2, LocalDate.now().minusDays(8), LocalDate.now().minusDays(5), 5.0)
+        val reserva4 = Reserva(carlos, libro7, LocalDate.now().minusDays(30), LocalDate.now().minusDays(25), 4.0)
+
+        val reserva5 = Reserva(laura, libro3, LocalDate.now().minusDays(12), LocalDate.now().minusDays(9), 4.0)
+        val reserva6 = Reserva(laura, libro10, LocalDate.now().minusDays(18), LocalDate.now().minusDays(14), 5.0)
+
+        val reserva7 = Reserva(marcos, libro6, LocalDate.now().minusDays(6), LocalDate.now().minusDays(3), 5.0)
+        val reserva8 = Reserva(marcos, libro25, LocalDate.now().minusDays(16), LocalDate.now().minusDays(11), 4.0)
+
+        val reserva9 = Reserva(sofia, libro4, LocalDate.now().minusDays(13), LocalDate.now().minusDays(10), 5.0)
+        val reserva10 = Reserva(sofia, libro17, LocalDate.now().minusDays(22), LocalDate.now().minusDays(19), 4.0)
+
+        val reserva11 = Reserva(pablo, libro8, LocalDate.now().minusDays(9), LocalDate.now().minusDays(6), 4.0)
+        val reserva12 = Reserva(pablo, libro19, LocalDate.now().minusDays(40), LocalDate.now().minusDays(35), 5.0)
+
+        listOf(
+            reserva1, reserva2, reserva3, reserva4,
+            reserva5, reserva6, reserva7, reserva8,
+            reserva9, reserva10, reserva11, reserva12
+        ).forEach { reservaRepository.create(it) }
 
         //------------------------ RESEÑAS ------------------------
-        val reseñaDune = Comentario(5, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos, libro1)
+        val reseniaDune = Comentario(5, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos, libro1)
 
-        val reseña1984 = Comentario(5, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura, libro2)
+        val resenia1984 = Comentario(5, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura, libro2)
 
-        val reseñaDiseno = Comentario(5, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), marcos, libro6)
+        val reseniaDiseno = Comentario(5, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), marcos, libro6)
 
-        val reseñaExtranjero = Comentario(4, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2), ana, libro14)
+        val reseniaExtranjero = Comentario(4, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2), ana, libro14)
 
-        val reseñaOrgullo = Comentario(5, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3), sofia, libro10)
+        val reseniaOrgullo = Comentario(5, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3), sofia, libro10)
 
-        val reseñaQuijote = Comentario(5, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), pablo, libro20)
+        val reseniaQuijote = Comentario(5, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), pablo, libro20)
 
-        val reseñaAM = Comentario(4, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), carlos, libro27)
+        val reseniaAM = Comentario(4, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), carlos, libro27)
 
-        comentarioRepository.create(reseñaDune)
-        comentarioRepository.create(reseña1984)
-        comentarioRepository.create(reseñaDiseno)
-        comentarioRepository.create(reseñaExtranjero)
-        comentarioRepository.create(reseñaOrgullo)
-        comentarioRepository.create(reseñaQuijote)
-        comentarioRepository.create(reseñaAM)
+        listOf(
+            reseniaDune, resenia1984, reseniaDiseno, reseniaExtranjero,
+            reseniaOrgullo, reseniaQuijote, reseniaAM
+        ).forEach { comentarioRepository.create(it) }
+
     }
 }
