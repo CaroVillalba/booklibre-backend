@@ -2,7 +2,6 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
-import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
 import org.springframework.format.annotation.DateTimeFormat
@@ -36,32 +35,26 @@ class LibroController(
         @RequestParam(required = false) prestadoPorUsuario: String?
     ): List<LibroDTO> {
         return libroService.buscarLibros(
-            titulo = titulo,
-            generos = generos?.split(",")?.map { it.trim() },
-            paginasMin = paginasMin,
-            paginasMax = paginasMax,
-            isbn = isbn,
-            desde = desde,
-            hasta = hasta,
-            prestadoPorUsuario = prestadoPorUsuario
-        ).map { LibroMapper.toDTO(it) }
+            titulo,
+            generos?.split(",")?.map { it.trim() },
+            paginasMin,
+            paginasMax,
+            isbn,
+            desde,
+            hasta,
+            prestadoPorUsuario
+        ).map { (libro, lector) -> LibroMapper.toDTO(libro, lector, desde, hasta) }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
-        return LibroMapper.toDTO(libroService.obtenerPorId(id))
+        val libro = libroService.obtenerPorId(id)
+        val lector = libroService.getLectorActual()
+        // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
+        // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
+        val hoy = LocalDate.now()
+        return LibroMapper.toDTO(libro, lector, hoy, hoy)
     }
-
-
-
-    //ESTO (QUE ES LO QUE YA ESTABA) POR AHORA NO LO TOCO, Y LO VERÍAMOS DESPUÉS QUE CREO, ES MÁS CONVENIENTE:
-
-    // POST
-   /* @PostMapping
-        fun crearLibro(@RequestBody dto: LibroDTO) {
-            val libro = LibroMapper.toEntity(dto)  //EL DTO DE ESTÁ LINEA ME CHILLA, POR LO TANTO, COMENTO LA FUNCIÓN
-            libroService.crearLibro(libro)
-    }*/
 
     // PUT
     @PutMapping("/{id}")
@@ -70,25 +63,4 @@ class LibroController(
         val libroActualizado = LibroMapper.updateEntity(dto, libroViejo)
         libroService.actualizarLibro(libroActualizado)
     }
-
-    //POSIBLES CAMBIOS DEL POST Y EL PUT LUEGO DE VERIFICAR QUE LA CONEXIÓN Y LOS GET ANDAN BIEN
-
-   /* @PostMapping
-    fun crearLibro(
-        @RequestBody dto: LibroDTO,
-        @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
-    ) {
-        val duenio = usuarioRepository.getById(duenioId)
-            ?: throw ElementDoesNotExistException("Usuario $duenioId no encontrado")
-        val libro = LibroMapper.toEntity(dto, duenio)
-        libroService.crearLibro(libro)
-    }
-
-    @PutMapping("/{id}")
-    fun actualizar(@PathVariable id: Int, @RequestBody dto: LibroDTO) {
-        val libroExistente = libroService.obtenerPorId(id)
-        val libroActualizado = LibroMapper.updateEntity(dto, libroExistente)
-        libroService.actualizarLibro(libroActualizado)
-    }*/
-
 }

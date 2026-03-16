@@ -12,12 +12,15 @@ import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 object LibroMapper {
 
-    fun toDTO(libro: Libro): LibroDTO {
+    fun toDTO(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): LibroDTO {
+        val dias = ChronoUnit.DAYS.between(desde, hasta).toInt().coerceAtLeast(1)
         return LibroDTO(
             libro.id,
+            libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
             libro.descripcion,
@@ -29,7 +32,9 @@ object LibroMapper {
             libro.editorial,
             libro.fechaPublicacion.toString(),
             libro.estado.name,
-            libro.duenio.id
+            libro.duenio.id,
+            libro.duenio.nombre,
+            libro.calcularBiblioKarmas(dias, lector)
         )
     }
 
@@ -41,8 +46,6 @@ object LibroMapper {
             else -> throw TipoLibroDesconocidoException("El tipo de libro ${this::class.simpleName} no es reconocido")
         }
 
-    // duenio se resuelve en el controller a partir del usuario logueado,
-    // no viene dentro del DTO
     fun toEntity(dto: LibroDTO, duenio: Usuario): Libro {
         validarDTO(dto)
 
@@ -53,15 +56,15 @@ object LibroMapper {
 
         return when (dto.tipo) {
             "COMUN" -> LibroComun(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             "DEDICATORIA" -> LibroConDedicatoria(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             "COLECCIONABLE" -> LibroColeccionable(
-                dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
+                dto.imgUrl, dto.titulo, dto.descripcion, genero, dto.autor, dto.cantidadPaginas,
                 dto.isbn13, idioma, dto.editorial, fechaPublicacion, estado, duenio
             )
             else -> throw TipoLibroDesconocidoException(dto.tipo)
@@ -70,6 +73,7 @@ object LibroMapper {
 
     fun updateEntity(dto: LibroDTO, existente: Libro): Libro {
         validarDTO(dto)
+        existente.imgUrl = dto.imgUrl
         existente.titulo = dto.titulo
         existente.descripcion = dto.descripcion
         existente.autor = dto.autor

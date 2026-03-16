@@ -4,6 +4,7 @@ import java.time.LocalDate
 import kotlin.math.ceil
 
 abstract class Libro(
+    var imgUrl: String,
     var titulo: String,
     var descripcion: String,
     var genero: Genero,
@@ -14,7 +15,8 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    val duenio: Usuario
+    val duenio: Usuario,
+    val fechaAgregado: LocalDate = LocalDate.now(),
 ) : Entity() {
 
     fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
@@ -25,6 +27,7 @@ abstract class Libro(
 }
 
 class LibroComun(
+    imgUrl: String,
     titulo: String,
     descripcion: String,
     genero: Genero,
@@ -36,7 +39,7 @@ class LibroComun(
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
     duenio: Usuario
-) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
@@ -45,6 +48,7 @@ class LibroComun(
 }
 
 class LibroConDedicatoria(
+    imgUrl: String,
     titulo: String,
     descripcion: String,
     genero: Genero,
@@ -57,7 +61,7 @@ class LibroConDedicatoria(
     estado: EstadoLibro,
     duenio: Usuario,
     var cantidadReservas: Int = 0 //Esto es lo más importante de este refactor, y ojo que también podríamos hacer que esta responsabilidad esté en el repo pero ya es sobrediseñar (consultar con profe?)
-) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * cantidadReservas)
@@ -65,6 +69,7 @@ class LibroConDedicatoria(
 }
 
 class LibroColeccionable(
+    imgUrl: String,
     titulo: String,
     descripcion: String,
     genero: Genero,
@@ -76,7 +81,7 @@ class LibroColeccionable(
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
     duenio: Usuario
-) : Libro(titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()

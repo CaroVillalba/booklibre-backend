@@ -1,4 +1,4 @@
-package ar.edu.unsam.phm.controller
+/* package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.service.AuthService
@@ -27,3 +27,5 @@ class AuthController(val authService: AuthService) {
         return "Register: nombre: ${userDto.nombre}, email: ${userDto.email}, password: ${userDto.password}"
     }
 }
+
+ */

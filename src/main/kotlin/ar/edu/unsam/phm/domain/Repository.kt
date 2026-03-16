@@ -89,8 +89,8 @@ class LibroRepository : InMemoryRepository<Libro>() {
             .filter { isbn.isNullOrBlank() || it.isbn13.contains(isbn, ignoreCase = true) }
     }
 
-    fun librosDeDuenio(usuario: Usuario): List<Libro> {
-        return elements.values.filter { it.duenio.id == usuario.id }
+    fun librosDeDuenio(usuarioId: Int): List<Libro> {
+        return elements.values.filter { it.duenio.id == usuarioId }
     }
 }
 
@@ -123,5 +123,13 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
 
     fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
         return !existeReservaSuperpuesta(libro, desde, hasta)
+    }
+
+    fun cantidadReservasDuenio(duenioId:Int):Int{
+        return elements.values.count { it.libro.duenio.id == duenioId }
+    }
+
+    fun cantidadReservasDelUsuario(lectorId:Int): Int{
+        return elements.values.count { it.lector.id == lectorId}
     }
 }

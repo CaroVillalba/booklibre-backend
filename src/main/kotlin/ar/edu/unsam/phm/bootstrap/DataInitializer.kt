@@ -1,83 +1,110 @@
 package ar.edu.unsam.phm.bootstrap
 
-import ar.edu.unsam.phm.domain.EstadoLibro
-import ar.edu.unsam.phm.domain.Genero
-import ar.edu.unsam.phm.domain.Idioma
-import ar.edu.unsam.phm.domain.LibroColeccionable
-import ar.edu.unsam.phm.domain.LibroComun
-import ar.edu.unsam.phm.domain.LibroConDedicatoria
-import ar.edu.unsam.phm.domain.LibroRepository
-import ar.edu.unsam.phm.domain.TipoUsuario
-import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.domain.*
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
+import java.time.temporal.TemporalQueries.localDate
 
 @Component
 class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
+    private val reservaRepository: ReservaRepository,
+    private val comentarioRepository: ComentarioRepository,
 ) {
     @PostConstruct
     fun init() {
 
-        // ----------------------- USUARIOS ------------------------------------
-        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", 1123456789, "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345)
-        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", 1134567890, "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870)
-        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", 1145678901, "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200)
-        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", 1156789012, "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430)
-        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", 1167890123, "La Plata", TipoUsuario.LECTOR, 650)
-        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", 1178901234, "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100)
+        //Agregar las reservas Y comentarios
 
-        usuarioRepository.create(ana)
-        usuarioRepository.create(carlos)
-        usuarioRepository.create(laura)
-        usuarioRepository.create(marcos)
-        usuarioRepository.create(sofia)
-        usuarioRepository.create(pablo)
+        // ----------------------- USUARIOS ------------------------------------
+        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345, fotoPerfil = "https://i.pravatar.cc/150?img=32",fechaRegistro = LocalDate.of(2021, 3, 15))
+        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870, fotoPerfil = "https://i.pravatar.cc/150?img=17",fechaRegistro = LocalDate.of(2022, 7, 29))
+        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200, fotoPerfil = "https://i.pravatar.cc/150?img=21",fechaRegistro = LocalDate.of(2019, 11,9))
+        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430, fotoPerfil = "https://i.pravatar.cc/150?img=12",fechaRegistro = LocalDate.of(2024, 2, 21))
+        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 650, fotoPerfil = "https://i.pravatar.cc/150?img=24")
+        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100, fotoPerfil = null)
+
+        listOf(
+            ana, carlos, laura, marcos, sofia, pablo
+        ).forEach { usuarioRepository.create(it) }
 
         // ----------------------- LIBROS COMUNES -----------------------------
         // Ana tiene varios libros de géneros variados
-        libroRepository.create(LibroComun("Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana))
-        libroRepository.create(LibroComun("1984", "Distopía sobre vigilancia total", Genero.DRAMA, "George Orwell", 328, "9780451524935", Idioma.INGLES, "Signet Classics", LocalDate.of(1949, 6, 8), EstadoLibro.MUY_BUENO, ana))
-        libroRepository.create(LibroComun("Fahrenheit 451", "Sociedad donde queman libros", Genero.CIENCIA_FICCION, "Ray Bradbury", 249, "9781451673319", Idioma.INGLES, "Simon & Schuster", LocalDate.of(1953, 10, 19), EstadoLibro.BUENO, ana))
-        libroRepository.create(LibroComun("El Hobbit", "Aventura en la Tierra Media", Genero.CIENCIA_FICCION, "J.R.R. Tolkien", 310, "9780345339683", Idioma.INGLES, "Allen & Unwin", LocalDate.of(1937, 9, 21), EstadoLibro.EXCELENTE, ana))
+        val libro1 =  LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg","Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana)
+        val libro2 = LibroComun("https://pdlibrosarg.cdnstatics2.com/usuaris/libros/thumbs/3eac7c5e-ee55-40cb-8112-00300c2c8fe7/d_1200_1200/portada_1984_george-orwell_202404091306.webp","1984","Distopía sobre vigilancia total",Genero.DRAMA,"George Orwell",328,"9780451524935",Idioma.INGLES,"Signet Classics",LocalDate.of(1949,6,8),EstadoLibro.MUY_BUENO,ana)
+        val libro3 = LibroComun("https://lahistoriadeldiablog.wordpress.com/wp-content/uploads/2015/08/fahrenheit-451.jpg","Fahrenheit 451","Sociedad donde queman libros",Genero.CIENCIA_FICCION,"Ray Bradbury",249,"9781451673319",Idioma.INGLES,"Simon & Schuster",LocalDate.of(1953,10,19),EstadoLibro.BUENO,ana)
+        val libro4 = LibroComun("https://images.cdn3.buscalibre.com/fit-in/360x360/82/a7/82a7badc78d25426ba3d419ef8685253.jpg","El Hobbit","Aventura en la Tierra Media",Genero.CIENCIA_FICCION,"J.R.R. Tolkien",310,"9780345339683",Idioma.INGLES,"Allen & Unwin",LocalDate.of(1937,9,21),EstadoLibro.EXCELENTE,ana)
         // Carlos
-        libroRepository.create(LibroComun("Rebelión en la granja", "Sátira política donde los animales de una granja se rebelan contra los humanos", Genero.DRAMA, "George Orwell", 112, "9780451526342", Idioma.INGLES, "Secker & Warburg", LocalDate.of(1945, 8, 17), EstadoLibro.EXCELENTE, carlos))
+        val libro5 = LibroComun("https://www.animal.farm/wp-content/uploads/2018/04/Animal-Farm-Book-Cover-New-1.jpg","Rebelión en la granja","Sátira política donde los animales de una granja se rebelan contra los humanos",Genero.DRAMA,"George Orwell",112,"9780451526342",Idioma.INGLES,"Secker & Warburg",LocalDate.of(1945,8,17),EstadoLibro.EXCELENTE,carlos)
         // Marcos tiene los de diseño
-        libroRepository.create(LibroComun("El diseño de las cosas cotidianas", "Clásico sobre diseño centrado en el usuario", Genero.DISENO, "Don Norman", 368, "9780465050659", Idioma.INGLES, "Basic Books", LocalDate.of(2013, 11, 5), EstadoLibro.MUY_BUENO, marcos))
+        val libro6 = LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/d2/87/d28753516bb9819d77a77a19431251fb.jpg","El diseño de las cosas cotidianas","Clásico sobre diseño centrado en el usuario",Genero.DISENO,"Don Norman",368,"9780465050659",Idioma.INGLES,"Basic Books",LocalDate.of(2013,11,5),EstadoLibro.MUY_BUENO,marcos)
         // Laura
-        libroRepository.create(LibroComun("El señor de las moscas", "Un grupo de niños queda varado en una isla desierta y su sociedad comienza a desmoronarse", Genero.DRAMA, "William Golding", 224, "9780399501487", Idioma.INGLES, "Faber and Faber", LocalDate.of(1954, 9, 17), EstadoLibro.MUY_BUENO, laura))
-        libroRepository.create(LibroComun("Los 7 hábitos de la gente altamente efectiva", "Libro de desarrollo personal sobre hábitos y liderazgo", Genero.AUTOAYUDA, "Stephen R. Covey", 381, "9781451639612", Idioma.ESPANOL, "Free Press", LocalDate.of(1989, 8, 15), EstadoLibro.BUENO, laura))
-        libroRepository.create(LibroComun("Noches Blancas y Nietochka Nezvanova", "Dos novelas tempranas de Dostoievski: un romántico solitario en San Petersburgo y la historia de una huérfana en busca de identidad", Genero.DRAMA, "Fiódor Dostoievski", 320, "9788420674321", Idioma.ESPANOL, "Alianza", LocalDate.of(1848, 1, 1), EstadoLibro.MUY_BUENO, laura))
+        val libro7 = LibroComun("https://upload.wikimedia.org/wikipedia/en/9/9b/LordOfTheFliesBookCover.jpg","El señor de las moscas","Un grupo de niños queda varado en una isla desierta y su sociedad comienza a desmoronarse",Genero.DRAMA,"William Golding",224,"9780399501487",Idioma.INGLES,"Faber and Faber",LocalDate.of(1954,9,17),EstadoLibro.MUY_BUENO,laura)
+        val libro8 = LibroComun("https://imagenes.leadersummaries.com/lsm/Entity/884338C8D3549F65ABF0302612AFF74E/DFE3BAFD4DB6DDFFB253EE8E9E00EDB7/88f2cec9-6181-4e17-90b9-09d755d5cf3f.jpg@300@490@75","Los 7 hábitos de la gente altamente efectiva","Libro de desarrollo personal sobre hábitos y liderazgo",Genero.AUTOAYUDA,"Stephen R. Covey",381,"9781451639612",Idioma.ESPANOL,"Free Press",LocalDate.of(1989,8,15),EstadoLibro.BUENO,laura)
+        val libro9 = LibroComun("https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1454413447i/18214329.jpg","Noches Blancas y Nietochka Nezvanova","Dos novelas tempranas de Dostoievski",Genero.DRAMA,"Fiódor Dostoievski",320,"9788420674321",Idioma.ESPANOL,"Alianza",LocalDate.of(1848,1,1),EstadoLibro.MUY_BUENO,laura)
 
         // ----------------------- LIBROS CON DEDICATORIA ----------------------
         // Sofía tiene los de romance y drama
-        libroRepository.create(LibroConDedicatoria("Orgullo y Prejuicio", "Clásico romance inglés", Genero.ROMANCE, "Jane Austen", 432, "9780141439518", Idioma.INGLES, "Penguin Classics", LocalDate.of(1813, 1, 28), EstadoLibro.BUENO, sofia))
-        libroRepository.create(LibroConDedicatoria("La tregua", "Historia íntima en Montevideo", Genero.ROMANCE, "Mario Benedetti", 240, "9788420422145", Idioma.ESPANOL, "Alianza", LocalDate.of(1960, 1, 1), EstadoLibro.BUENO, sofia))
-        libroRepository.create(LibroConDedicatoria("Eso", "Novela de terror sobre un ente que aterroriza a un grupo de niños en el pueblo de Derry", Genero.DRAMA, "Stephen King", 1138, "9781501142970", Idioma.INGLES, "Viking Press", LocalDate.of(1986, 9, 15), EstadoLibro.MUY_BUENO, sofia))
+        val libro10 = LibroConDedicatoria("https://acdn-us.mitiendanube.com/stores/004/088/117/products/577666-1905950e1b6372b15917273704306206-1024-1024.webp", "Orgullo y Prejuicio","Clásico romance inglés",Genero.ROMANCE,"Jane Austen",432,"9780141439518",Idioma.INGLES,"Penguin Classics",LocalDate.of(1813,1,28),EstadoLibro.BUENO,sofia)
+        val libro11 = LibroConDedicatoria("https://images.cdn1.buscalibre.com/fit-in/360x360/0b/3b/0b3b5778165bc3dad053eac37ee0ebb7.jpg", "La tregua","Historia íntima en Montevideo",Genero.ROMANCE,"Mario Benedetti",240,"9788420422145",Idioma.ESPANOL,"Alianza",LocalDate.of(1960,1,1),EstadoLibro.BUENO,sofia)
+        val libro12 = LibroConDedicatoria("https://images.cdn1.buscalibre.com/fit-in/360x360/75/1a/751a104ecc4eb34bf44886a31af7fa9d.jpg", "Eso","Novela de terror sobre un ente",Genero.DRAMA,"Stephen King",1138,"9781501142970",Idioma.INGLES,"Viking Press",LocalDate.of(1986,9,15),EstadoLibro.MUY_BUENO,sofia)
         // Carlos
-        libroRepository.create(LibroConDedicatoria("Cien años de soledad", "Historia de la familia Buendía", Genero.DRAMA, "Gabriel García Márquez", 417, "9780307474728", Idioma.ESPANOL, "Sudamericana", LocalDate.of(1967, 5, 30), EstadoLibro.MUY_BUENO, carlos))
-        libroRepository.create(LibroConDedicatoria("El extranjero", "Novela existencialista sobre el absurdo de la vida", Genero.DRAMA, "Albert Camus", 184, "9782070360024", Idioma.FRANCES, "Gallimard", LocalDate.of(1942, 5, 1), EstadoLibro.MALO, carlos))
-        libroRepository.create(LibroConDedicatoria("Todos los mañanas", "Relato de evolución especulativa sobre el futuro lejano de la humanidad", Genero.CIENCIA_FICCION, "C. M. Kosemen", 111, "9789750013904", Idioma.INGLES, "Self-published", LocalDate.of(2006, 1, 1), EstadoLibro.BUENO, carlos))
-        libroRepository.create(LibroConDedicatoria("El alquimista", "Novela espiritual sobre seguir los sueños personales", Genero.AUTOAYUDA, "Paulo Coelho", 208, "9780061122415", Idioma.PORTUGUES, "HarperCollins", LocalDate.of(1988, 1, 1), EstadoLibro.BUENO, carlos))
+        val libro13 = LibroConDedicatoria("https://images.cdn3.buscalibre.com/fit-in/360x360/61/8d/618d227e8967274cd9589a549adff52d.jpg", "Cien años de soledad","Historia de la familia Buendía",Genero.DRAMA,"Gabriel García Márquez",417,"9780307474728",Idioma.ESPANOL,"Sudamericana",LocalDate.of(1967,5,30),EstadoLibro.MUY_BUENO,carlos)
+        val libro14 = LibroConDedicatoria("https://acdn-us.mitiendanube.com/stores/003/425/766/products/fuci-31719789500443159-df5c878a569652862817708557450572-1024-1024.webp", "El extranjero","Novela existencialista",Genero.DRAMA,"Albert Camus",184,"9782070360024",Idioma.FRANCES,"Gallimard",LocalDate.of(1942,5,1),EstadoLibro.MALO,carlos)
+        val libro15 = LibroConDedicatoria("https://images.cdn2.buscalibre.com/fit-in/360x360/cc/1c/cc1c0a5d441173fbeeb188e41f7af9f8.jpg", "Todos los mañanas","Relato de evolución especulativa",Genero.CIENCIA_FICCION,"C. M. Kosemen",111,"9789750013904",Idioma.INGLES,"Self-published",LocalDate.of(2006,1,1),EstadoLibro.BUENO,carlos)
+        val libro16 = LibroConDedicatoria("https://pdlibrosarg.cdnstatics2.com/usuaris/libros/thumbs/ded31e21-aa2a-40e2-b35b-cd9c85b793da/d_1200_1200/383561_portada_el-alquimista_paulo-coelho_201612191218.webp", "El alquimista","Novela espiritual",Genero.AUTOAYUDA,"Paulo Coelho",208,"9780061122415",Idioma.PORTUGUES,"HarperCollins",LocalDate.of(1988,1,1),EstadoLibro.BUENO,carlos)
         // Ana
-        libroRepository.create(LibroConDedicatoria("Meridiano de sangre", "Violenta novela ambientada en la frontera entre México y Estados Unidos en el siglo XIX", Genero.DRAMA, "Cormac McCarthy", 337, "9780679728757", Idioma.INGLES, "Random House", LocalDate.of(1985, 4, 28), EstadoLibro.BUENO, ana))
-        libroRepository.create(LibroConDedicatoria("Ficciones", "Colección de cuentos fantásticos y filosóficos que exploran laberintos, espejos y realidades paralelas", Genero.LITERATURA, "Jorge Luis Borges", 174, "9788420633138", Idioma.ESPANOL, "Sur", LocalDate.of(1944, 1, 1), EstadoLibro.EXCELENTE, ana))
+        val libro17 = LibroConDedicatoria("https://www.penguinlibros.com/ar/2666682-thickbox_default/meridiano-de-sangre.jpg", "Meridiano de sangre","Violenta novela del oeste",Genero.DRAMA,"Cormac McCarthy",337,"9780679728757",Idioma.INGLES,"Random House",LocalDate.of(1985,4,28),EstadoLibro.BUENO,ana)
+        val libro18 = LibroConDedicatoria("https://images.cdn3.buscalibre.com/fit-in/360x360/46/85/4685286dbc1ec2013245afe1d537acfb.jpg", "Ficciones","Colección de cuentos fantásticos",Genero.LITERATURA,"Jorge Luis Borges",174,"9788420633138",Idioma.ESPANOL,"Sur",LocalDate.of(1944,1,1),EstadoLibro.EXCELENTE,ana)
 
         // ----------------------- LIBROS COLECCIONABLES -----------------------
         // Pablo tiene la mayoría de los coleccionables (es coleccionista)
-        libroRepository.create(LibroColeccionable("Herbert West–Reanimador", "Relato de terror sobre un científico obsesionado con devolver la vida a los muertos", Genero.CIENCIA_FICCION, "H. P. Lovecraft", 120, "9788498009231", Idioma.INGLES, "Home Brew Press", LocalDate.of(1922, 2, 1), EstadoLibro.EXCELENTE, pablo))
-        libroRepository.create(LibroColeccionable("Don Quijote de la Mancha", "Aventuras del caballero de la triste figura", Genero.LITERATURA, "Miguel de Cervantes", 863, "9780060934347", Idioma.ESPANOL, "Harper", LocalDate.of(1605, 1, 16), EstadoLibro.REGULAR, pablo))
-        libroRepository.create(LibroColeccionable("La Odisea", "Viaje de regreso de Ulises", Genero.LITERATURA, "Homero", 500, "9780140268867", Idioma.INGLES, "Blackie Books", LocalDate.of(-800, 1, 1), EstadoLibro.BUENO, pablo))
-        libroRepository.create(LibroColeccionable("La Ilíada", "Historia de la guerra de Troya", Genero.LITERATURA, "Homero", 540, "9780140275360", Idioma.INGLES, "Penguin Classics", LocalDate.of(-750, 1, 1), EstadoLibro.BUENO, pablo))
-        libroRepository.create(LibroColeccionable("Los Miserables", "Historia social de la Francia del siglo XIX", Genero.DRAMA, "Victor Hugo", 1232, "9780451419439", Idioma.FRANCES, "A. Lacroix", LocalDate.of(1862, 1, 1), EstadoLibro.REGULAR, pablo))
-        libroRepository.create(LibroColeccionable("Cuando las Gaviotas Lloran", "Novela de misterio y fantasía donde una familia queda atrapada en una isla y comienza a morir en rituales imposibles", Genero.DRAMA, "Ryukishi07", 1200, "9784861821912", Idioma.PORTUGUES, "Alchemist", LocalDate.of(2007, 8, 17), EstadoLibro.EXCELENTE, pablo))
+        val libro19 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/3f/5f/3f5ff08715043ce997f5791db8b30e95.jpg", "Herbert West–Reanimador","Relato de terror",Genero.CIENCIA_FICCION,"H. P. Lovecraft",120,"9788498009231",Idioma.INGLES,"Home Brew Press",LocalDate.of(1922,2,1),EstadoLibro.EXCELENTE,pablo)
+        val libro20 = LibroColeccionable("https://www.elejandria.com/covers/Don_Quijote_de_la_Mancha-Cervantes_Miguel-md.png", "Don Quijote de la Mancha","Aventuras del caballero",Genero.LITERATURA,"Miguel de Cervantes",863,"9780060934347",Idioma.ESPANOL,"Harper",LocalDate.of(1605,1,16),EstadoLibro.REGULAR,pablo)
+        val libro21 = LibroColeccionable("https://www.loqueleo.com/do/uploads/2021/08/resized/800_portada-la-odisea.jpg", "La Odisea","Viaje de Ulises",Genero.LITERATURA,"Homero",500,"9780140268867",Idioma.INGLES,"Blackie Books",LocalDate.of(-800,1,1),EstadoLibro.BUENO,pablo)
+        val libro22 = LibroColeccionable("https://www.elejandria.com/covers/La_Iliada-Homero-md.png", "La Ilíada","Guerra de Troya",Genero.LITERATURA,"Homero",540,"9780140275360",Idioma.INGLES,"Penguin Classics",LocalDate.of(-750,1,1),EstadoLibro.BUENO,pablo)
+        val libro23 = LibroColeccionable("https://www.elejandria.com/covers/Los_Miserables-Hugo_Victor-md.png", "Los Miserables","Historia social francesa",Genero.DRAMA,"Victor Hugo",1232,"9780451419439",Idioma.FRANCES,"A. Lacroix",LocalDate.of(1862,1,1),EstadoLibro.REGULAR,pablo)
+        val libro24 = LibroColeccionable("https://m.media-amazon.com/images/I/41R6ZuZOvDL._SY445_SX342_QL70_FMwebp_.jpg", "Cuando las Gaviotas Lloran","Novela de misterio",Genero.DRAMA,"Ryukishi07",1200,"9784861821912",Idioma.PORTUGUES,"Alchemist",LocalDate.of(2007,8,17),EstadoLibro.EXCELENTE,pablo)
         // Marcos tiene los coleccionables de diseño
-        libroRepository.create(LibroColeccionable("No me hagas pensar", "Libro clásico de usabilidad web", Genero.DISENO, "Steve Krug", 216, "9780321965516", Idioma.INGLES, "New Riders", LocalDate.of(2013, 1, 1), EstadoLibro.MALO, marcos))
-        libroRepository.create(LibroColeccionable("Pensar con tipos", "Guía esencial de tipografía para diseñadores", Genero.DISENO, "Ellen Lupton", 224, "9781568989693", Idioma.INGLES, "Princeton Architectural Press", LocalDate.of(2010, 6, 1), EstadoLibro.BUENO, marcos))
+        val libro25 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/f8/24/f824e7c4b1f395640405b337467ce138.jpg", "No me hagas pensar","Libro de usabilidad",Genero.DISENO,"Steve Krug",216,"9780321965516",Idioma.INGLES,"New Riders",LocalDate.of(2013,1,1),EstadoLibro.MALO,marcos)
+        val libro26 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/da/1b/da1b2246341aab20f0eb22c52cba3a29.jpg", "Pensar con tipos","Guía de tipografía",Genero.DISENO,"Ellen Lupton",224,"9781568989693",Idioma.INGLES,"Princeton Architectural Press",LocalDate.of(2010,6,1),EstadoLibro.BUENO,marcos)
         // Ana
-        libroRepository.create(LibroColeccionable("No tengo boca y debo gritar", "Relato de ciencia ficción donde una supercomputadora tortura a los últimos humanos", Genero.CIENCIA_FICCION, "Harlan Ellison", 11, "9781491515846", Idioma.INGLES, "Open Road Media", LocalDate.of(1967, 3, 1), EstadoLibro.MUY_BUENO, ana))
+        val libro27 = LibroColeccionable("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7ZHPtvzGtZWcHFR3Ub9bWVfgSAuBdFQ0dOY_R6vCvB99IB0KXxwseXRQk5vXu7S4lTR75mMfZlibmosQlsMZ5uxSeew8bEfZfNy1-5i_Yy4l3K1ACsQwFzTMCX9vFyGugk44h4oqct2A/s1600/Cover.jpg", "No tengo boca y debo gritar","Relato de sci-fi oscuro",Genero.CIENCIA_FICCION,"Harlan Ellison",11,"9781491515846",Idioma.INGLES,"Open Road Media",LocalDate.of(1967,3,1),EstadoLibro.MUY_BUENO,ana)
+
+        listOf(
+            libro1, libro2, libro3, libro4, libro5, libro6, libro7, libro8, libro9,
+            libro10, libro11, libro12, libro13, libro14, libro15, libro16, libro17,
+            libro18, libro19, libro20, libro21, libro22, libro23, libro24, libro25,
+            libro26, libro27
+        ).forEach { libroRepository.create(it) }
+
+        // ----------------------- RESERVAS -----------------------
+        val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
+        reservaRepository.create(reserva1)
+
+        //------------------------ RESEÑAS ------------------------
+        val reseñaDune = Comentario(5, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos, libro1)
+
+        val reseña1984 = Comentario(5, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura, libro2)
+
+        val reseñaDiseno = Comentario(5, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), marcos, libro6)
+
+        val reseñaExtranjero = Comentario(4, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2), ana, libro14)
+
+        val reseñaOrgullo = Comentario(5, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3), sofia, libro10)
+
+        val reseñaQuijote = Comentario(5, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), pablo, libro20)
+
+        val reseñaAM = Comentario(4, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), carlos, libro27)
+
+        comentarioRepository.create(reseñaDune)
+        comentarioRepository.create(reseña1984)
+        comentarioRepository.create(reseñaDiseno)
+        comentarioRepository.create(reseñaExtranjero)
+        comentarioRepository.create(reseñaOrgullo)
+        comentarioRepository.create(reseñaQuijote)
+        comentarioRepository.create(reseñaAM)
     }
 }
