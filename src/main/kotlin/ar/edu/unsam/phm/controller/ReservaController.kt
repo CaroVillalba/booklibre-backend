@@ -2,18 +2,26 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.service.ReservaService
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import ar.edu.unsam.phm.mapper.ReservaMapper
+import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/reservas")
+@RequestMapping("/v1/reservas")
+@CrossOrigin(origins = [
+    "http://localhost:5173"
+])
 class ReservaController(private val reservaService: ReservaService) {
 
     @GetMapping
     fun obtenerTodas():List<ReservaDTO>{
         return reservaService.obtenerTodas()
+    }
+
+    @PostMapping
+    fun realizarReserva(@RequestBody dto: ReservaDTO){
+        reservaService.crearReserva(dto)
     }
 
     @GetMapping("Buscar")

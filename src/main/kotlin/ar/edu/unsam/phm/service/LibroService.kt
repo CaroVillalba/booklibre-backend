@@ -4,6 +4,8 @@ import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
+import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
@@ -13,7 +15,8 @@ import java.time.LocalDate
 @Service
 class LibroService(
     private val libroRepository: LibroRepository,
-    private val reservaRepository: ReservaRepository
+    private val reservaRepository: ReservaRepository,
+    private val usuarioRepository: UsuarioRepository
 ) {
     fun obtenerPorId(id: Int): Pair<Libro, Double> {
         val libro =libroRepository.getById(id)
@@ -23,6 +26,22 @@ class LibroService(
 
         return Pair(libro,rating)
     }
+
+    // TODO: reemplazar esta función por la versión con auth cuando esté implementada.
+    // La versión futura debería leer el usuario de la sesión HTTP, por ejemplo:
+    //
+    // fun getLectorActual(request: HttpServletRequest): Usuario {
+    //     val userId = request.session.getAttribute("userId") as? Int
+    //         ?: throw ElementDoesNotExistException("No hay sesión activa")
+    //     return usuarioRepository.getById(userId)
+    //         ?: throw ElementDoesNotExistException("Usuario de sesión no encontrado")
+    // }
+    //
+    // Al migrar, reemplazá las llamadas a getLectorActual() en buscarLibros() y en
+    // LibroController por getLectorActual(request), inyectando HttpServletRequest.
+    fun getLectorActual(): Usuario =
+        usuarioRepository.getById(1)
+            ?: throw ElementDoesNotExistException("Usuario hardcodeado id=1 no encontrado")
 
     fun buscarLibros(
         titulo: String?,
@@ -34,18 +53,20 @@ class LibroService(
         hasta: LocalDate,
         prestadoPorUsuario: String?
     ): List<Pair<Libro, Double>> {
+    ): List<Pair<Libro, Usuario>> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
+        val lector = getLectorActual()
 
         return libroRepository.searchConFiltros(titulo, generosEnum, paginasMin, paginasMax, isbn)
-            // Disponibilidad: se consulta al ReservaRepository
             .filter { reservaRepository.libroEstaDisponible(it, desde, hasta) }
-            // Filtro por nombre del usuario que lo tiene prestado
             .filter { libro ->
-                prestadoPorUsuario.isNullOrBlank() || libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
+                prestadoPorUsuario.isNullOrBlank() ||
+                        libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
             }
             .map { libro ->
                 Pair(libro, reservaRepository.ratingPromedio(libro))
             }
+            .map { it to lector }
     }
 
     fun crearLibro(libro: Libro) {
@@ -67,7 +88,7 @@ class LibroService(
         val hoy = LocalDate.now()
 
         val librosConEstado = libroRepository.librosDeDuenio(usuarioId).map { libro ->
-            val disponible = reservaRepository.libroEstaDisponible(libro, hoy,hoy)
+            val disponible = reservaRepository.libroEstaDisponible(libro, hoy, hoy)
 
             LibroUsuarioDTO(
                 id=libro.id,
@@ -80,8 +101,8 @@ class LibroService(
         }
 
         val librosFiltrados = when (estado.uppercase()) {
-            "DISPONIBLE"->librosConEstado.filter {it.disponible}
-            "PRESTADO"-> librosConEstado.filter {!it.disponible}
+            "DISPONIBLE" -> librosConEstado.filter { it.disponible }
+            "PRESTADO" -> librosConEstado.filter { !it.disponible }
             else -> librosConEstado
         }
 
@@ -89,38 +110,39 @@ class LibroService(
             "titulo" -> {
                 if (direction.equals("desc", ignoreCase = true)) {
                     librosFiltrados.sortedByDescending { it.titulo.lowercase() }
-                }else{
+                } else {
                     librosFiltrados.sortedBy { it.titulo.lowercase() }
                 }
             }
             "disponibilidad" -> {
                 if (direction.equals("desc", ignoreCase = true)) {
                     librosFiltrados.sortedByDescending { it.disponible }
-                }else{
+                } else {
                     librosFiltrados.sortedBy { it.disponible }
                 }
             }
             "fechaagregado" -> {
                 if (direction.equals("desc", ignoreCase = true)) {
                     librosFiltrados.sortedByDescending { it.fechaAgregado }
-                }else{
+                } else {
                     librosFiltrados.sortedBy { it.fechaAgregado }
                 }
             }
             else -> {
                 if (direction.equals("desc", ignoreCase = true)) {
                     librosFiltrados.sortedByDescending { it.fechaAgregado }
-                }else{
+                } else {
                     librosFiltrados.sortedBy { it.fechaAgregado }
                 }
             }
         }
+
         val totalElements = librosOrdenados.size
-        val totalPages = if(totalElements==0) 0 else (totalElements + size - 1) / size
+        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
         val fromIndex = page * size
-        val content = if(fromIndex>=totalElements) {
+        val content = if (fromIndex >= totalElements) {
             emptyList()
-        } else{
+        } else {
             val toIndex = minOf(fromIndex + size, totalElements)
             librosOrdenados.subList(fromIndex, toIndex)
         }

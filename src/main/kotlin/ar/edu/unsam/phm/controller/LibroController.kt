@@ -44,24 +44,20 @@ class LibroController(
             hasta,
             prestadoPorUsuario
         ).map { (libro, rating) -> LibroMapper.toDTO(libro, rating) }
+        ).map { (libro, lector) -> LibroMapper.toDTO(libro, lector, desde, hasta) }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
         val (libro, rating) = libroService.obtenerPorId(id)
         return LibroMapper.toDTO(libro, rating)
+        val libro = libroService.obtenerPorId(id)
+        val lector = libroService.getLectorActual()
+        // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
+        // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
+        val hoy = LocalDate.now()
+        return LibroMapper.toDTO(libro, lector, hoy, hoy)
     }
-
-
-
-    //ESTO (QUE ES LO QUE YA ESTABA) POR AHORA NO LO TOCO, Y LO VERÍAMOS DESPUÉS QUE CREO, ES MÁS CONVENIENTE:
-
-    // POST
-   /* @PostMapping
-        fun crearLibro(@RequestBody dto: LibroDTO) {
-            val libro = LibroMapper.toEntity(dto)  //EL DTO DE ESTÁ LINEA ME CHILLA, POR LO TANTO, COMENTO LA FUNCIÓN
-            libroService.crearLibro(libro)
-    }*/
 
     // PUT
     /*@PutMapping("/{id}")
