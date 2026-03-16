@@ -43,12 +43,13 @@ class LibroController(
             desde,
             hasta,
             prestadoPorUsuario
-        ).map { LibroMapper.toDTO(it) }
+        ).map { (libro, rating) -> LibroMapper.toDTO(libro, rating) }
     }
 
     @GetMapping("/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
-        return LibroMapper.toDTO(libroService.obtenerPorId(id))
+        val (libro, rating) = libroService.obtenerPorId(id)
+        return LibroMapper.toDTO(libro, rating)
     }
 
 
@@ -63,13 +64,13 @@ class LibroController(
     }*/
 
     // PUT
-    @PutMapping("/{id}")
+    /*@PutMapping("/{id}")
     fun actualizar(@PathVariable id: Int, @RequestBody dto: LibroDTO) {
         val libroViejo = libroService.obtenerPorId(id)
         val libroActualizado = LibroMapper.updateEntity(dto, libroViejo)
         libroService.actualizarLibro(libroActualizado)
     }
-
+*/
     //POSIBLES CAMBIOS DEL POST Y EL PUT LUEGO DE VERIFICAR QUE LA CONEXIÓN Y LOS GET ANDAN BIEN
 
    /* @PostMapping

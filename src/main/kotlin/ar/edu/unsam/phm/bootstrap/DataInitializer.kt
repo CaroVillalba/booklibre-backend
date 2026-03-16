@@ -81,7 +81,7 @@ class DataInitializer(
         ).forEach { libroRepository.create(it) }
 
         // ----------------------- RESERVAS -----------------------
-        val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
+        val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1), 5.0)
         reservaRepository.create(reserva1)
 
         //------------------------ RESEÑAS ------------------------

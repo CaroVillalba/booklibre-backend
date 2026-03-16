@@ -132,4 +132,13 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
     fun cantidadReservasDelUsuario(lectorId:Int): Int{
         return elements.values.count { it.lector.id == lectorId}
     }
+
+    fun ratingPromedio(libro: Libro): Double {
+        val ratings = reservasDelLibro(libro)
+            .mapNotNull { it.rating }
+
+        if (ratings.isEmpty()) return 0.0
+
+        return ratings.average()
+    }
 }

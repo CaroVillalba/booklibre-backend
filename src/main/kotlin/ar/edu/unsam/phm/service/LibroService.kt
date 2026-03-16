@@ -15,8 +15,14 @@ class LibroService(
     private val libroRepository: LibroRepository,
     private val reservaRepository: ReservaRepository
 ) {
-    fun obtenerPorId(id: Int): Libro =
-        libroRepository.getById(id) ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+    fun obtenerPorId(id: Int): Pair<Libro, Double> {
+        val libro =libroRepository.getById(id)
+            ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+
+        val rating = reservaRepository.ratingPromedio(libro)
+
+        return Pair(libro,rating)
+    }
 
     fun buscarLibros(
         titulo: String?,
@@ -27,7 +33,7 @@ class LibroService(
         desde: LocalDate,
         hasta: LocalDate,
         prestadoPorUsuario: String?
-    ): List<Libro> {
+    ): List<Pair<Libro, Double>> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
 
         return libroRepository.searchConFiltros(titulo, generosEnum, paginasMin, paginasMax, isbn)
@@ -36,6 +42,9 @@ class LibroService(
             // Filtro por nombre del usuario que lo tiene prestado
             .filter { libro ->
                 prestadoPorUsuario.isNullOrBlank() || libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
+            }
+            .map { libro ->
+                Pair(libro, reservaRepository.ratingPromedio(libro))
             }
     }
 
@@ -123,6 +132,6 @@ class LibroService(
             totalElements = totalElements,
             totalPages = totalPages,
         )
-        }
+    }
 
 }

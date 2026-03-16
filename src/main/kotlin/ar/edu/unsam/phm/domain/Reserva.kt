@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.domain
 
-//import org.example.ar.edu.unsam.phm.Libro
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -9,6 +8,7 @@ class Reserva(
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
+    var rating: Double? = null
 ): Entity() {
     init {
         require(!fechaHasta.isBefore(fechaDesde)){

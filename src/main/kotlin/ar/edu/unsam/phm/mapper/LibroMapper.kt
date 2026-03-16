@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 object LibroMapper {
 
-    fun toDTO(libro: Libro): LibroDTO {
+    fun toDTO(libro: Libro, rating: Double): LibroDTO {
         return LibroDTO(
             libro.id,
             libro.imgUrl,
@@ -23,6 +23,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
+            rating,
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
@@ -31,7 +32,7 @@ object LibroMapper {
             libro.fechaPublicacion.toString(),
             libro.estado.name,
             libro.duenio.id,
-            libro.duenio.nombre       // <-- nuevo campo
+            libro.duenio.nombre
         )
     }
 

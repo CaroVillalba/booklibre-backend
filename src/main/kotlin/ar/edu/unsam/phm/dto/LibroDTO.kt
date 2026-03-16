@@ -7,6 +7,7 @@ data class LibroDTO(
     val tipo: String,
     val descripcion: String,
     val genero: String,
+    val rating: Double?,
     val autor: String,
     val cantidadPaginas: Int,
     val isbn13: String,
@@ -15,5 +16,5 @@ data class LibroDTO(
     val fechaPublicacion: String,
     val estado: String,
     val duenioId: Int?,
-    val duenioNombre: String
+    val duenioNombre: String,
 )
