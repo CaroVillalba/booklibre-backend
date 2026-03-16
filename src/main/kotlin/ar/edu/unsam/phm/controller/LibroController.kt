@@ -46,7 +46,7 @@ class LibroController(
         ).map { LibroMapper.toDTO(it) }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
         return LibroMapper.toDTO(libroService.obtenerPorId(id))
     }
