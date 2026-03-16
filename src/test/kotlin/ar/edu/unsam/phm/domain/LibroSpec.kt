@@ -10,33 +10,37 @@ class LibroSpec : DescribeSpec({
             "John Silso",
             "Rediturro promedio",
             "johnsilso@yahoo.com",
-            12345,
+            "12345",
             "Gaza",
             TipoUsuario.LECTOR,
-            0
+            0,
+            null
         )
 
         val usuario2 = Usuario(
             "Larry",
             "Se leyo todos los manga furry gentai",
             "larry@mail.com", //el mail de los años 1990 de ariel
-            12345,
+            "12345",
             "Kiev",
             TipoUsuario.LECTOR,
-            10000
+            10000,
+            null
         )
 
         val usuario3 = Usuario(
             "Larry Dos",
             "Se leyo todos los manga furry gentai MENOS UNO entonces tiene tres bibliokarma menos",
             "larry2@mail.com", //el mail de los años 1990 de ariel
-            12345,
+            "12345",
             "Estrecho de hormuz",
             TipoUsuario.LECTOR,
-            9997
+            9997,
+            null
         )
 
         val libroComun = LibroComun(
+            "",
             "1984 black mirror",
             "distopia cyberpunk irl elonmusk neuralink",
             Genero.CIENCIA_FICCION,
@@ -51,6 +55,7 @@ class LibroSpec : DescribeSpec({
         )
 
         val libroConDedicatoria = LibroConDedicatoria(
+            "",
             "el cuento de la un mundo feliz",
             "distopia cyberpunk irl elonmusk neuralink",
             Genero.CIENCIA_FICCION,
@@ -65,6 +70,7 @@ class LibroSpec : DescribeSpec({
         )
 
         val libroColeccionable = LibroColeccionable(
+            "",
             "AKIRA: farenheit 2077",
             "distopia cyberpunk irl elonmusk neuralink",
             Genero.CIENCIA_FICCION,

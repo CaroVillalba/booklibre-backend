@@ -22,16 +22,17 @@ class ReservaSpec : DescribeSpec({
             "John Silso",
             "Rediturro promedio",
             "johnsilso@yahoo.com",
-            12345,
+            "12345",
             "Gaza",
             TipoUsuario.LECTOR,
-            0
+            0,
+            null
         )
 
-        libro1 = LibroComun("1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro2 = LibroComun("1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro3 = LibroComun("1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro4 = LibroComun("1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
+        libro1 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
+        libro2 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
+        libro3 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
+        libro4 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
 
         reserva1 = Reserva(
             usuario1,
