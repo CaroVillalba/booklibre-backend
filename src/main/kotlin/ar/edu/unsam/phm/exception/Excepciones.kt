@@ -6,6 +6,4 @@ class BusinessException(override var message: String) : Exception()
 
 class ElementDoesNotExistException(override var message: String) : Exception()
 
-class UsernameAlreadyExistsException(override var message: String) : Exception()
-
-class UserEmailAlreadyExistsException(override var message: String) : Exception()
+class UserConflictError(override var message: String, var errors: String) : Exception()

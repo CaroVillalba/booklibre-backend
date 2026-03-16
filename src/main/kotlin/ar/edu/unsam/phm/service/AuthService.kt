@@ -12,15 +12,22 @@ import org.springframework.stereotype.Service
 @Service
 class AuthService (private val usuarioRepository: UsuarioRepository) {
     fun register(userDto: RegisterUserDTO) {
+        var userConflicts = ""
+
         if (usuarioRepository.searchByExactUsername(userDto.nombre) != null) {
-            throw UsernameAlreadyExistsException("Ya existe un usuario con ese nombre")
+            userConflicts += "USERNAME_ALREADY_EXISTS,"
         }
 
         if (usuarioRepository.searchByExactEmail(userDto.email) != null) {
-            throw UserEmailAlreadyExistsException("Ya existe un usuario con ese email")
+            userConflicts += "EMAIL_ALREADY_EXISTS,"
         }
 
-        usuarioRepository.create(Usuario(
+        if (userConflicts != "") {
+            throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
+        }
+
+        usuarioRepository.create(
+            Usuario(
             userDto.nombre,
             "",
             userDto.email,
@@ -28,7 +35,7 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
             "",
             TipoUsuario.LECTOR_PUBLICADOR,
             0,
-            null))
+            null)
+        )
     }
 }
-
