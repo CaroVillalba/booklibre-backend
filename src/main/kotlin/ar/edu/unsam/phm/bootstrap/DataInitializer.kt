@@ -19,12 +19,12 @@ class DataInitializer(
         //Agregar las reservas Y comentarios
 
         // ----------------------- USUARIOS ------------------------------------
-        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", 1123456789, "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345)
-        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", 1134567890, "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870)
-        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", 1145678901, "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200)
-        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", 1156789012, "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430)
-        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", 1167890123, "La Plata", TipoUsuario.LECTOR, 650)
-        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", 1178901234, "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100)
+        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345, fotoPerfil = "https://i.pravatar.cc/150?img=32",fechaRegistro = LocalDate.of(2021, 3, 15))
+        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870, fotoPerfil = "https://i.pravatar.cc/150?img=17",fechaRegistro = LocalDate.of(2022, 7, 29))
+        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200, fotoPerfil = "https://i.pravatar.cc/150?img=21",fechaRegistro = LocalDate.of(2019, 11,9))
+        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430, fotoPerfil = "https://i.pravatar.cc/150?img=12",fechaRegistro = LocalDate.of(2024, 2, 21))
+        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 650, fotoPerfil = "https://i.pravatar.cc/150?img=24")
+        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100, fotoPerfil = null)
 
         listOf(
             ana, carlos, laura, marcos, sofia, pablo

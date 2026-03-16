@@ -1,9 +1,8 @@
 /*
 package ar.edu.unsam.phm.service
 
-
-import ar.edu.unsam.phm.domain.Lector
 import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.RegisterUserDTO
@@ -16,11 +15,11 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
             userDto.nombre,
             "",
             userDto.email,
-            0,
+            "123456789",
             "",
-            Lector(),
-            mutableListOf<Reserva>(),
-            0))
+            TipoUsuario.LECTOR_PUBLICADOR,
+            0,
+            null))
     }
 }
 

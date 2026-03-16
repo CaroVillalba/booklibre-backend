@@ -1,13 +1,17 @@
 package ar.edu.unsam.phm.domain
 
+import java.time.LocalDate
+
 class Usuario(
     val nombre: String,
     var descripcion: String,
     var email: String,
-    var celular: Int,
+    var celular: String,
     var ciudad: String,
     var tipoUsuario: TipoUsuario,
-    var biblioKarmas: Int
+    var biblioKarmas: Int,
+    var fotoPerfil: String?,
+    val fechaRegistro: LocalDate = LocalDate.now(),
 ) : Entity()
 
 enum class TipoUsuario {
