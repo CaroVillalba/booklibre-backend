@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
@@ -43,7 +44,7 @@ class ReservaSpec : DescribeSpec({
             usuario1,
             libro2,
             LocalDate.now().minusWeeks(6),
-            LocalDate.now().minusWeeks(2).minusDays(1)
+            LocalDate.now().minusDays(15)
         )
 
         reserva3 = Reserva(
@@ -62,6 +63,18 @@ class ReservaSpec : DescribeSpec({
     }
 
     describe("Reservas") {
+        it("Validacion de rango de fecha") {
+            shouldThrow <IllegalArgumentException> {
+                val reservaInvalida = Reserva(usuario1, libro1, LocalDate.now(), LocalDate.now().minusWeeks(99))
+            }
+        }
+
+        it("Dias de reserva") {
+            reserva1.diasDeReserva() shouldBe 29
+            reserva2.diasDeReserva() shouldBe 28
+            reserva4.diasDeReserva() shouldBe 9
+        }
+
         it("Check dias restantes") {
             reserva1.diasRestantes() shouldBe 14
         }
