@@ -8,6 +8,7 @@ import ar.edu.unsam.phm.domain.LibroColeccionable
 import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.dto.LibroCreateDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
@@ -48,7 +49,7 @@ object LibroMapper {
             else -> throw TipoLibroDesconocidoException("El tipo de libro ${this::class.simpleName} no es reconocido")
         }
 
-    fun toEntity(dto: LibroDTO, duenio: Usuario): Libro {
+    fun toEntity(dto: LibroCreateDTO, duenio: Usuario): Libro {
         validarDTO(dto)
 
         val genero = Genero.valueOf(dto.genero)
@@ -73,8 +74,9 @@ object LibroMapper {
         }
     }
 
-    fun updateEntity(dto: LibroDTO, existente: Libro): Libro {
+    fun updateEntity(dto: LibroCreateDTO, existente: Libro): Libro {
         validarDTO(dto)
+
         existente.imgUrl = dto.imgUrl
         existente.titulo = dto.titulo
         existente.descripcion = dto.descripcion
@@ -87,7 +89,7 @@ object LibroMapper {
         return existente
     }
 
-    fun validarDTO(dto: LibroDTO) {
+    fun validarDTO(dto: LibroCreateDTO) {
         if (dto.titulo.isBlank()) throw BusinessException("El título no puede estar vacío")
         if (dto.descripcion.isBlank()) throw BusinessException("La descripción no puede estar vacía")
         if (dto.autor.isBlank()) throw BusinessException("El autor no puede estar vacío")

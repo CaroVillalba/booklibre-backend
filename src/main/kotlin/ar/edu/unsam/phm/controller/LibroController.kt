@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.LibroCreateDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.mapper.LibroMapper
@@ -62,21 +63,27 @@ class LibroController(
 
     @PostMapping
     fun crearLibro(
-        @RequestBody dto: LibroDTO,
+        @RequestBody dto: LibroCreateDTO,
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioRepository.getById(duenioId)
             ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
+
         val libro = LibroMapper.toEntity(dto, duenio)
+
         libroService.crearLibro(libro)
     }
 
-    /*
-    @PutMapping("/{id}")
-    fun actualizar(@PathVariable id: Int, @RequestBody dto: LibroDTO) {
-        val libroExistente = libroService.obtenerPorId(id)
+    @PatchMapping("/{id}")
+    fun actualizar(
+        @PathVariable id: Int,
+        @RequestBody dto: LibroCreateDTO
+    ) {
+        val (libroExistente, _) = libroService.obtenerPorId(id)
+
         val libroActualizado = LibroMapper.updateEntity(dto, libroExistente)
+
         libroService.actualizarLibro(libroActualizado)
-    }*/
+    }
 
 }
