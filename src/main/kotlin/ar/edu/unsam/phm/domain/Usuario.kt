@@ -12,6 +12,7 @@ class Usuario(
     var biblioKarmas: Int,
     var fotoPerfil: String?,
     val fechaRegistro: LocalDate = LocalDate.now(),
+    val password: String = "DIDNTPUTAPASSWORDMYBAD"
 ) : Entity()
 
 enum class TipoUsuario {
