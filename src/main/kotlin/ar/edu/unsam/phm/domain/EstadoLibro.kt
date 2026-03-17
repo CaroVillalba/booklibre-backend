@@ -4,6 +4,6 @@ enum class EstadoLibro {
     EXCELENTE,
     MUY_BUENO,
     BUENO,
-    MALO,
-    REGULAR
+    REGULAR,
+    MALO
 }
