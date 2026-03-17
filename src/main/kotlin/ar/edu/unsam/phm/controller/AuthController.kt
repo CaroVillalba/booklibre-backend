@@ -29,7 +29,7 @@ class AuthController(val authService: AuthService) {
             authService.register(userDto)
         }
         catch (e: UserConflictError) {
-            return ResponseEntity.badRequest().body(e.message)
+            return ResponseEntity.badRequest().body(e.errors)
         }
 
         return ResponseEntity.ok("Hash de login??")
