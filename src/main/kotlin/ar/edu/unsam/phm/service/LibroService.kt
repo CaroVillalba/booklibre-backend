@@ -52,8 +52,7 @@ class LibroService(
         desde: LocalDate,
         hasta: LocalDate,
         prestadoPorUsuario: String?
-    ): List<Pair<Libro, Double>> {
-    ): List<Pair<Libro, Usuario>> {
+    ): List<Triple<Libro, Double, Usuario>> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
         val lector = getLectorActual()
 
@@ -64,9 +63,9 @@ class LibroService(
                         libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
             }
             .map { libro ->
-                Pair(libro, reservaRepository.ratingPromedio(libro))
+                val rating = reservaRepository.ratingPromedio(libro)
+                Triple(libro, rating, lector)
             }
-            .map { it to lector }
     }
 
     fun crearLibro(libro: Libro) {
