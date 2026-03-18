@@ -1,3 +1,4 @@
+
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Usuario
@@ -12,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import ar.edu.unsam.phm.exception.*
+import org.springframework.web.bind.annotation.GetMapping
 import jakarta.servlet.http.Cookie
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.web.bind.annotation.GetMapping
 
 @RestController
 @RequestMapping("/v1/auth")
