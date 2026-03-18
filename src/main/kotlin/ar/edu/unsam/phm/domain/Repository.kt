@@ -73,6 +73,16 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
         }
     }
 
+    fun searchByNombre(value: String): Usuario? {
+        val results = elements.values.filter {it.nombre == value}
+        if (results.isNotEmpty()) {
+            return results[0]
+        }
+        else{
+            return null
+        }
+    }
+
     fun searchByUsername(value: String): List<Usuario> {
         return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
     }
@@ -90,6 +100,10 @@ class LibroRepository : InMemoryRepository<Libro>() {
             libro.titulo.contains(value, ignoreCase = true) ||
                     libro.autor.contains(value, ignoreCase = true)
         }
+    }
+
+    fun searchByTitulo(value: String): Libro? {
+        return elements.values.find { libro -> libro.titulo.contains(value, ignoreCase = true) }
     }
 
     // La disponibilidad y el filtro por usuario prestador se delegan al llamador
@@ -151,5 +165,14 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
 
     fun cantidadReservasDelUsuario(lectorId:Int): Int{
         return elements.values.count { it.lector.id == lectorId}
+    }
+
+    fun ratingPromedio(libro: Libro): Double {
+        val ratings = reservasDelLibro(libro)
+            .mapNotNull { it.rating }
+
+        if (ratings.isEmpty()) return 0.0
+
+        return ratings.average()
     }
 }
