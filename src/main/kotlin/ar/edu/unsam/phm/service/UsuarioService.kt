@@ -1,6 +1,8 @@
 package ar.edu.unsam.phm.service
 
+import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
+import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
@@ -11,7 +13,42 @@ import org.springframework.stereotype.Service
 import java.util.*
 
 @Service
-class UsuarioService (private val usuarioRepository: UsuarioRepository, private val reservaRepository: ReservaRepository) {
+class UsuarioService (
+    private val usuarioRepository: UsuarioRepository,
+    private val reservaRepository: ReservaRepository,
+    private val libroRepository: LibroRepository
+) {
+
+    private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
+        val tipoActual = usuario.tipoUsuario
+
+        if (tipoActual == nuevoTipo) return
+
+        val tieneReservasActivasOFuturas = reservaRepository.tieneReservasActivasOFuturas(usuario.id!!)
+        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario.id!!)
+
+        val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
+
+        if(pierdeRolLector && tieneReservasActivasOFuturas){
+            throw IllegalStateException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
+        }
+
+        val pierdeRolPublicador = (tipoActual == TipoUsuario.PUBLICADOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.LECTOR
+
+        if(pierdeRolPublicador && tieneLibrosCargados){
+            throw IllegalStateException("No se puede cambiar el tipo de usuario: tiene libros cargados a su nombre")
+        }
+    }
+
+    private fun validarEmail(nuevoEmail: String, usuarioExistente: Usuario){
+        if (usuarioExistente.email == nuevoEmail) return
+
+        val yaExiste = usuarioRepository.existsByEmail(nuevoEmail)
+
+        if (yaExiste){
+            throw IllegalStateException("Ya existe un usuario con ese email")
+        }
+    }
 
     fun getUsuarios(): List<Usuario> {
         return usuarioRepository.getAll()
@@ -21,13 +58,15 @@ class UsuarioService (private val usuarioRepository: UsuarioRepository, private 
        return usuarioRepository.getById(id) ?: throw NoSuchElementException("Usuario $id no encontrado")
     }
 
-    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) {
+    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) : UsuarioDTO {
         val usuarioExistente = getUsuarioPorId(id)
         validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
         validarEmail(dto.email,usuarioExistente)
 
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
         usuarioRepository.update(usuarioActualizado)
+
+        return UsuarioMapper.toDTO(usuarioActualizado)
     }
 
     fun getEstadisticasUsuario(id: Int): UsuarioEstadisticasDTO {

@@ -32,7 +32,7 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
     }
 
     @PatchMapping("/{id}")
-    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioActualizacionDTO) {
+    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }
 

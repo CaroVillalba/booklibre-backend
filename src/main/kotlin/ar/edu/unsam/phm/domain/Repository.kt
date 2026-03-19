@@ -2,11 +2,12 @@ package ar.edu.unsam.phm.domain
 
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 // Repositorio para cada una de las entidades.
 // Deberia haber una entidad global de cada tipo de repositorio, y en este se deben
 // guardar todas las entidades disponibles.
-abstract class InMemoryRepository<T: Entity> {
+abstract class InMemoryRepository<T : Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
 
@@ -54,31 +55,28 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
 class UsuarioRepository : InMemoryRepository<Usuario>() {
 
     fun searchByExactUsername(value: String): Usuario? {
-        val results = elements.values.filter {it.nombre == value}
+        val results = elements.values.filter { it.nombre == value }
         if (results.isNotEmpty()) {
             return results[0]
-        }
-        else {
+        } else {
             return null
         }
     }
 
     fun searchByExactEmail(value: String): Usuario? {
-        val results = elements.values.filter {it.email == value}
+        val results = elements.values.filter { it.email == value }
         if (results.isNotEmpty()) {
             return results[0]
-        }
-        else {
+        } else {
             return null
         }
     }
 
     fun searchByNombre(value: String): Usuario? {
-        val results = elements.values.filter {it.nombre == value}
+        val results = elements.values.filter { it.nombre == value }
         if (results.isNotEmpty()) {
             return results[0]
-        }
-        else{
+        } else {
             return null
         }
     }
@@ -89,6 +87,10 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
 
     override fun search(value: String): List<Usuario> {
         return searchByUsername(value)
+    }
+
+    fun existsByEmail(email: String): Boolean {
+        return elements.values.any { it.email == email }
     }
 }
 
@@ -126,6 +128,11 @@ class LibroRepository : InMemoryRepository<Libro>() {
     fun librosDeDuenio(usuarioId: Int): List<Libro> {
         return elements.values.filter { it.duenio.id == usuarioId }
     }
+
+    fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{
+        return elements.values.any {it -> it.duenio.id == usuarioId }
+    }
+
 }
 
 @Repository
@@ -159,12 +166,12 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return !existeReservaSuperpuesta(libro, desde, hasta)
     }
 
-    fun cantidadReservasDuenio(duenioId:Int):Int{
+    fun cantidadReservasDuenio(duenioId: Int): Int {
         return elements.values.count { it.libro.duenio.id == duenioId }
     }
 
-    fun cantidadReservasDelUsuario(lectorId:Int): Int{
-        return elements.values.count { it.lector.id == lectorId}
+    fun cantidadReservasDelUsuario(lectorId: Int): Int {
+        return elements.values.count { it.lector.id == lectorId }
     }
 
     fun ratingPromedio(libro: Libro): Double {
@@ -174,5 +181,13 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         if (ratings.isEmpty()) return 0.0
 
         return ratings.average()
+    }
+
+    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
+        val hoy = LocalDate.now()
+        return elements.values.any { it ->
+            it.lector.id == idUsuario &&
+                    !it.fechaHasta.isBefore(hoy)
+        }
     }
 }
