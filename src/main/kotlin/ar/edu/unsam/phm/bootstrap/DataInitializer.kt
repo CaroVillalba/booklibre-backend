@@ -80,6 +80,7 @@ class DataInitializer(
         ).forEach { libroRepository.create(it) }
 
         // ----------------------- RESERVAS -----------------------
+        //TODO: ver dsp que onda con que un dueño reserve su mismo libro
         val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1), 5.0)
         val reserva2 = Reserva(ana, libro5, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15), 4.0)
 
