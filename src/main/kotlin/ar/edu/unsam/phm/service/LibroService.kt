@@ -93,6 +93,7 @@ class LibroService(
                 id=libro.id,
                 disponible = disponible,
                 titulo = libro.titulo,
+                imgUrl = libro.imgUrl,
                 fechaAgregado = libro.fechaAgregado,
                 autor = libro.autor,
                 genero = libro.genero,

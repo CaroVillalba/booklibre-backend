@@ -3,8 +3,10 @@ package ar.edu.unsam.phm.service
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioEstadisticasDTO
+import ar.edu.unsam.phm.mapper.UsuarioMapper
 import org.springframework.stereotype.Service
 import java.util.*
 
@@ -19,8 +21,13 @@ class UsuarioService (private val usuarioRepository: UsuarioRepository, private 
        return usuarioRepository.getById(id) ?: throw NoSuchElementException("Usuario $id no encontrado")
     }
 
-    fun actualizarUsuario(usuario: Usuario) {
-        usuarioRepository.update(usuario)
+    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) {
+        val usuarioExistente = getUsuarioPorId(id)
+        validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
+        validarEmail(dto.email,usuarioExistente)
+
+        val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
+        usuarioRepository.update(usuarioActualizado)
     }
 
     fun getEstadisticasUsuario(id: Int): UsuarioEstadisticasDTO {
