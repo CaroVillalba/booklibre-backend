@@ -14,7 +14,7 @@ import java.time.LocalDate
 class UsuarioServiceSpec : DescribeSpec({
     var usuarioRepository : UsuarioRepository = UsuarioRepository()
     var reservaRepository : ReservaRepository = ReservaRepository()
-    var usuarioService : UsuarioService = UsuarioService(usuarioRepository, reservaRepository)
+    var usuarioService : UsuarioService = UsuarioService(usuarioRepository, reservaRepository, libroRepository)
 
     val usuario1 = Usuario(
         "John Silso",

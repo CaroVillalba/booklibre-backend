@@ -2,6 +2,7 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioEstadisticasDTO
 import ar.edu.unsam.phm.mapper.UsuarioMapper
@@ -31,10 +32,8 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
     }
 
     @PatchMapping("/{id}")
-    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioDTO) {
-        val usuarioExistente = usuarioService.getUsuarioPorId(dto.id?: throw IllegalArgumentException("ID de usuario es requerido"))
-        val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente, dto)
-        usuarioService.actualizarUsuario(usuarioActualizado)
+    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
+        return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }
 
     @GetMapping("/{id}/estadisticas")

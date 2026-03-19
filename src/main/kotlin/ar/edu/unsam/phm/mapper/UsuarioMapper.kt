@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.mapper
 
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 
 object UsuarioMapper {
@@ -35,14 +36,13 @@ object UsuarioMapper {
         )
     }
 
-    fun toUpdateEntity(usuario: Usuario, dto: UsuarioDTO): Usuario {
-        validate(dto)
+    fun toUpdateEntity(usuario: Usuario, dto: UsuarioActualizacionDTO): Usuario {
+        validarActualizacion(dto)
         usuario.descripcion = dto.descripcion
         usuario.email = dto.email
         usuario.celular = dto.celular
         usuario.ciudad = dto.ciudad
         usuario.tipoUsuario = dto.tipoUsuario
-        usuario.biblioKarmas = dto.biblioKarmas
         usuario.fotoPerfil = dto.fotoPerfil
         return usuario
     }
@@ -52,5 +52,11 @@ object UsuarioMapper {
         if (dto.email.isBlank()) throw IllegalArgumentException("El email no puede estar vacío")
         if (dto.celular.isBlank()) throw IllegalArgumentException("El no puede estar vacío")
         if (dto.ciudad.isBlank()) throw IllegalArgumentException("La ciudad no puede estar vacía")
+    }
+
+    private fun validarActualizacion(dto: UsuarioActualizacionDTO) {
+        if (dto.email.isBlank()) throw IllegalArgumentException("El email no puede quedar vacio")
+        if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
+        if (dto.ciudad.isBlank()) throw IllegalArgumentException("La ciudad no puede quedar vacia")
     }
 }
