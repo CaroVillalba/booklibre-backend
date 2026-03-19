@@ -36,7 +36,16 @@ class AuthController(val authService: AuthService) {
 
     @PostMapping("/login")
     fun login(@RequestBody userDto: LoginUserDTO, response: HttpServletResponse): ResponseEntity<String> {
-        var sessionId: String = authService.login(userDto)
+        var sessionId: String
+        try {
+            sessionId = authService.login(userDto)
+        }
+        catch (e: UserNotFoundException) {
+            return ResponseEntity.status(404).body(e.message)
+        }
+        catch (e: PasswordDoesntMatchException) {
+            return ResponseEntity.status(401).body(e.message)
+        }
 
         val cookie = Cookie("SESSION_ID", sessionId)
         cookie.isHttpOnly = true
