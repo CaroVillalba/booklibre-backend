@@ -4,19 +4,14 @@ package ar.edu.unsam.phm.controller
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
-import ar.edu.unsam.phm.service.AuthService
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.CrossOrigin
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
 import ar.edu.unsam.phm.exception.*
-import org.springframework.web.bind.annotation.GetMapping
+import ar.edu.unsam.phm.service.AuthService
 import jakarta.servlet.http.Cookie
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpHeaders
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/v1/auth")
@@ -50,7 +45,8 @@ class AuthController(val authService: AuthService) {
 
         response.addCookie(cookie)
 
-        return ResponseEntity.ok("Logged in")
+        return ResponseEntity.ok().body("Logged in")
+
     }
 
     @GetMapping("/me")
@@ -60,8 +56,11 @@ class AuthController(val authService: AuthService) {
         val usuario: Usuario? = authService.getUserBySessionId(sessionId)
 
         if (usuario == null)
-            return ResponseEntity.status(401).body("Invalid session")
+            return ResponseEntity.status(404).body("Invalid session")
 
-        return ResponseEntity.ok(usuario.id.toString())
+        return ResponseEntity.ok().body(
+            usuario.id.toString()
+            )
+
     }
 }
