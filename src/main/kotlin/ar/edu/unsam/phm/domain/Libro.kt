@@ -16,11 +16,19 @@ abstract class Libro(
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
     val duenio: Usuario,
+    val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now()
 ) : Entity() {
 
-    fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
-        return (dias * 5) + calcularPlus(usuario)
+    fun realizarReserva(lector: Usuario, desde: LocalDate, hasta: LocalDate) {
+        val nuevaReserva = Reserva(lector, desde, hasta)
+
+        val plus = calcularPlus(lector)
+
+        val puntosTotales = nuevaReserva.calcularBibliokarmas(plus)
+
+        lector.sumarBibliokarmas(puntosTotales)
+        reservas.add(nuevaReserva)
     }
 
     abstract fun calcularPlus(usuario: Usuario): Int
@@ -59,12 +67,11 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario,
-    var cantidadReservas: Int = 0 //Esto es lo más importante de este refactor, y ojo que también podríamos hacer que esta responsabilidad esté en el repo pero ya es sobrediseñar (consultar con profe?)
+    duenio: Usuario
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
-        return 200 + (10 * cantidadReservas)
+        return 200 + (10 * reservas.size)
     }
 }
 

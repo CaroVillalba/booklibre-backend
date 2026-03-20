@@ -13,7 +13,12 @@ class Usuario(
     var fotoPerfil: String?,
     val fechaRegistro: LocalDate = LocalDate.now(),
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
-) : Entity()
+) : Entity() {
+
+    fun sumarBibliokarmas(puntos: Int) {
+        biblioKarmas += puntos
+    }
+}
 
 enum class TipoUsuario {
     LECTOR,
