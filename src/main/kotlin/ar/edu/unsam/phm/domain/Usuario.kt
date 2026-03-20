@@ -2,6 +2,16 @@ package ar.edu.unsam.phm.domain
 
 import java.time.LocalDate
 
+/////////////////////////////////ENUMS¿/////////////////////////////////
+
+enum class TipoUsuario {
+    LECTOR,
+    PUBLICADOR,
+    LECTOR_PUBLICADOR
+}
+
+/////////////////////////////////CLASE USUARIO/////////////////////////////////
+
 class Usuario(
     val nombre: String,
     var descripcion: String,
@@ -15,8 +25,3 @@ class Usuario(
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
 ) : Entity()
 
-enum class TipoUsuario {
-    LECTOR,
-    PUBLICADOR,
-    LECTOR_PUBLICADOR
-}
