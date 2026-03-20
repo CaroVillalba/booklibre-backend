@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.dto
 
-import ar.edu.unsam.phm.domain.Reserva
 import ar.edu.unsam.phm.domain.TipoUsuario
 import java.time.LocalDate
 
@@ -11,7 +10,7 @@ data class UsuarioDTO (
         var email : String,
         var celular : String,
         var ciudad : String,
-        var tipoUsuario : TipoUsuario,
+        var tipoUsuario : TipoUsuario, //ÍDEM UsuarioActualizacion (se puede dejar)
         var biblioKarmas : Int,
         var fotoPerfil : String?,
         var fechaRegistro: LocalDate,
