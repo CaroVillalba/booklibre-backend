@@ -3,6 +3,34 @@ package ar.edu.unsam.phm.domain
 import java.time.LocalDate
 import kotlin.math.ceil
 
+/////////////////////////////////ENUMS/////////////////////////////////
+
+enum class EstadoLibro {
+    EXCELENTE,
+    MUY_BUENO,
+    BUENO,
+    REGULAR,
+    MALO
+}
+
+enum class Genero {
+    DRAMA,
+    CIENCIA_FICCION,
+    ROMANCE,
+    AUTOAYUDA,
+    DISENO,
+    LITERATURA
+}
+
+enum class Idioma {
+    FRANCES,
+    ESPANOL,
+    INGLES,
+    PORTUGUES
+}
+
+/////////////////////////////////CLASE LIBRO/////////////////////////////////
+
 abstract class Libro(
     var imgUrl: String,
     var titulo: String,
@@ -25,6 +53,8 @@ abstract class Libro(
 
     abstract fun calcularPlus(usuario: Usuario): Int
 }
+
+/////////////////////////////////TEMPLATE/////////////////////////////////
 
 class LibroComun(
     imgUrl: String,
