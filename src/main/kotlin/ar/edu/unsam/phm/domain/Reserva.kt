@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit
 
 class Reserva(
     val lector: Usuario,
+    val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
     var rating: Double? = null
@@ -19,8 +20,12 @@ class Reserva(
         return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
     }
 
-    fun calcularBibliokarmas(plusDeLibro: Int): Int {
-        return (diasDeReserva() * 5) + plusDeLibro
+    fun calcularBibliokarmas(): Int {
+        val puntosPorDias = diasDeReserva() * 5
+
+        val plusDeLibro = libro.calcularPlus(lector)
+
+        return puntosPorDias + plusDeLibro
     }
 
     fun seSuperpone(otra: Reserva): Boolean {

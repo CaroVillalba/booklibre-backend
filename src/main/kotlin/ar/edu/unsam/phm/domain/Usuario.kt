@@ -15,6 +15,18 @@ class Usuario(
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
 ) : Entity() {
 
+    fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
+        val nuevaReserva = Reserva(this, libro, desde, hasta)
+
+        libro.agregarReserva(nuevaReserva)
+
+        val puntos = nuevaReserva.calcularBibliokarmas()
+
+        this.sumarBibliokarmas(puntos)
+
+        return nuevaReserva
+    }
+
     fun sumarBibliokarmas(puntos: Int) {
         biblioKarmas += puntos
     }

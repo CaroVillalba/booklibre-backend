@@ -20,15 +20,8 @@ abstract class Libro(
     val fechaAgregado: LocalDate = LocalDate.now()
 ) : Entity() {
 
-    fun realizarReserva(lector: Usuario, desde: LocalDate, hasta: LocalDate) {
-        val nuevaReserva = Reserva(lector, desde, hasta)
-
-        val plus = calcularPlus(lector)
-
-        val puntosTotales = nuevaReserva.calcularBibliokarmas(plus)
-
-        lector.sumarBibliokarmas(puntosTotales)
-        reservas.add(nuevaReserva)
+    fun agregarReserva(reserva: Reserva) {
+        reservas.add(reserva)
     }
 
     abstract fun calcularPlus(usuario: Usuario): Int
