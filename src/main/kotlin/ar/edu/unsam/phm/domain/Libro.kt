@@ -1,7 +1,20 @@
 package ar.edu.unsam.phm.domain
 
+import com.fasterxml.jackson.annotation.JsonSubTypes
+import com.fasterxml.jackson.annotation.JsonTypeInfo
 import java.time.LocalDate
 import kotlin.math.ceil
+
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "tipo"
+)
+@JsonSubTypes(
+    JsonSubTypes.Type(value = LibroComun::class, name = "COMUN"),
+    JsonSubTypes.Type(value = LibroConDedicatoria::class, name = "DEDICATORIA"),
+    JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
+)
 
 abstract class Libro(
     var imgUrl: String,
@@ -15,7 +28,7 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    val duenio: Usuario,
+    var duenio: Usuario,
     val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now()
 ) : Entity() {

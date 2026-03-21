@@ -1,11 +1,12 @@
 package ar.edu.unsam.phm.controller
 
+import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.UsuarioRepository
-import ar.edu.unsam.phm.dto.LibroCreateDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.GetMapping
@@ -23,6 +24,7 @@ import java.time.LocalDate
 @CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController(
     private val libroService: LibroService,
+    private val objectMapper: ObjectMapper,
     private val usuarioRepository: UsuarioRepository
 ) {
     @GetMapping
@@ -63,13 +65,13 @@ class LibroController(
 
     @PostMapping
     fun crearLibro(
-        @RequestBody dto: LibroCreateDTO,
+        @RequestBody libro: Libro,
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioRepository.getById(duenioId)
             ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
 
-        val libro = LibroMapper.toEntity(dto, duenio)
+        libro.duenio = duenio
 
         libroService.crearLibro(libro)
     }
@@ -77,13 +79,13 @@ class LibroController(
     @PatchMapping("/{id}")
     fun actualizar(
         @PathVariable id: Int,
-        @RequestBody dto: LibroCreateDTO
+        @RequestBody jsonActualizacion: String
     ) {
         val (libroExistente, _) = libroService.obtenerPorId(id)
 
-        val libroActualizado = LibroMapper.updateEntity(dto, libroExistente)
+        objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
 
-        libroService.actualizarLibro(libroActualizado)
+        libroService.actualizarLibro(libroExistente)
     }
 
 }
