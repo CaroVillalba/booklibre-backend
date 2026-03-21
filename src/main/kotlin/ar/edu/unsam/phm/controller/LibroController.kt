@@ -6,6 +6,7 @@ import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.UsuarioService
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.bind.annotation.CrossOrigin
@@ -25,7 +26,7 @@ import java.time.LocalDate
 class LibroController(
     private val libroService: LibroService,
     private val objectMapper: ObjectMapper,
-    private val usuarioRepository: UsuarioRepository
+    private val usuarioService: UsuarioService
 ) {
     @GetMapping
     fun buscarLibros(
@@ -68,7 +69,7 @@ class LibroController(
         @RequestBody libro: Libro,
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
-        val duenio = usuarioRepository.getById(duenioId)
+        val duenio = usuarioService.getUsuarioPorId(duenioId)
             ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
 
         libro.duenio = duenio
