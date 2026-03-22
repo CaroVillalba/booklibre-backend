@@ -9,6 +9,7 @@ import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import org.springframework.stereotype.Service
@@ -68,10 +69,12 @@ class LibroService(
     }
 
     fun crearLibro(libro: Libro) {
+        validar(libro)
         libroRepository.create(libro)
     }
 
     fun actualizarLibro(libro: Libro) {
+        validar(libro)
         libroRepository.update(libro)
     }
 
@@ -155,4 +158,24 @@ class LibroService(
         )
     }
 
+    private fun validar(libro: Libro) {
+        if (libro.titulo.isBlank()) throw BusinessException("El título es obligatorio")
+        if (libro.autor.isBlank()) throw BusinessException("El autor es obligatorio")
+        if (libro.isbn13.length != 13 || !libro.isbn13.all { it.isDigit() }) {
+            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
+        }
+        if (libro.cantidadPaginas <= 0) {
+            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
+        }
+        if (libro.imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
+        if (libro.editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
+        if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
+            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
+        }
+
+        val libroExistente = libroRepository.getAll().find { it.isbn13 == libro.isbn13 && it.id != libro.id }
+        if (libroExistente != null) {
+            throw BusinessException("Ya existe un libro con el ISBN ${libro.isbn13}")
+        }
+    }
 }
