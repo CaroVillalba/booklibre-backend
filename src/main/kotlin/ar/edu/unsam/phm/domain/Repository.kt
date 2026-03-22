@@ -117,10 +117,8 @@ class LibroRepository : InMemoryRepository<Libro>() {
         paginasMin: Int?,
         paginasMax: Int?,
         isbn: String?,
-        desde: LocalDate,
-        hasta: LocalDate,
         prestadoPorUsuario: String?,
-        reservaRepository: ReservaRepository
+        estaDisponible: (Libro) -> Boolean
     ): List<Libro> {
         return elements.values.filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
@@ -129,7 +127,7 @@ class LibroRepository : InMemoryRepository<Libro>() {
             (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
             (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
             (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
-            reservaRepository.libroEstaDisponible(libro, desde, hasta) // Filtrado de una pasada
+            estaDisponible(libro) // Filtrado de una pasada
         }
     }
 
