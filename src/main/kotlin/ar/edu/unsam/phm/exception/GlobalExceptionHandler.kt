@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.time.LocalDateTime
+import com.fasterxml.jackson.databind.exc.InvalidFormatException
+import org.springframework.http.converter.HttpMessageNotReadableException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -15,6 +17,30 @@ class GlobalExceptionHandler {
         val message: String,
         val timestamp: LocalDateTime = LocalDateTime.now()
     )
+
+    @ExceptionHandler(InvalidFormatException::class)
+    fun handleInvalidFormat(ex: InvalidFormatException): ResponseEntity<ErrorResponse> {
+        val fieldName = ex.path.joinToString(".") { it.fieldName }
+        val valueSent = ex.value
+        val targetType = ex.targetType.simpleName
+
+        val message = "El valor '$valueSent' no es válido para el campo '$fieldName'. Se esperaba un tipo: $targetType."
+
+        return ResponseEntity(
+            ErrorResponse(400, "BAD_REQUEST", message),
+            HttpStatus.BAD_REQUEST
+        )
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun handleMessageNotReadable(ex: HttpMessageNotReadableException): ResponseEntity<ErrorResponse> {
+        val message = "Error en el formato del JSON o campo obligatorio ausente: ${ex.mostSpecificCause.message}"
+
+        return ResponseEntity(
+            ErrorResponse(400, "BAD_REQUEST", message),
+            HttpStatus.BAD_REQUEST
+        )
+    }
 
     @ExceptionHandler(UserNotFoundException::class)
     fun handleUserNotFoundException(ex: UserNotFoundException): ResponseEntity<ErrorResponse> {
