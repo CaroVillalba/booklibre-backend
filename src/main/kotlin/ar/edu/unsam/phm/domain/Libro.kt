@@ -1,7 +1,21 @@
 package ar.edu.unsam.phm.domain
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonSubTypes
+import com.fasterxml.jackson.annotation.JsonTypeInfo
 import java.time.LocalDate
 import kotlin.math.ceil
+
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "tipo"
+)
+@JsonSubTypes(
+    JsonSubTypes.Type(value = LibroComun::class, name = "COMUN"),
+    JsonSubTypes.Type(value = LibroConDedicatoria::class, name = "DEDICATORIA"),
+    JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
+)
 
 abstract class Libro(
     var imgUrl: String,
@@ -15,12 +29,15 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    val duenio: Usuario,
-    val fechaAgregado: LocalDate = LocalDate.now()
+    @JsonIgnore // Para que Jackson no lo busque en el JSON
+    var duenio: Usuario? = null,
+    val reservas: MutableList<Reserva> = mutableListOf(),
+    val fechaAgregado: LocalDate = LocalDate.now(),
+    var rating: Double = 0.0
 ) : Entity() {
 
-    fun calcularBiblioKarmas(dias: Int, usuario: Usuario): Int {
-        return (dias * 5) + calcularPlus(usuario)
+    fun agregarReserva(reserva: Reserva) {
+        reservas.add(reserva)
     }
 
     abstract fun calcularPlus(usuario: Usuario): Int
@@ -38,7 +55,7 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
@@ -59,12 +76,11 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario,
-    var cantidadReservas: Int = 0 //Esto es lo más importante de este refactor, y ojo que también podríamos hacer que esta responsabilidad esté en el repo pero ya es sobrediseñar (consultar con profe?)
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
-        return 200 + (10 * cantidadReservas)
+        return 200 + (10 * reservas.size)
     }
 }
 
@@ -80,7 +96,7 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {

@@ -13,7 +13,24 @@ class Usuario(
     var fotoPerfil: String?,
     val fechaRegistro: LocalDate = LocalDate.now(),
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
-) : Entity()
+) : Entity() {
+
+    fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
+        val nuevaReserva = Reserva(this, libro, desde, hasta)
+
+        libro.agregarReserva(nuevaReserva)
+
+        val puntos = nuevaReserva.calcularBibliokarmas()
+
+        this.sumarBibliokarmas(puntos)
+
+        return nuevaReserva
+    }
+
+    fun sumarBibliokarmas(puntos: Int) {
+        biblioKarmas += puntos
+    }
+}
 
 enum class TipoUsuario {
     LECTOR,
