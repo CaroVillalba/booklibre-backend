@@ -39,7 +39,7 @@ class LibroController(
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
         @RequestParam(required = false) prestadoPorUsuario: String?
     ): List<LibroDTO> {
-        return libroService.buscarLibros(
+        val libros = libroService.buscarLibros(
             titulo,
             generos?.split(",")?.map { it.trim() },
             paginasMin,
@@ -48,9 +48,11 @@ class LibroController(
             desde,
             hasta,
             prestadoPorUsuario
-        ).map { (libro, rating, lector) ->
-            LibroMapper.toDTO(libro, rating, lector, desde, hasta)
-        }
+        )
+
+        val lector = libroService.getLectorActual()
+
+        return libros.map { LibroMapper.toDTO(it, lector, desde, hasta) }
     }
 
     @GetMapping("detalle-libro/{id}")
@@ -61,7 +63,7 @@ class LibroController(
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
         // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
         val hoy = LocalDate.now()
-        return LibroMapper.toDTO(libro, rating, lector, hoy, hoy)
+        return LibroMapper.toDTO(libro,  lector, hoy, hoy)
     }
 
     @PostMapping
