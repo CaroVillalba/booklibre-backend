@@ -28,6 +28,7 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
+    var rating: Double = 0.0,
     var duenio: Usuario,
     val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now()
@@ -52,8 +53,9 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
+    rating: Double,
     duenio: Usuario
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, rating, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
@@ -73,8 +75,9 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
+    rating: Double,
     duenio: Usuario
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, rating, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
@@ -93,8 +96,9 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
+    rating: Double,
     duenio: Usuario
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, rating, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
