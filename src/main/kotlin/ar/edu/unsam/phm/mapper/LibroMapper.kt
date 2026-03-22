@@ -12,10 +12,8 @@ import java.time.temporal.ChronoUnit
 
 object LibroMapper {
 
-    fun toDTO(libro: Libro, rating: Double, lector: Usuario, desde: LocalDate, hasta: LocalDate): LibroDTO {
+    fun toDTO(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): LibroDTO {
         val dias = ChronoUnit.DAYS.between(desde, hasta).toInt().coerceAtLeast(1)
-        val plus = libro.calcularPlus(lector)
-        val bibliokarmasEstimados = (dias * 5) + plus
 
         return LibroDTO(
             libro.id,
@@ -24,7 +22,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            rating,
+            libro.rating,
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
@@ -34,7 +32,7 @@ object LibroMapper {
             libro.estado.name,
             libro.duenio.id,
             libro.duenio.nombre,
-            bibliokarmasEstimados
+            bibliokarma = (dias * 5) + libro.calcularPlus(lector)
         )
     }
 
