@@ -18,16 +18,14 @@ import java.time.LocalDate
 @Service
 class LibroService(
     private val libroRepository: LibroRepository,
-    private val reservaRepository: ReservaRepository,
-    private val usuarioRepository: UsuarioRepository
+    private val reservaService: ReservaService,
+    private val usuarioService: UsuarioService
 ) {
-    fun obtenerPorId(id: Int): Pair<Libro, Double> {
+    fun obtenerPorId(id: Int): Libro {
         val libro =libroRepository.getById(id)
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
 
-        val rating = reservaRepository.ratingPromedio(libro)
-
-        return Pair(libro,rating)
+        return libro
     }
 
     // TODO: reemplazar esta función por la versión con auth cuando esté implementada.
@@ -43,8 +41,7 @@ class LibroService(
     // Al migrar, reemplazá las llamadas a getLectorActual() en buscarLibros() y en
     // LibroController por getLectorActual(request), inyectando HttpServletRequest.
     fun getLectorActual(): Usuario =
-        usuarioRepository.getById(1)
-            ?: throw ElementDoesNotExistException("Usuario hardcodeado id=1 no encontrado")
+        usuarioService.getUsuarioPorId(1)
 
     fun buscarLibros(
         titulo: String?,
@@ -60,10 +57,10 @@ class LibroService(
 
         val libros = libroRepository.searchConFiltros(
             titulo, generosEnum, paginasMin, paginasMax, isbn,
-            desde, hasta, prestadoPorUsuario, reservaRepository
-        )
+            prestadoPorUsuario
+        ) { libro -> reservaService.libroEstaDisponible(libro, desde, hasta) }
 
-        libros.forEach { it.rating = reservaRepository.ratingPromedio(it) }
+        libros.forEach { it.rating = reservaService.ratingPromedio(it) }
 
         return libros
     }
@@ -89,7 +86,7 @@ class LibroService(
         val hoy = LocalDate.now()
 
         val librosConEstado = libroRepository.librosDeDuenio(usuarioId).map { libro ->
-            val disponible = reservaRepository.libroEstaDisponible(libro, hoy, hoy)
+            val disponible = reservaService.libroEstaDisponible(libro, hoy, hoy)
 
             LibroUsuarioDTO(
                 id=libro.id,
