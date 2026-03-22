@@ -58,7 +58,7 @@ class LibroController(
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(@PathVariable id: Int): LibroDTO {
-        val (libro, rating) = libroService.obtenerPorId(id)
+        val libro = libroService.obtenerPorId(id)
 
         val lector = libroService.getLectorActual()
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
@@ -84,7 +84,7 @@ class LibroController(
         @PathVariable id: Int,
         @RequestBody jsonActualizacion: String
     ) {
-        val (libroExistente, _) = libroService.obtenerPorId(id)
+        val libroExistente = libroService.obtenerPorId(id)
 
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
 
