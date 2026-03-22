@@ -8,6 +8,7 @@ import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.mapper.ReservaMapper
 import ar.edu.unsam.phm.mapper.toDTO
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 
 @Service
 class ReservaService(
@@ -60,4 +61,11 @@ class ReservaService(
             "prestadosPorMi" to prestadosPorMi,
         )
     }
+
+    fun ratingPromedio(libro: Libro): Double = reservaRepository.ratingPromedio(libro)
+
+    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
+        reservaRepository.libroEstaDisponible(libro, desde, hasta)
+
+
 }
