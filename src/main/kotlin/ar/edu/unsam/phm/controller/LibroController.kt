@@ -73,7 +73,6 @@ class LibroController(
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioService.getUsuarioPorId(duenioId)
-            ?: throw UserNotFoundException("Usuario $duenioId no encontrado")
 
         libro.duenio = duenio
 
