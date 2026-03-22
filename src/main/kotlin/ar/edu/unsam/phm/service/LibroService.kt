@@ -6,9 +6,11 @@ import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.mapper.LibroMapper
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -52,20 +54,17 @@ class LibroService(
         desde: LocalDate,
         hasta: LocalDate,
         prestadoPorUsuario: String?
-    ): List<Triple<Libro, Double, Usuario>> {
+    ): List<Libro> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
-        val lector = getLectorActual()
 
-        return libroRepository.searchConFiltros(titulo, generosEnum, paginasMin, paginasMax, isbn)
-            .filter { reservaRepository.libroEstaDisponible(it, desde, hasta) }
-            .filter { libro ->
-                prestadoPorUsuario.isNullOrBlank() ||
-                        libro.duenio.nombre.contains(prestadoPorUsuario, ignoreCase = true)
-            }
-            .map { libro ->
-                val rating = reservaRepository.ratingPromedio(libro)
-                Triple(libro, rating, lector)
-            }
+        val libros = libroRepository.searchConFiltros(
+            titulo, generosEnum, paginasMin, paginasMax, isbn,
+            desde, hasta, prestadoPorUsuario, reservaRepository
+        )
+
+        libros.forEach { it.rating = reservaRepository.ratingPromedio(it) }
+
+        return libros
     }
 
     fun crearLibro(libro: Libro) {

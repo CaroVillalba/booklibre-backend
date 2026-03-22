@@ -1,11 +1,13 @@
 package ar.edu.unsam.phm.controller
 
+import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.UsuarioRepository
-import ar.edu.unsam.phm.dto.LibroCreateDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.UsuarioService
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.GetMapping
@@ -23,7 +25,8 @@ import java.time.LocalDate
 @CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController(
     private val libroService: LibroService,
-    private val usuarioRepository: UsuarioRepository
+    private val objectMapper: ObjectMapper,
+    private val usuarioService: UsuarioService
 ) {
     @GetMapping
     fun buscarLibros(
@@ -36,7 +39,7 @@ class LibroController(
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
         @RequestParam(required = false) prestadoPorUsuario: String?
     ): List<LibroDTO> {
-        return libroService.buscarLibros(
+        val libros = libroService.buscarLibros(
             titulo,
             generos?.split(",")?.map { it.trim() },
             paginasMin,
@@ -45,9 +48,11 @@ class LibroController(
             desde,
             hasta,
             prestadoPorUsuario
-        ).map { (libro, rating, lector) ->
-            LibroMapper.toDTO(libro, rating, lector, desde, hasta)
-        }
+        )
+
+        val lector = libroService.getLectorActual()
+
+        return libros.map { LibroMapper.toDTO(it, lector, desde, hasta) }
     }
 
     @GetMapping("detalle-libro/{id}")
@@ -58,18 +63,18 @@ class LibroController(
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
         // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
         val hoy = LocalDate.now()
-        return LibroMapper.toDTO(libro, rating, lector, hoy, hoy)
+        return LibroMapper.toDTO(libro,  lector, hoy, hoy)
     }
 
     @PostMapping
     fun crearLibro(
-        @RequestBody dto: LibroCreateDTO,
+        @RequestBody libro: Libro,
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
-        val duenio = usuarioRepository.getById(duenioId)
+        val duenio = usuarioService.getUsuarioPorId(duenioId)
             ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
 
-        val libro = LibroMapper.toEntity(dto, duenio)
+        libro.duenio = duenio
 
         libroService.crearLibro(libro)
     }
@@ -77,13 +82,13 @@ class LibroController(
     @PatchMapping("/{id}")
     fun actualizar(
         @PathVariable id: Int,
-        @RequestBody dto: LibroCreateDTO
+        @RequestBody jsonActualizacion: String
     ) {
         val (libroExistente, _) = libroService.obtenerPorId(id)
 
-        val libroActualizado = LibroMapper.updateEntity(dto, libroExistente)
+        objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
 
-        libroService.actualizarLibro(libroActualizado)
+        libroService.actualizarLibro(libroExistente)
     }
 
 }

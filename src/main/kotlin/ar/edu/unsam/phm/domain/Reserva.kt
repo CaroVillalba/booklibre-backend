@@ -20,6 +20,14 @@ class Reserva(
         return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
     }
 
+    fun calcularBibliokarmas(): Int {
+        val puntosPorDias = diasDeReserva() * 5
+
+        val plusDeLibro = libro.calcularPlus(lector)
+
+        return puntosPorDias + plusDeLibro
+    }
+
     fun seSuperpone(otra: Reserva): Boolean {
         return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
     }

@@ -116,21 +116,29 @@ class LibroRepository : InMemoryRepository<Libro>() {
         generos: List<Genero>?,
         paginasMin: Int?,
         paginasMax: Int?,
-        isbn: String?
+        isbn: String?,
+        desde: LocalDate,
+        hasta: LocalDate,
+        prestadoPorUsuario: String?,
+        reservaRepository: ReservaRepository
     ): List<Libro> {
-        return search(titulo ?: "")
-            .filter { generos.isNullOrEmpty() || it.genero in generos }
-            .filter { paginasMin == null || it.cantidadPaginas >= paginasMin }
-            .filter { paginasMax == null || it.cantidadPaginas <= paginasMax }
-            .filter { isbn.isNullOrBlank() || it.isbn13.contains(isbn, ignoreCase = true) }
+        return elements.values.filter { libro ->
+            (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
+            (generos.isNullOrEmpty() || libro.genero in generos) &&
+            (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
+            (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
+            (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
+            (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
+            reservaRepository.libroEstaDisponible(libro, desde, hasta) // Filtrado de una pasada
+        }
     }
 
     fun librosDeDuenio(usuarioId: Int): List<Libro> {
-        return elements.values.filter { it.duenio.id == usuarioId }
+        return elements.values.filter { it.duenio?.id == usuarioId }
     }
 
     fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{
-        return elements.values.any {it -> it.duenio.id == usuarioId }
+        return elements.values.any {it -> it.duenio?.id == usuarioId }
     }
 
 }
@@ -155,7 +163,7 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
 
     // Reservas de libros cuyo dueño es el usuario (préstamos recibidos por él)
     fun reservasRecibidas(usuario: Usuario): List<Reserva> {
-        return elements.values.filter { it.libro.duenio.id == usuario.id }
+        return elements.values.filter { it.libro.duenio?.id == usuario.id }
     }
 
     fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
@@ -167,7 +175,7 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
     }
 
     fun cantidadReservasDuenio(duenioId: Int): Int {
-        return elements.values.count { it.libro.duenio.id == duenioId }
+        return elements.values.count { it.libro.duenio?.id == duenioId }
     }
 
     fun cantidadReservasDelUsuario(lectorId: Int): Int {
