@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
+import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
@@ -72,7 +73,7 @@ class LibroController(
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioService.getUsuarioPorId(duenioId)
-            ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
+            ?: throw UserNotFoundException("Usuario $duenioId no encontrado")
 
         libro.duenio = duenio
 
