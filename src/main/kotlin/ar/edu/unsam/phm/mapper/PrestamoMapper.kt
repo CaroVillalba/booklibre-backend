@@ -26,7 +26,7 @@ object PrestamoMapper {
         esPrestadoAMi: Boolean,
     ): PrestamoDTO {
         val dias = reserva.diasDeReserva().coerceAtLeast(1)
-        val bibliokarma = reserva.libro.calcularBiblioKarmas(dias, usuarioActual)
+        val bibliokarma = reserva.calcularBibliokarmas()
 
         val otroUsuario = if (esPrestadoAMi) reserva.libro.duenio.nombre else reserva.lector.nombre
 
