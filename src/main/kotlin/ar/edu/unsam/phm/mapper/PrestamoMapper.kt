@@ -28,7 +28,7 @@ object PrestamoMapper {
         val dias = reserva.diasDeReserva().coerceAtLeast(1)
         val bibliokarma = reserva.calcularBibliokarmas()
 
-        val otroUsuario = if (esPrestadoAMi) reserva.libro.duenio.nombre else reserva.lector.nombre
+        val otroUsuario = if (esPrestadoAMi) reserva.libro.duenio?.nombre ?: "Dueño desconocido" else reserva.lector.nombre
 
         val estado = calcularEstado(reserva)
 

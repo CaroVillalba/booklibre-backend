@@ -30,8 +30,8 @@ object LibroMapper {
             libro.editorial,
             libro.fechaPublicacion.toString(),
             libro.estado.name,
-            libro.duenio.id,
-            libro.duenio.nombre,
+            libro.duenio?.id,
+            libro.duenio?.nombre ?: "Sin dueño",
             bibliokarma = (dias * 5) + libro.calcularPlus(lector)
         )
     }

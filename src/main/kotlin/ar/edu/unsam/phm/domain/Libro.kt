@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import java.time.LocalDate
@@ -28,7 +29,8 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    var duenio: Usuario,
+    @JsonIgnore // Para que Jackson no lo busque en el JSON
+    var duenio: Usuario? = null,
     val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now(),
     var rating: Double = 0.0
@@ -53,7 +55,7 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
@@ -74,7 +76,7 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
@@ -94,7 +96,7 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, fechaPublicacion, estado, duenio) {
 
     override fun calcularPlus(usuario: Usuario): Int {
