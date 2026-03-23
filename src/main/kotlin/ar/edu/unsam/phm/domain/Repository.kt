@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -133,8 +134,63 @@ class LibroRepository : InMemoryRepository<Libro>() {
         }
     }
 
-    fun librosDeDuenio(usuarioId: Int): List<Libro> {
-        return elements.values.filter { it.duenio?.id == usuarioId }
+    fun librosDeDuenioFiltradosYOrdenados(
+        usuarioId: Int,
+        estado: String,
+        sortBy: String,
+        direction: String
+    ): List<LibroUsuarioDTO> {
+        val librosDelDuenio = elements.values
+            .asSequence()
+            .filter { it.duenio?.id == usuarioId }
+            .map { libro ->
+                LibroUsuarioDTO(
+                    id = libro.id,
+                    titulo = libro.titulo,
+                    imgUrl = libro.imgUrl,
+                    autor = libro.autor,
+                    genero = libro.genero,
+                    disponible = libro.estaDisponibleHoy(),
+                    fechaAgregado = libro.fechaAgregado,
+                )
+            }
+
+        val librosFiltrados = when (estado.uppercase()) {
+            "DISPONIBLE" -> librosDelDuenio.filter { it.disponible }
+            "PRESTADO" -> librosDelDuenio.filter { !it.disponible }
+            else -> librosDelDuenio
+        }
+
+        return when (sortBy.lowercase()) {
+            "titulo" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.titulo.lowercase() }
+                } else {
+                    librosFiltrados.sortedBy { it.titulo.lowercase() }
+                }
+            }
+            "disponibilidad" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.disponible }
+                } else {
+                    librosFiltrados.sortedBy { it.disponible }
+                }
+            }
+            "fechaagregado" -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.fechaAgregado }
+                } else {
+                    librosFiltrados.sortedBy { it.fechaAgregado }
+                }
+            }
+            else -> {
+                if (direction.equals("desc", ignoreCase = true)) {
+                    librosFiltrados.sortedByDescending { it.fechaAgregado }
+                } else {
+                    librosFiltrados.sortedBy { it.fechaAgregado }
+                }
+            }
+        }.toList()
     }
 
     fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{

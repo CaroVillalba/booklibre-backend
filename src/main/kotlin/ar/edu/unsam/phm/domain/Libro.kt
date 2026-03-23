@@ -69,6 +69,11 @@ abstract class Libro(
         reservas.add(reserva)
     }
 
+    fun estaDisponibleHoy() : Boolean {
+        val hoy = LocalDate.now()
+        return reservas.none {it.seSuperponeConRango(hoy,hoy)}
+    }
+
     abstract fun calcularPlus(usuario: Usuario): Int
 }
 
