@@ -17,7 +17,7 @@ class ReservaController(private val reservaService: ReservaService) {
 
     @PostMapping
     fun realizarReserva(@RequestBody dto: ReservaDTO) {
-        reservaService.crearReserva(dto) //validar que el libro este disponible en ese rango de fechas puesto
+        reservaService.crearReserva(dto)
     }
 
     @GetMapping("/buscar")

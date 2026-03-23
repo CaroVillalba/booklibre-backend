@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.service
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
+import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.mapper.ReservaMapper
@@ -23,6 +24,14 @@ class ReservaService(
 
         val libro = libroRepository.searchByTitulo(dto.tituloLibro)
             ?: throw ElementDoesNotExistException("No se encontró un libro con título: ${dto.tituloLibro}")
+
+        if(dto.fechaDesde >= dto.fechaHasta) {
+            throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
+        }
+
+        if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
+            throw BusinessException("El libro ya no se encuentra disponible")
+        }
 
         val reserva = ReservaMapper.toEntity(dto, lector, libro)
         reservaRepository.create(reserva)
