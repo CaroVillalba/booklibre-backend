@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.exception.UserConflictError
+import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
@@ -56,12 +57,14 @@ class LibroController(
     }
 
     @GetMapping("detalle-libro/{id}")
+
     fun obtenerPorId(
         @PathVariable id: Int,
         @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
         @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
     ): LibroDTO {
-        val (libro, rating) = libroService.obtenerPorId(id) //sacar rating
+        val libro = libroService.obtenerPorId(id)
+
 
         val lector = libroService.getLectorActual()
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
@@ -76,7 +79,6 @@ class LibroController(
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioService.getUsuarioPorId(duenioId)
-            ?: throw UserConflictError("Usuario $duenioId no encontrado", "Usuario")
 
         libro.duenio = duenio
 
@@ -88,7 +90,7 @@ class LibroController(
         @PathVariable id: Int,
         @RequestBody jsonActualizacion: String
     ) {
-        val (libroExistente, _) = libroService.obtenerPorId(id)
+        val libroExistente = libroService.obtenerPorId(id)
 
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
 

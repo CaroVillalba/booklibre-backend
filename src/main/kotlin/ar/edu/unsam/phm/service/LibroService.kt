@@ -9,6 +9,7 @@ import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import org.springframework.stereotype.Service
@@ -17,16 +18,14 @@ import java.time.LocalDate
 @Service
 class LibroService(
     private val libroRepository: LibroRepository,
-    private val reservaRepository: ReservaRepository,
-    private val usuarioRepository: UsuarioRepository
+    private val reservaService: ReservaService,
+    private val usuarioService: UsuarioService
 ) {
-    fun obtenerPorId(id: Int): Pair<Libro, Double> {
+    fun obtenerPorId(id: Int): Libro {
         val libro =libroRepository.getById(id)
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
 
-        val rating = reservaRepository.ratingPromedio(libro)
-
-        return Pair(libro,rating)
+        return libro
     }
 
     // TODO: reemplazar esta función por la versión con auth cuando esté implementada.
@@ -42,8 +41,7 @@ class LibroService(
     // Al migrar, reemplazá las llamadas a getLectorActual() en buscarLibros() y en
     // LibroController por getLectorActual(request), inyectando HttpServletRequest.
     fun getLectorActual(): Usuario =
-        usuarioRepository.getById(1)
-            ?: throw ElementDoesNotExistException("Usuario hardcodeado id=1 no encontrado")
+        usuarioService.getUsuarioPorId(1)
 
     fun buscarLibros(
         titulo: String?,
@@ -59,19 +57,21 @@ class LibroService(
 
         val libros = libroRepository.searchConFiltros(
             titulo, generosEnum, paginasMin, paginasMax, isbn,
-            desde, hasta, prestadoPorUsuario, reservaRepository
-        )
+            prestadoPorUsuario
+        ) { libro -> reservaService.libroEstaDisponible(libro, desde, hasta) }
 
-        libros.forEach { it.rating = reservaRepository.ratingPromedio(it) }
+        libros.forEach { it.rating = reservaService.ratingPromedio(it) }
 
         return libros
     }
 
     fun crearLibro(libro: Libro) {
+        validar(libro)
         libroRepository.create(libro)
     }
 
     fun actualizarLibro(libro: Libro) {
+        validar(libro)
         libroRepository.update(libro)
     }
 
@@ -86,7 +86,7 @@ class LibroService(
         val hoy = LocalDate.now()
 
         val librosConEstado = libroRepository.librosDeDuenio(usuarioId).map { libro ->
-            val disponible = reservaRepository.libroEstaDisponible(libro, hoy, hoy)
+            val disponible = reservaService.libroEstaDisponible(libro, hoy, hoy)
 
             LibroUsuarioDTO(
                 id=libro.id,
@@ -155,4 +155,24 @@ class LibroService(
         )
     }
 
+    private fun validar(libro: Libro) {
+        if (libro.titulo.isBlank()) throw BusinessException("El título es obligatorio")
+        if (libro.autor.isBlank()) throw BusinessException("El autor es obligatorio")
+        if (libro.isbn13.length != 13 || !libro.isbn13.all { it.isDigit() }) {
+            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
+        }
+        if (libro.cantidadPaginas <= 0) {
+            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
+        }
+        if (libro.imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
+        if (libro.editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
+        if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
+            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
+        }
+
+        val libroExistente = libroRepository.getAll().find { it.isbn13 == libro.isbn13 && it.id != libro.id }
+        if (libroExistente != null) {
+            throw BusinessException("Ya existe un libro con el ISBN ${libro.isbn13}")
+        }
+    }
 }
