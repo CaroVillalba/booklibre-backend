@@ -51,6 +51,8 @@ class ComentarioRepository : InMemoryRepository<Comentario>() {
     }
 }
 
+//TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
+
 @Repository
 class UsuarioRepository : InMemoryRepository<Usuario>() {
 
