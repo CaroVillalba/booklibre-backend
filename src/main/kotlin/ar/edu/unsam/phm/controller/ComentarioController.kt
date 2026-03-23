@@ -22,7 +22,7 @@ class ComentarioController (val comentarioService: ComentarioService, val libroS
     @GetMapping("libro/{libro}")
     fun obtenerComentariosLibro(@PathVariable libro: Int): ResponseEntity<List<ComentarioDTO>> {
         //Ya pero POR QUE RETORNA UN PAIR LOL
-        var libro = libroService.obtenerPorId(libro).component1()
+        var libro = libroService.obtenerPorId(libro)
         var comentarios = comentarioService.obtenerComentariosLibro(libro)
         return ResponseEntity.status(200).body(ComentarioMapper.listToDTO(comentarios))
     }
