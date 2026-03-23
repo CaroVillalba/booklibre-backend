@@ -70,6 +70,7 @@ abstract class Libro(
     }
 
     abstract fun calcularPlus(usuario: Usuario): Int
+
 }
 
 /////////////////////////////////TEMPLATE/////////////////////////////////
