@@ -210,7 +210,7 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
     }
 
     fun reservasDelLibro(libro: Libro): List<Reserva> {
-        return elements.values.filter { it.libro.id == libro.id }
+        return libro.reservas
     }
 
     fun reservasDelUsuario(usuario: Usuario): List<Reserva> {

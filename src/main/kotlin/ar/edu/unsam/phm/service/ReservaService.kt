@@ -25,6 +25,7 @@ class ReservaService(
             ?: throw ElementDoesNotExistException("No se encontró un libro con título: ${dto.tituloLibro}")
 
         val reserva = ReservaMapper.toEntity(dto, lector, libro)
+        libro.agregarReserva(reserva)
         reservaRepository.create(reserva)
     }
 

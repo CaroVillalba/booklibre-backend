@@ -106,7 +106,10 @@ class DataInitializer(
             reserva1, reserva2, reserva3, reserva4,
             reserva5, reserva6, reserva7, reserva8,
             reserva9, reserva10, reserva11, reserva12
-        ).forEach { reservaRepository.create(it) }
+        ).forEach {
+            reservaRepository.create(it)
+            it.libro.agregarReserva(it)
+        }
 
         //------------------------ RESEÑAS ------------------------
         val reseniaDune = Comentario(5, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos, libro1)
