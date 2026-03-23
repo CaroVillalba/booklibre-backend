@@ -50,7 +50,7 @@ object UsuarioMapper {
     private fun validate(dto: UsuarioDTO) {
         if (dto.nombre.isBlank()) throw IllegalArgumentException("El nombre no puede estar vacío")
         if (dto.email.isBlank()) throw IllegalArgumentException("El email no puede estar vacío")
-        if (dto.celular.isBlank()) throw IllegalArgumentException("El no puede estar vacío")
+        if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede estar vacío")
         if (dto.ciudad.isBlank()) throw IllegalArgumentException("La ciudad no puede estar vacía")
     }
 

@@ -8,6 +8,6 @@ data class UsuarioActualizacionDTO(
     val email: String,
     val celular: String,
     val ciudad: String,
-    val tipoUsuario: TipoUsuario,
+    val tipoUsuario: TipoUsuario, //También usa a secas el tipo (acá podría dejarse). Ver to do en LibroUsuarioDTO.
     val fotoPerfil: String?
 )

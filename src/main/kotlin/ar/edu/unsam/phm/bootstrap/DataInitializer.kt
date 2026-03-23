@@ -81,6 +81,9 @@ class DataInitializer(
 
         // ----------------------- RESERVAS -----------------------
         //TODO: ver dsp que onda con que un dueño reserve su mismo libro
+        //TODO: Ojo que todas las reservas tienen rating, eso NO DEBERÍA PASAR, porque hay reservas que el usuario aún no puntuó.
+        // Además, el promedio de rating creo, tendría que venir del libro y no de la reserva (y esa es la info que se ve). En
+        // la reseva, el campo "rating", para mi, debería estar solo para la función de que el user puntue el libro/vea su propia puntuación.
         val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1), 5.0)
         val reserva2 = Reserva(ana, libro5, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15), 4.0)
 
