@@ -57,14 +57,20 @@ class LibroController(
     }
 
     @GetMapping("detalle-libro/{id}")
-    fun obtenerPorId(@PathVariable id: Int): LibroDTO {
+
+    fun obtenerPorId(
+        @PathVariable id: Int,
+        @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
+        @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
+    ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
+
 
         val lector = libroService.getLectorActual()
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
         // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
-        val hoy = LocalDate.now()
-        return LibroMapper.toDTO(libro,  lector, hoy, hoy)
+        //val hoy = LocalDate.now()
+        return LibroMapper.toDTO(libro,  lector, desde, hasta)
     }
 
     @PostMapping
