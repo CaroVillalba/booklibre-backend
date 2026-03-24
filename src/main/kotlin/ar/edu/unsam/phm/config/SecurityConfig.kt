@@ -20,8 +20,8 @@ class SecurityConfig {
         configuration.allowedOrigins = listOf("http://localhost:5173") // Tu frontend
         configuration.allowedMethods = listOf("GET","PATCH", "POST", "PUT", "DELETE", "OPTIONS")
         configuration.allowedHeaders = listOf("*")
-        configuration.allowCredentials = true // ← ESTO ES CLAVE
-        configuration.exposedHeaders = listOf("Set-Cookie")
+        //configuration.allowCredentials = true // ← ESTO ES CLAVE
+        //configuration.exposedHeaders = listOf("Set-Cookie")
 
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)
