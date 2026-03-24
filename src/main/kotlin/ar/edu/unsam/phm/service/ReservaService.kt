@@ -58,11 +58,11 @@ class ReservaService(
             ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
 
         val prestadosAMi = reservaRepository.reservasDelUsuario(usuario).map { reserva ->
-            PrestamoMapper.toDTO(reserva, usuario, reserva.libro.ratingPromedio(), esPrestadoAMi = true)
+            PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi = true)
         }
 
         val prestadosPorMi = reservaRepository.reservasRecibidas(usuario).map { reserva ->
-            PrestamoMapper.toDTO(reserva, usuario, reserva.libro.ratingPromedio(), esPrestadoAMi = false)
+            PrestamoMapper.toDTO(reserva, usuario,  esPrestadoAMi = false)
         }
 
         return mapOf(
