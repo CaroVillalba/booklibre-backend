@@ -8,7 +8,7 @@ class Reserva(
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
-    var rating: Double? = null
+    var reseña: Reseña? = null
 ): Entity() {
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
