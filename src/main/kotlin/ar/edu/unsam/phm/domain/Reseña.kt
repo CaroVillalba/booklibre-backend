@@ -2,11 +2,9 @@ package ar.edu.unsam.phm.domain
 
 import java.time.LocalDate
 
-class Comentario (
-    //id: Int?,
+class Reseña (
     val puntaje: Int,
     val texto: String,
     val fecha: LocalDate,
-    val autor: Usuario,
-    val libro: Libro
+    val autor: Usuario
 ) : Entity()
