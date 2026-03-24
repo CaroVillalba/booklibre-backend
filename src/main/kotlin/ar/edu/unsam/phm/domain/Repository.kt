@@ -11,7 +11,7 @@ abstract class InMemoryRepository<T : Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
 
-    fun create(item: T) {
+    open fun create(item: T) {
         item.id = nextId
         elements[nextId] = item
         nextId += 1
@@ -127,12 +127,12 @@ class LibroRepository : InMemoryRepository<Libro>() {
     ): List<Libro> {
         return elements.values.filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
-            (generos.isNullOrEmpty() || libro.genero in generos) &&
-            (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
-            (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
-            (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
-            (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
-            estaDisponible(libro) // Filtrado de una pasada
+                    (generos.isNullOrEmpty() || libro.genero in generos) &&
+                    (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
+                    (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
+                    (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
+                    (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
+                    estaDisponible(libro) // Filtrado de una pasada
         }
     }
 
@@ -148,6 +148,13 @@ class LibroRepository : InMemoryRepository<Libro>() {
 
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
+
+    // Al persistir una reserva, la sincronizamos en la lista del libro para que
+    // libro.reservas esté siempre en sync y ratingPromedio() funcione correctamente.
+    override fun create(item: Reserva) {
+        super.create(item)
+        item.libro.agregarReserva(item)
+    }
 
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->
