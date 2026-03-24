@@ -34,6 +34,7 @@ class ReservaService(
         }
 
         val reserva = ReservaMapper.toEntity(dto, lector, libro)
+        libro.agregarReserva(reserva)
         reservaRepository.create(reserva)
     }
 

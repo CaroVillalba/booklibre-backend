@@ -82,63 +82,18 @@ class LibroService(
         sortBy: String,
         direction: String,
         estado: String,
-    ): PageDTO<LibroUsuarioDTO>{
-        val hoy = LocalDate.now()
-
-        val librosConEstado = libroRepository.librosDeDuenio(usuarioId).map { libro ->
-            val disponible = reservaService.libroEstaDisponible(libro, hoy, hoy)
-
-            LibroUsuarioDTO(
-                id=libro.id,
-                disponible = disponible,
-                titulo = libro.titulo,
-                imgUrl = libro.imgUrl,
-                fechaAgregado = libro.fechaAgregado,
-                autor = libro.autor,
-                genero = libro.genero,
-            )
-        }
-
-        val librosFiltrados = when (estado.uppercase()) {
-            "DISPONIBLE" -> librosConEstado.filter { it.disponible }
-            "PRESTADO" -> librosConEstado.filter { !it.disponible }
-            else -> librosConEstado
-        }
-
-        val librosOrdenados = when (sortBy.lowercase()) {
-            "titulo" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.titulo.lowercase() }
-                } else {
-                    librosFiltrados.sortedBy { it.titulo.lowercase() }
-                }
-            }
-            "disponibilidad" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.disponible }
-                } else {
-                    librosFiltrados.sortedBy { it.disponible }
-                }
-            }
-            "fechaagregado" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.fechaAgregado }
-                } else {
-                    librosFiltrados.sortedBy { it.fechaAgregado }
-                }
-            }
-            else -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.fechaAgregado }
-                } else {
-                    librosFiltrados.sortedBy { it.fechaAgregado }
-                }
-            }
-        }
+    ): PageDTO<LibroUsuarioDTO> {
+        val librosOrdenados = libroRepository.librosDeDuenioFiltradosYOrdenados(
+            usuarioId = usuarioId,
+            estado = estado,
+            sortBy = sortBy,
+            direction = direction
+        )
 
         val totalElements = librosOrdenados.size
         val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
         val fromIndex = page * size
+
         val content = if (fromIndex >= totalElements) {
             emptyList()
         } else {
