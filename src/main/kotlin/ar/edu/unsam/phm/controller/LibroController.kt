@@ -3,13 +3,16 @@ package ar.edu.unsam.phm.controller
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -71,6 +74,14 @@ class LibroController(
         // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
         //val hoy = LocalDate.now()
         return LibroMapper.toDTO(libro,  lector, desde, hasta)
+    }
+
+    //TODO:ver q pasa cuando devuelve una lista vacía y recordar propagar eso al front
+
+    @GetMapping("/{id}/reseñas")
+    fun obtenerReseñas(@PathVariable id: Int): ResponseEntity<List<ReseñaDTO>> {
+        val libro = libroService.obtenerPorId(id)
+        return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }
 
     @PostMapping

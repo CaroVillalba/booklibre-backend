@@ -4,7 +4,6 @@ import ar.edu.unsam.phm.domain.Reserva
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.EstadoPrestamo
 import ar.edu.unsam.phm.dto.PrestamoDTO
-import java.time.LocalDate
 
 object PrestamoMapper {
 
@@ -15,17 +14,14 @@ object PrestamoMapper {
      * @param usuarioActual El usuario que está mirando la pantalla,
      *                      necesario para calcular bibliokarma y determinar
      *                      quién es "el otro usuario".
-     * @param rating        Rating promedio del libro.
      * @param esPrestadoAMi true  → el usuarioActual es el lector   (prestado A mí)
      *                      false → el usuarioActual es el dueño     (prestado POR mí)
      */
     fun toDTO(
         reserva: Reserva,
         usuarioActual: Usuario,
-        rating: Double,
         esPrestadoAMi: Boolean,
     ): PrestamoDTO {
-        val dias = reserva.diasDeReserva().coerceAtLeast(1)
         val bibliokarma = reserva.calcularBibliokarmas()
 
         val otroUsuario = if (esPrestadoAMi) reserva.libro.duenio?.nombre ?: "Dueño desconocido" else reserva.lector.nombre
@@ -37,13 +33,13 @@ object PrestamoMapper {
             tituloLibro = reserva.libro.titulo,
             autorLibro = reserva.libro.autor,
             imgUrlLibro = reserva.libro.imgUrl,
-            ratingLibro = rating,
+            ratingLibro = reserva.libro.ratingPromedio(),  // promedio global del libro
             bibliokarma = bibliokarma,
             otroUsuario = otroUsuario,
             fechaDesde = reserva.fechaDesde,
             fechaHasta = reserva.fechaHasta,
             estado = estado,
-            calificacion = reserva.rating,
+            calificacion = reserva.reseña?.rating,         // reseña propia del usuario en esta reserva
         )
     }
 

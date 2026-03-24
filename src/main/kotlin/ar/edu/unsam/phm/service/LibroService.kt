@@ -22,7 +22,7 @@ class LibroService(
     private val usuarioService: UsuarioService
 ) {
     fun obtenerPorId(id: Int): Libro {
-        val libro =libroRepository.getById(id)
+        val libro = libroRepository.getById(id)
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
 
         return libro
@@ -55,14 +55,12 @@ class LibroService(
     ): List<Libro> {
         val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
 
-        val libros = libroRepository.searchConFiltros(
+        // El rating ya no se muta acá — cada Libro lo calcula dinámicamente
+        // desde sus reservas a través de libro.ratingPromedio()
+        return libroRepository.searchConFiltros(
             titulo, generosEnum, paginasMin, paginasMax, isbn,
             prestadoPorUsuario
         ) { libro -> reservaService.libroEstaDisponible(libro, desde, hasta) }
-
-        libros.forEach { it.rating = reservaService.ratingPromedio(it) }
-
-        return libros
     }
 
     fun crearLibro(libro: Libro) {

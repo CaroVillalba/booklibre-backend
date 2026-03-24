@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.dto
 
 import ar.edu.unsam.phm.domain.Libro
@@ -11,4 +12,4 @@ data class ComentarioDTO (
     val fecha: LocalDate,
     val autor: Int?, //id del autor
     val libro: Int? //id del libro
-    )
+    )*/

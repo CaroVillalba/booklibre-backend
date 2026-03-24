@@ -12,7 +12,7 @@ abstract class InMemoryRepository<T : Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
 
-    fun create(item: T) {
+    open fun create(item: T) {
         item.id = nextId
         elements[nextId] = item
         nextId += 1
@@ -41,16 +41,19 @@ abstract class Entity(
     open var id: Int? = 0
 )
 
-@Repository
-class ComentarioRepository : InMemoryRepository<Comentario>() {
-    override fun search(value: String): List<Comentario> {
+//FORMALISMO TODO: fijarse que esto esta comentado. Comentar con el grupo y después eliminarlo.
+//Tomar en cuenta que borrar este repo implica que Reseña es una entidad que vive por y para Reserva
+
+/*@Repository
+class ReseñaRepository : InMemoryRepository<Reseña>() {
+    override fun search(value: String): List<Reseña> {
         return elements.values.toList()
     }
 
-    fun comentariosDelLibro(libro: Libro): List<Comentario> {
+    fun comentariosDelLibro(libro: Libro): List<Reseña> {
         return elements.values.filter { it.libro.id == libro.id }
     }
-}
+}*/
 
 //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
 
@@ -125,12 +128,12 @@ class LibroRepository : InMemoryRepository<Libro>() {
     ): List<Libro> {
         return elements.values.filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
-            (generos.isNullOrEmpty() || libro.genero in generos) &&
-            (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
-            (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
-            (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
-            (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
-            estaDisponible(libro) // Filtrado de una pasada
+                    (generos.isNullOrEmpty() || libro.genero in generos) &&
+                    (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
+                    (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
+                    (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
+                    (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
+                    estaDisponible(libro) // Filtrado de una pasada
         }
     }
 
@@ -202,6 +205,13 @@ class LibroRepository : InMemoryRepository<Libro>() {
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
 
+    // Al persistir una reserva, la sincronizamos en la lista del libro para que
+    // libro.reservas esté siempre en sync y ratingPromedio() funcione correctamente.
+    override fun create(item: Reserva) {
+        super.create(item)
+        item.libro.agregarReserva(item)
+    }
+
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->
             reserva.libro.titulo.contains(value, ignoreCase = true) ||
@@ -238,14 +248,18 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return elements.values.count { it.lector.id == lectorId }
     }
 
-    fun ratingPromedio(libro: Libro): Double {
-        val ratings = reservasDelLibro(libro)
-            .mapNotNull { it.rating }
+    //TODO: Se comenta porque es redundante ahora que existe un ratingPromedio en Libro. Además, creo que está bueno
+    //quitarle un poco de carga al repo de Reserva. Por no hablar de que además creo yo tiene más sentido que
+    //sea el Libro el que conozca su promedio de rating ahora que conoce la lista de reservas.
 
-        if (ratings.isEmpty()) return 0.0
-
-        return ratings.average()
-    }
+//    fun ratingPromedio(libro: Libro): Double {
+//        val ratings = reservasDelLibro(libro)
+//            .mapNotNull { it.reseña?.rating }
+//
+//        if (ratings.isEmpty()) return 0.0
+//
+//        return ratings.average()
+//    }
 
     fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
         val hoy = LocalDate.now()

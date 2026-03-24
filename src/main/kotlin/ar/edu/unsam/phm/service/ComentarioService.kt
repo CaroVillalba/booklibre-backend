@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.service
 
 
@@ -13,4 +14,4 @@ class ComentarioService (val comentarioRepository: ComentarioRepository) {
     fun obtenerComentariosLibro(libro: Libro): List<Comentario> {
         return comentarioRepository.getAll().filter { it.libro == libro }
     }
-}
+}*/

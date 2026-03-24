@@ -2,7 +2,9 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
+import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.service.ReservaService
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -36,5 +38,15 @@ class ReservaController(private val reservaService: ReservaService) {
     @GetMapping("/mis-prestamos")
     fun misPrestamos(@RequestParam usuarioId: Int): Map<String, List<PrestamoDTO>> {
         return reservaService.misPrestamos(usuarioId)
+    }
+
+    @PostMapping("/{id}/reseña")
+    fun agregarReseña(
+        @PathVariable id: Int,
+        @RequestBody dto: ReseñaDTO,
+        @RequestParam autorId: Int // TODO: reemplazar por sesión cuando auth esté listo
+    ): ResponseEntity<Void> {
+        reservaService.agregarReseña(id, dto.rating, dto.texto, autorId)
+        return ResponseEntity.status(201).build()
     }
 }
