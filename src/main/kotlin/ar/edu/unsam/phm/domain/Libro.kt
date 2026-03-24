@@ -61,8 +61,7 @@ abstract class Libro(
     @JsonIgnore // Para que Jackson no lo busque en el JSON
     var duenio: Usuario? = null,
     val reservas: MutableList<Reserva> = mutableListOf(),
-    val fechaAgregado: LocalDate = LocalDate.now(),
-    var rating: Double = 0.0
+    val fechaAgregado: LocalDate = LocalDate.now()
 ) : Entity() {
 
     fun agregarReserva(reserva: Reserva) {
@@ -71,6 +70,13 @@ abstract class Libro(
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
+
+    fun reseñas(): List<Reseña> = reservas.filter { it.reseña != null }.mapNotNull { it.reseña }
+
+    fun ratingPromedio(): Double {
+        val ratings = reseñas().map { it.rating }
+        return if (ratings.isEmpty()) 0.0 else ratings.average()
+    }
 }
 
 /////////////////////////////////TEMPLATE/////////////////////////////////
