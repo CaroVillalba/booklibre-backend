@@ -40,16 +40,19 @@ abstract class Entity(
     open var id: Int? = 0
 )
 
-@Repository
-class ComentarioRepository : InMemoryRepository<Comentario>() {
-    override fun search(value: String): List<Comentario> {
+//FORMALISMO TODO: fijarse que esto esta comentado. Comentar con el grupo y después eliminarlo.
+//Tomar en cuenta que borrar este repo implica que Reseña es una entidad que vive por y para Reserva
+
+/*@Repository
+class ReseñaRepository : InMemoryRepository<Reseña>() {
+    override fun search(value: String): List<Reseña> {
         return elements.values.toList()
     }
 
-    fun comentariosDelLibro(libro: Libro): List<Comentario> {
+    fun comentariosDelLibro(libro: Libro): List<Reseña> {
         return elements.values.filter { it.libro.id == libro.id }
     }
-}
+}*/
 
 //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
 
@@ -184,7 +187,7 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
 
     fun ratingPromedio(libro: Libro): Double {
         val ratings = reservasDelLibro(libro)
-            .mapNotNull { it.rating }
+            .mapNotNull { it.reseña?.rating }
 
         if (ratings.isEmpty()) return 0.0
 
