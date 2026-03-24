@@ -68,6 +68,11 @@ abstract class Libro(
         reservas.add(reserva)
     }
 
+    fun estaDisponibleHoy() : Boolean {
+        val hoy = LocalDate.now()
+        return reservas.none {it.seSuperponeConRango(hoy,hoy)}
+    }
+
     abstract fun calcularPlus(usuario: Usuario): Int
 
     // Devuelve las reseñas del libro filtrando las reservas que tienen reseña no nula.
