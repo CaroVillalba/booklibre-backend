@@ -5,6 +5,7 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
@@ -43,24 +44,67 @@ class LibroService(
     fun getLectorActual(): Usuario =
         usuarioService.getUsuarioPorId(1)
 
-    fun buscarLibros(
-        titulo: String?,
-        generos: List<String>?,
-        paginasMin: Int?,
-        paginasMax: Int?,
-        isbn: String?,
-        desde: LocalDate,
-        hasta: LocalDate,
-        prestadoPorUsuario: String?
-    ): List<Libro> {
-        val generosEnum = generos?.map { Genero.valueOf(it.uppercase()) }
+    fun buscarLibrosPaginados(filtros: FiltroLibroDTO): PageDTO<LibroDTO> {
+        val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }
+        val lector = getLectorActual()
 
-        // El rating ya no se muta acá — cada Libro lo calcula dinámicamente
-        // desde sus reservas a través de libro.ratingPromedio()
-        return libroRepository.searchConFiltros(
-            titulo, generosEnum, paginasMin, paginasMax, isbn,
-            prestadoPorUsuario
-        ) { libro -> reservaService.libroEstaDisponible(libro, desde, hasta) }
+        // 1. Obtener libros filtrados (delegado al repositorio)
+        val librosFiltrados = libroRepository.searchConFiltros(
+            filtros.titulo,
+            generosEnum,
+            filtros.paginasMin,
+            filtros.paginasMax,
+            filtros.isbn,
+            filtros.prestadoPorUsuario
+        ) { libro -> reservaService.libroEstaDisponible(libro, filtros.desde, filtros.hasta) }
+
+        // 2. Convertir a DTOs (necesario para ordenar por rating)
+        val librosDTO = librosFiltrados.map {
+            LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
+        }
+
+        // 3. Ordenar (lógica de ordenamiento en el Service)
+        val librosOrdenados = ordenarLibros(librosDTO, filtros.sortBy, filtros.direction)
+
+        // 4. Paginar (lógica de paginación en el Service)
+        return paginarLibros(librosOrdenados, filtros.page, filtros.size)
+    }
+
+    private fun ordenarLibros(libros: List<LibroDTO>, sortBy: String, direction: String): List<LibroDTO> {
+        val comparator: Comparator<LibroDTO> = when (sortBy.lowercase()) {
+            "titulo" -> compareBy { it.titulo.lowercase() }
+            "autor" -> compareBy { it.autor.lowercase() }
+            "duenionombre" -> compareBy { it.duenioNombre.lowercase() }
+            /*"rating" -> compareBy(nullsLast()) { it.rating }*/
+            else -> compareBy { it.titulo.lowercase() }
+        }
+
+        return if (direction.equals("desc", ignoreCase = true)) {
+            libros.sortedWith(comparator.reversed())
+        } else {
+            libros.sortedWith(comparator)
+        }
+    }
+
+    private fun paginarLibros(libros: List<LibroDTO>, page: Int, size: Int): PageDTO<LibroDTO> {
+        val totalElements = libros.size
+        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
+        val fromIndex = page * size
+
+        val content = if (fromIndex >= totalElements) {
+            emptyList()
+        } else {
+            val toIndex = minOf(fromIndex + size, totalElements)
+            libros.subList(fromIndex, toIndex)
+        }
+
+        return PageDTO(
+            content = content,
+            page = page,
+            size = size,
+            totalElements = totalElements,
+            totalPages = totalPages
+        )
     }
 
     fun crearLibro(libro: Libro) {

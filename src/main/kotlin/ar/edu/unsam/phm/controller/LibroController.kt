@@ -1,11 +1,10 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseñaDTO
-import ar.edu.unsam.phm.exception.UserConflictError
-import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
@@ -32,43 +31,18 @@ class LibroController(
     private val objectMapper: ObjectMapper,
     private val usuarioService: UsuarioService
 ) {
-    @GetMapping
-    fun buscarLibros(
-        @RequestParam(required = false) titulo: String?,
-        @RequestParam(required = false) generos: String?,
-        @RequestParam(required = false) paginasMin: Int?,
-        @RequestParam(required = false) paginasMax: Int?,
-        @RequestParam(required = false) isbn: String?,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
-        @RequestParam(required = false) prestadoPorUsuario: String?
-    ): List<LibroDTO> {
-        val libros = libroService.buscarLibros(
-            titulo,
-            generos?.split(",")?.map { it.trim() },
-            paginasMin,
-            paginasMax,
-            isbn,
-            desde,
-            hasta,
-            prestadoPorUsuario
-        )
-
-        val lector = libroService.getLectorActual()
-
-        return libros.map { LibroMapper.toDTO(it, lector, desde, hasta) }
+    @PostMapping("/busqueda")
+    fun buscarLibros(@RequestBody filtros: FiltroLibroDTO): PageDTO<LibroDTO> {
+        return libroService.buscarLibrosPaginados(filtros)
     }
 
     @GetMapping("detalle-libro/{id}")
-
     fun obtenerPorId(
         @PathVariable id: Int,
-        @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
-        @RequestParam(required= false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
-
-
         val lector = libroService.getLectorActual()
         // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
         // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
@@ -90,9 +64,7 @@ class LibroController(
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioService.getUsuarioPorId(duenioId)
-
         libro.duenio = duenio
-
         libroService.crearLibro(libro)
     }
 
@@ -102,10 +74,7 @@ class LibroController(
         @RequestBody jsonActualizacion: String
     ) {
         val libroExistente = libroService.obtenerPorId(id)
-
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
-
         libroService.actualizarLibro(libroExistente)
     }
-
 }
