@@ -82,9 +82,9 @@ abstract class Libro(
 
     // El rating se calcula dinámicamente desde las reseñas — no existe como campo mutable.
     // Esto evita tener dos fuentes de verdad para el mismo dato.
-    fun ratingPromedio(): Double {
+    fun ratingPromedio(): Double? {
         val ratings = reseñas().map { it.rating }
-        return if (ratings.isEmpty()) 0.0 else ratings.average()
+        return if (ratings.isEmpty()) null else ratings.average()
     }
 }
 

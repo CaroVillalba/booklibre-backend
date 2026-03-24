@@ -7,7 +7,7 @@ data class LibroDTO(
     val tipo: String,
     val descripcion: String,
     val genero: String,
-    val rating: Double, // antes Double? — ratingPromedio() siempre devuelve un valor (0.0 si no hay reseñas)
+    val rating: Double?, // null cuando el libro no tiene reseñas todavía
     val autor: String,
     val cantidadPaginas: Int,
     val isbn13: String,
