@@ -185,14 +185,18 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return elements.values.count { it.lector.id == lectorId }
     }
 
-    fun ratingPromedio(libro: Libro): Double {
-        val ratings = reservasDelLibro(libro)
-            .mapNotNull { it.reseña?.rating }
+    //TODO: Se comenta porque es redundante ahora que existe un ratingPromedio en Libro. Además, creo que está bueno
+    //quitarle un poco de carga al repo de Reserva. Por no hablar de que además creo yo tiene más sentido que
+    //sea el Libro el que conozca su promedio de rating ahora que conoce la lista de reservas.
 
-        if (ratings.isEmpty()) return 0.0
-
-        return ratings.average()
-    }
+//    fun ratingPromedio(libro: Libro): Double {
+//        val ratings = reservasDelLibro(libro)
+//            .mapNotNull { it.reseña?.rating }
+//
+//        if (ratings.isEmpty()) return 0.0
+//
+//        return ratings.average()
+//    }
 
     fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
         val hoy = LocalDate.now()

@@ -22,7 +22,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            libro.rating,
+            libro.ratingPromedio(), // antes: libro.rating (campo mutable). Ahora se calcula dinámicamente desde las reseñas de las reservas del libro.
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
