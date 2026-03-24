@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.mapper
 
 import ar.edu.unsam.phm.domain.Comentario
@@ -19,4 +20,4 @@ object ComentarioMapper {
     fun listToDTO(comentarioList: List<Comentario>): List<ComentarioDTO> {
         return comentarioList.map { toDTO(it) }
     }
-}
+}*/

@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.ComentarioDTO
@@ -26,4 +27,4 @@ class ComentarioController (val comentarioService: ComentarioService, val libroS
         var comentarios = comentarioService.obtenerComentariosLibro(libro)
         return ResponseEntity.status(200).body(ComentarioMapper.listToDTO(comentarios))
     }
-}
+}*/
