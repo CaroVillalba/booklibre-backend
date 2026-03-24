@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.exception.BusinessException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -28,6 +29,8 @@ class Reserva(
         return puntosPorDias + plusDeLibro
     }
 
+    //TODO: Que onda estas dos funciones de acá abajo? No son muy parecidas?
+
     fun seSuperpone(otra: Reserva): Boolean {
         return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
     }
@@ -52,6 +55,16 @@ class Reserva(
 
     fun estaVencida(): Boolean {
         return LocalDate.now().isAfter(fechaHasta)
+    }
+
+    //TODO: Revisar estas validaciones
+
+    fun agregarReseña(reseña: Reseña) {
+        if (this.reseña != null)
+            throw BusinessException("Esta reserva ya tiene una reseña")
+        if (!estaVencida())
+            throw BusinessException("Solo podés reseñar un libro ya devuelto")
+        this.reseña = reseña
     }
 
 }

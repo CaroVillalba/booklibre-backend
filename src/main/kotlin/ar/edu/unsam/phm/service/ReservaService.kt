@@ -49,20 +49,20 @@ class ReservaService(
 
     /**
      * Devuelve las dos listas de préstamos para la pantalla MisPrestamos.
-     * Cada Reserva se enriquece con rating y bibliokarma antes de mapear.
+     * El rating se obtiene directamente desde libro.ratingPromedio() — ya no
+     * pasa por ReservaRepository, cuyo ratingPromedio fue eliminado al mover
+     * esa responsabilidad al dominio de Libro.
      */
     fun misPrestamos(usuarioId: Int): Map<String, List<PrestamoDTO>> {
         val usuario = usuarioRepository.getById(usuarioId)
             ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
 
         val prestadosAMi = reservaRepository.reservasDelUsuario(usuario).map { reserva ->
-            val rating = reservaRepository.ratingPromedio(reserva.libro)
-            PrestamoMapper.toDTO(reserva, usuario, rating, esPrestadoAMi = true)
+            PrestamoMapper.toDTO(reserva, usuario, reserva.libro.ratingPromedio(), esPrestadoAMi = true)
         }
 
         val prestadosPorMi = reservaRepository.reservasRecibidas(usuario).map { reserva ->
-            val rating = reservaRepository.ratingPromedio(reserva.libro)
-            PrestamoMapper.toDTO(reserva, usuario, rating, esPrestadoAMi = false)
+            PrestamoMapper.toDTO(reserva, usuario, reserva.libro.ratingPromedio(), esPrestadoAMi = false)
         }
 
         return mapOf(
@@ -71,10 +71,34 @@ class ReservaService(
         )
     }
 
-    fun ratingPromedio(libro: Libro): Double = reservaRepository.ratingPromedio(libro)
-
     fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
         reservaRepository.libroEstaDisponible(libro, desde, hasta)
 
+    /**
+     * Agrega una reseña a una reserva existente.
+     * Validaciones de negocio (reserva ya reseñada, reserva vencida) viven en Reserva.agregarReseña()
+     * porque son reglas del dominio. La validación de pertenencia queda acá porque
+     * requiere contexto de seguridad — no es responsabilidad del dominio.
+     *
+     * TODO: cuando auth esté listo, reemplazar autorId por el usuario de la sesión HTTP
+     *       y eliminar la búsqueda manual de autor por id.
+     * TODO: VER las validaciones
+     */
+    fun agregarReseña(reservaId: Int, rating: Double, texto: String, autorId: Int) {
+        val reserva = reservaRepository.getById(reservaId)
+            ?: throw ElementDoesNotExistException("Reserva $reservaId no encontrada")
 
+        val autor = usuarioRepository.getById(autorId)
+            ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
+
+        if (reserva.lector.id != autorId)
+            throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        reserva.agregarReseña(Reseña(
+            rating = rating,
+            texto = texto,
+            fecha = LocalDate.now(),
+            autor = autor
+        ))
+    }
 }
