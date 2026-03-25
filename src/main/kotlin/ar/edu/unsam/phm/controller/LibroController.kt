@@ -12,15 +12,7 @@ import ar.edu.unsam.phm.service.UsuarioService
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.CrossOrigin
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PatchMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import java.time.LocalDate
 
 @RestController
@@ -32,8 +24,11 @@ class LibroController(
     private val usuarioService: UsuarioService
 ) {
     @PostMapping("/busqueda")
-    fun buscarLibros(@RequestBody filtros: FiltroLibroDTO): PageDTO<LibroDTO> {
-        return libroService.buscarLibrosPaginados(filtros)
+    fun buscarLibros(
+        @RequestBody filtros: FiltroLibroDTO,
+        @RequestParam userId: Int  // ← El frontend envía el userId
+    ): PageDTO<LibroDTO> {
+        return libroService.buscarLibrosPaginados(filtros, userId)
     }
 
     @GetMapping("detalle-libro/{id}")
@@ -41,13 +36,11 @@ class LibroController(
         @PathVariable id: Int,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
+        @RequestParam userId: Int  // ← El frontend envía el userId
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
-        val lector = libroService.getLectorActual()
-        // TODO: cuando auth esté listo, reemplazar getLectorActual() por getLectorActual(request)
-        // Sin rango de reserva en este contexto, se usa hoy/hoy como placeholder (1 día mínimo)
-        //val hoy = LocalDate.now()
-        return LibroMapper.toDTO(libro,  lector, desde, hasta)
+        val lector = libroService.getLectorActual(userId)
+        return LibroMapper.toDTO(libro, lector, desde, hasta)
     }
 
     //TODO:ver q pasa cuando devuelve una lista vacía y recordar propagar eso al front
@@ -58,12 +51,23 @@ class LibroController(
         return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }
 
-    @PostMapping
+
+    /*@PostMapping
     fun crearLibro(
         @RequestBody libro: Libro,
         @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
     ) {
         val duenio = usuarioService.getUsuarioPorId(duenioId)
+        libro.duenio = duenio
+        libroService.crearLibro(libro)
+    }*/
+
+    @PostMapping
+    fun crearLibro(
+        @RequestBody libro: Libro,
+        @RequestParam userId: Int  // ← Ahora usa el userId del usuario logueado
+    ) {
+        val duenio = libroService.getLectorActual(userId)
         libro.duenio = duenio
         libroService.crearLibro(libro)
     }
