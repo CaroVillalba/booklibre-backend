@@ -35,7 +35,11 @@ class ReservaService(
 
         val reserva = ReservaMapper.toEntity(dto, lector, libro)
         libro.agregarReserva(reserva)
+        val puntosGanados = reserva.calcularBibliokarmas()
+        lector.sumarBibliokarmas(puntosGanados)
+
         reservaRepository.create(reserva)
+        usuarioRepository.update(lector)
     }
 
     fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { it.toDTO() }
