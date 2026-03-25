@@ -3,10 +3,8 @@ package ar.edu.unsam.phm.service
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
-import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
-import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
@@ -22,31 +20,21 @@ class LibroService(
     private val reservaService: ReservaService,
     private val usuarioService: UsuarioService
 ) {
+
     fun obtenerPorId(id: Int): Libro {
         val libro = libroRepository.getById(id)
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
-
         return libro
     }
 
-    // TODO: reemplazar esta función por la versión con auth cuando esté implementada.
-    // La versión futura debería leer el usuario de la sesión HTTP, por ejemplo:
-    //
-    // fun getLectorActual(request: HttpServletRequest): Usuario {
-    //     val userId = request.session.getAttribute("userId") as? Int
-    //         ?: throw ElementDoesNotExistException("No hay sesión activa")
-    //     return usuarioRepository.getById(userId)
-    //         ?: throw ElementDoesNotExistException("Usuario de sesión no encontrado")
-    // }
-    //
-    // Al migrar, reemplazá las llamadas a getLectorActual() en buscarLibros() y en
-    // LibroController por getLectorActual(request), inyectando HttpServletRequest.
-    fun getLectorActual(): Usuario =
-        usuarioService.getUsuarioPorId(1)
+    // Obtiene el usuario por ID (el frontend envía el userId)
+    fun getLectorActual(userId: Int): Usuario {
+        return usuarioService.getUsuarioPorId(userId)
+    }
 
-    fun buscarLibrosPaginados(filtros: FiltroLibroDTO): PageDTO<LibroDTO> {
+    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
         val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }
-        val lector = getLectorActual()
+        val lector = getLectorActual(userId)
 
         // 1. Obtener libros filtrados (delegado al repositorio)
         val librosFiltrados = libroRepository.searchConFiltros(
@@ -75,7 +63,6 @@ class LibroService(
             "titulo" -> compareBy { it.titulo.lowercase() }
             "autor" -> compareBy { it.autor.lowercase() }
             "duenionombre" -> compareBy { it.duenioNombre.lowercase() }
-            /*"rating" -> compareBy(nullsLast()) { it.rating }*/
             else -> compareBy { it.titulo.lowercase() }
         }
 
