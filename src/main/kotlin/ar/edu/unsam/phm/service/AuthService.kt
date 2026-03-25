@@ -15,8 +15,6 @@ data class Session(val userId: Int?)
 
 @Service
 class AuthService (private val usuarioRepository: UsuarioRepository) {
-    val sessions = ConcurrentHashMap<String, Session>()
-
     fun register(userDto: RegisterUserDTO) {
         var userConflicts = ""
 
@@ -59,18 +57,6 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
             throw PasswordDoesntMatchException("La password no coincide")
         }
 
-        //Crea el sessionId y lo asigna al user
-        val sessionId = UUID.randomUUID().toString()
-        sessions[sessionId] = Session(usuario.id)
-
-        return sessionId
-    }
-
-    //Obtiene un usuario por su sessionId
-    fun getUserBySessionId(sessionId: String): Usuario? {
-        if (sessionId in sessions.keys) {
-            return usuarioRepository.getById(sessions[sessionId]!!.userId)
-        }
-        return null
+        return usuario.id.toString()
     }
 }

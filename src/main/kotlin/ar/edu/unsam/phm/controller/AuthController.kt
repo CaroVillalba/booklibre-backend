@@ -34,11 +34,16 @@ class AuthController(val authService: AuthService) {
     }
 
 
-    @PostMapping("/login")
-    fun login(@RequestBody userDto: LoginUserDTO, response: HttpServletResponse): ResponseEntity<String> {
-        var sessionId: String
+    @GetMapping("/login")
+    fun login(
+        @RequestParam email: String,
+        @RequestParam pw: String,
+        @RequestParam rememberMe: Boolean
+    ): ResponseEntity<String> {
+        val userId: String
+
         try {
-            sessionId = authService.login(userDto)
+            userId = authService.login(LoginUserDTO(email, pw, rememberMe))
         }
         catch (e: UserNotFoundException) {
             return ResponseEntity.status(404).body(e.message)
@@ -47,29 +52,6 @@ class AuthController(val authService: AuthService) {
             return ResponseEntity.status(401).body(e.message)
         }
 
-        val cookie = Cookie("SESSION_ID", sessionId)
-        cookie.isHttpOnly = true
-        cookie.path = "/"
-        cookie.maxAge = 60 * 60 // 1 hour
-
-        response.addCookie(cookie)
-
-        return ResponseEntity.ok().body("Logged in")
-
-    }
-
-    @GetMapping("/me")
-    fun getMe(request: HttpServletRequest): ResponseEntity<String> {
-        val sessionId = request.cookies?.find{it.name == "SESSION_ID"}?.value ?: return ResponseEntity.status(401).body("Not logged in")
-
-        val usuario: Usuario? = authService.getUserBySessionId(sessionId)
-
-        if (usuario == null)
-            return ResponseEntity.status(404).body("Invalid session")
-
-        return ResponseEntity.ok().body(
-            usuario.id.toString()
-            )
-
+        return ResponseEntity.ok(userId)
     }
 }
