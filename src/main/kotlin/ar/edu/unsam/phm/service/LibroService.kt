@@ -32,6 +32,17 @@ class LibroService(
         return usuarioService.getUsuarioPorId(userId)
     }
 
+    fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
+        val libro = obtenerPorId(id)
+        val usuario = getLectorActual(userId)
+
+        if (libro.duenio?.id != usuario.id) {
+            throw BusinessException("No tenés permisos para editar este libro")
+        }
+
+        return libro
+    }
+
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
         val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }
         val lector = getLectorActual(userId)

@@ -56,12 +56,7 @@ class LibroController(
         @PathVariable id: Int,
         @RequestParam userId: Int
     ): LibroFormDTO {
-        val libro = libroService.obtenerPorId(id)
-        val usuario = libroService.getLectorActual(userId)
-
-        if (libro.duenio?.id != usuario.id) {
-            throw RuntimeException("No tenés permisos para editar este libro")
-        }
+        val libro = libroService.obtenerLibroParaEdicion(id, userId)
 
         return LibroMapper.toLibroAEditarDTO(libro)
     }
