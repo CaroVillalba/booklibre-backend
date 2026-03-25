@@ -8,6 +8,8 @@ import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioEstadisticasDTO
+import ar.edu.unsam.phm.exception.BusinessException
+import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
 import org.springframework.stereotype.Service
 import java.util.*
@@ -30,13 +32,13 @@ class UsuarioService (
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
 
         if(pierdeRolLector && tieneReservasActivasOFuturas){
-            throw IllegalStateException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
+            throw BusinessException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
         }
 
         val pierdeRolPublicador = (tipoActual == TipoUsuario.PUBLICADOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.LECTOR
 
         if(pierdeRolPublicador && tieneLibrosCargados){
-            throw IllegalStateException("No se puede cambiar el tipo de usuario: tiene libros cargados a su nombre")
+            throw BusinessException("No se puede cambiar el tipo de usuario: tiene libros cargados a su nombre")
         }
     }
 
@@ -46,7 +48,7 @@ class UsuarioService (
         val yaExiste = usuarioRepository.existsByEmail(nuevoEmail)
 
         if (yaExiste){
-            throw IllegalStateException("Ya existe un usuario con ese email")
+            throw BusinessException("Ya existe un usuario con ese email")
         }
     }
 
@@ -55,7 +57,7 @@ class UsuarioService (
     }
 
     fun getUsuarioPorId(id: Int): Usuario {
-       return usuarioRepository.getById(id) ?: throw NoSuchElementException("Usuario $id no encontrado")
+       return usuarioRepository.getById(id) ?: throw UserNotFoundException("Usuario $id no encontrado")
     }
 
     fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) : UsuarioDTO {

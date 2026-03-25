@@ -73,6 +73,10 @@ abstract class Libro(
         return reservas.none {it.seSuperponeConRango(hoy,hoy)}
     }
 
+    fun tieneReservasFuturas(): Boolean{
+        return reservas.any {it.esFutura()}
+    }
+
     abstract fun calcularPlus(usuario: Usuario): Int
 
     // Devuelve las reseñas del libro filtrando las reservas que tienen reseña no nula.

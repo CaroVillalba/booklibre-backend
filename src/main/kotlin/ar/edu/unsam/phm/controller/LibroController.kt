@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.CrossOrigin
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -76,5 +77,11 @@ class LibroController(
         val libroExistente = libroService.obtenerPorId(id)
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
+    }
+
+    @DeleteMapping("/{id}")
+    fun eliminarLibro(@PathVariable id: Int) : ResponseEntity<Void>{
+        libroService.eliminarLibro(id)
+        return ResponseEntity.noContent().build()
     }
 }
