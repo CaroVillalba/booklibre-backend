@@ -81,4 +81,10 @@ class LibroController(
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
     }
+
+    @DeleteMapping("/{id}")
+    fun eliminarLibro(@PathVariable id: Int) : ResponseEntity<Void>{
+        libroService.eliminarLibro(id)
+        return ResponseEntity.noContent().build()
+    }
 }

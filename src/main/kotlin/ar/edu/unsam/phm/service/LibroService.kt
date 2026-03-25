@@ -159,4 +159,18 @@ class LibroService(
             throw BusinessException("Ya existe un libro con el ISBN ${libro.isbn13}")
         }
     }
+
+    fun eliminarLibro(idLibro : Int) {
+        val libro = obtenerPorId(idLibro)
+
+        if(!libro.estaDisponibleHoy()){
+            throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
+        }
+
+        if(libro.tieneReservasFuturas()) {
+            throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
+        }
+
+        libroRepository.delete(libro)
+    }
 }

@@ -57,6 +57,10 @@ class Reserva(
         return LocalDate.now().isAfter(fechaHasta)
     }
 
+    fun esFutura(): Boolean {
+        return !estaActiva() && !estaVencida()
+    }
+
     //TODO: Revisar estas validaciones
 
     fun agregarReseña(reseña: Reseña) {
