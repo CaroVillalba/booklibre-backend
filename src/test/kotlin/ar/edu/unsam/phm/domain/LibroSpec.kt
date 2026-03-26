@@ -1,112 +1,117 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.exception.BusinessException
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
 
-class LibroSpec : DescribeSpec({
-    describe("Calculo Bibliokarmas") {
-        val usuario1 = Usuario(
-            "John Silso",
-            "Rediturro promedio",
-            "johnsilso@yahoo.com",
-            "12345",
-            "Gaza",
-            TipoUsuario.LECTOR,
-            0,
-            null
-        )
+class BibliotecaIndependienteSpec : DescribeSpec({
 
-        val usuario2 = Usuario(
-            "Larry",
-            "Se leyo todos los manga furry gentai",
-            "larry@mail.com", //el mail de los años 1990 de ariel
-            "12345",
-            "Kiev",
-            TipoUsuario.LECTOR,
-            10000,
-            null
-        )
+    // Helper para crear un usuario base rápido
+    fun crearUsuario(karma: Int = 100) = Usuario(
+        nombre = "Test", descripcion = "", email = "t@t.com", celular = "1",
+        ciudad = "C", tipoUsuario = TipoUsuario.LECTOR, biblioKarmas = karma, fotoPerfil = null
+    )
 
-        val usuario3 = Usuario(
-            "Larry Dos",
-            "Se leyo todos los manga furry gentai MENOS UNO entonces tiene tres bibliokarma menos",
-            "larry2@mail.com", //el mail de los años 1990 de ariel
-            "12345",
-            "Estrecho de hormuz",
-            TipoUsuario.LECTOR,
-            9997,
-            null
-        )
+    // Helper para crear un libro común rápido
+    fun crearLibroComun(paginas: Int = 100) = LibroComun(
+        "", "T", "", Genero.DRAMA, "A", paginas, "123", Idioma.ESPANOL, "E",
+        LocalDate.now(), EstadoLibro.BUENO
+    )
 
-        val libroComun = LibroComun(
-            "",
-            "1984 black mirror",
-            "distopia cyberpunk irl elonmusk neuralink",
-            Genero.CIENCIA_FICCION,
-            "Juan Carlos Depresion",
-            50,
-            isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-            Idioma.PORTUGUES,
-            "IVREAPANINIOVNI",
-            LocalDate.now(),
-            EstadoLibro.EXCELENTE,
-            duenio = usuario1
-        )
+    describe("Tests de Reserva y Bibliokarma") {
 
-        val libroConDedicatoria = LibroConDedicatoria(
-            "",
-            "el cuento de la un mundo feliz",
-            "distopia cyberpunk irl elonmusk neuralink",
-            Genero.CIENCIA_FICCION,
-            "Juan Carlos Depresion",
-            50,
-            isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-            Idioma.PORTUGUES,
-            "IVREAPANINIOVNI",
-            LocalDate.now(),
-            EstadoLibro.EXCELENTE,
-            duenio = usuario1
-        )
+        it("Cálculo de puntos: Usuario con poco karma (<1000) recibe plus de paginas * 5") {
+            val juan = crearUsuario(karma = 100)
+            val libro = crearLibroComun(paginas = 100) // Plus esperado: 500
 
-        val libroColeccionable = LibroColeccionable(
-            "",
-            "AKIRA: farenheit 2077",
-            "distopia cyberpunk irl elonmusk neuralink",
-            Genero.CIENCIA_FICCION,
-            "Juan Carlos Depresion",
-            50,
-            isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-            Idioma.PORTUGUES,
-            "IVREAPANINIOVNI",
-            LocalDate.now(),
-            EstadoLibro.EXCELENTE,
-            duenio = usuario1
-        )
+            // Reserva de 1 día (hoy a hoy): 1 * 5 = 5 puntos
+            // Total: 500 + 5 = 505
+            val reserva = juan.realizarReserva(libro, LocalDate.now(), LocalDate.now())
 
-        it("Para el Usuario 1, el libro comun deberia tener 250 bibliokarmas (+5 del 1 dia)") {
-            libroComun.calcularBiblioKarmas(1, usuario1) shouldBe 5 + 50 * 5
+            reserva.calcularBibliokarmas() shouldBe 505
+            juan.biblioKarmas shouldBe 605
         }
 
-        it("Para el Usuario 2, el libro comun deberia tener 100 bibliokarmas (+5 del 1 dia)") {
-            libroComun.calcularBiblioKarmas(1, usuario2) shouldBe 5 + 50 * 2
+        it("Cálculo de puntos: Usuario con mucho karma (>=1000) recibe plus de paginas * 2") {
+            val larry = crearUsuario(karma = 1000)
+            val libro = crearLibroComun(paginas = 100) // Plus esperado: 200
+
+            // Reserva de 2 días (hoy a mañana): 2 * 5 = 10 puntos
+            // Total: 200 + 10 = 210
+            val reserva = larry.realizarReserva(libro, LocalDate.now(), LocalDate.now().plusDays(1))
+
+            reserva.calcularBibliokarmas() shouldBe 210
+            larry.biblioKarmas shouldBe 1210
         }
 
-        it("Para el Usuario 1 y el Usuario 2, el libro con dedicatoria deberia tener 200 bibliokarmas (+5 del 1 dia)") {
-            libroConDedicatoria.calcularBiblioKarmas(1, usuario1) shouldBe 5 + 200 + 10 * libroConDedicatoria.cantidadReservas
-            libroConDedicatoria.calcularBiblioKarmas(1, usuario2) shouldBe 5 + 200 + 10 * libroConDedicatoria.cantidadReservas
+        it("Plus de Libro con Dedicatoria: aumenta 10 puntos por cada reserva existente") {
+            val juan = crearUsuario()
+            val libroDedicado = LibroConDedicatoria(
+                "", "T", "", Genero.DRAMA, "A", 100, "123", Idioma.ESPANOL, "E",
+                LocalDate.now(), EstadoLibro.BUENO
+            )
+            // Agregamos 2 reservas previas manualmente
+            libroDedicado.agregarReserva(Reserva(juan, libroDedicado, LocalDate.now(), LocalDate.now()))
+            libroDedicado.agregarReserva(Reserva(juan, libroDedicado, LocalDate.now(), LocalDate.now()))
+
+            // Plus: 200 + (10 * 2) = 220
+            libroDedicado.calcularPlus(juan) shouldBe 220
+        }
+    }
+
+    describe("Validaciones de Reseñas (Independientes)") {
+
+        it("Falla al intentar reseñar una reserva que aún no venció") {
+            val juan = crearUsuario()
+            val libro = crearLibroComun()
+            val hoy = LocalDate.now()
+            val reservaActiva = Reserva(juan, libro, hoy, hoy.plusDays(1))
+            val reseña = Reseña(5.0, "Muy bueno", hoy, juan)
+
+            val ex = shouldThrow<BusinessException> {
+                reservaActiva.agregarReseña(reseña)
+            }
+            ex.message shouldBe "Solo podés reseñar un libro ya devuelto"
         }
 
-        it("Para el Usuario 1, el libro coleccionable deberia dar 50 pags + 0/5 bibliokarmas + 5") {
-            libroColeccionable.calcularBiblioKarmas(1, usuario1) shouldBe 5 + 0 + 50
+        it("Permite reseñar si la reserva está vencida") {
+            val juan = crearUsuario()
+            val libro = crearLibroComun()
+            val haceMucho = LocalDate.now().minusDays(10)
+            val hacePoco = LocalDate.now().minusDays(5)
+
+            val reservaVencida = Reserva(juan, libro, haceMucho, hacePoco)
+            val reseña = Reseña(4.0, "Ok", LocalDate.now(), juan)
+
+            reservaVencida.agregarReseña(reseña)
+            reservaVencida.reseña shouldBe reseña
+        }
+    }
+
+    describe("Disponibilidad de Libros") {
+
+        it("Un libro no está disponible hoy si tiene una reserva activa") {
+            val juan = crearUsuario()
+            val libro = crearLibroComun()
+            val hoy = LocalDate.now()
+
+            libro.estaDisponibleHoy() shouldBe true
+
+            libro.agregarReserva(Reserva(juan, libro, hoy, hoy))
+
+            libro.estaDisponibleHoy() shouldBe false
         }
 
-        it("Para el Usuario 2, el libro coleccionable deberia dar 50 pags + 2000 bibliokarmas + 5") {
-            libroColeccionable.calcularBiblioKarmas(1, usuario2) shouldBe 50 + 2000 + 5
-        }
+        it("Un libro identifica correctamente si tiene reservas futuras") {
+            val juan = crearUsuario()
+            val libro = crearLibroComun()
+            val mañana = LocalDate.now().plusDays(1)
 
-        it("Para el Usuario 3, el libro coleccionable deberia dar 50 pags + 2000 bibliokarmas + 5 REDONDEADO BIEN") {
-            libroColeccionable.calcularBiblioKarmas(1, usuario3) shouldBe 50 + 2000 + 5
+            libro.agregarReserva(Reserva(juan, libro, mañana, mañana.plusDays(1)))
+
+            libro.tieneReservasFuturas() shouldBe true
         }
     }
 })
