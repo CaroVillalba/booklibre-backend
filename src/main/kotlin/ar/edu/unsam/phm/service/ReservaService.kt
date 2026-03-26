@@ -32,14 +32,13 @@ class ReservaService(
             throw BusinessException("El libro ya no se encuentra disponible")
         }
 
-        val reserva = ReservaMapper.toEntity(dto, lector, libro)
-        libro.agregarReserva(reserva)
-        val puntosGanados = reserva.calcularBibliokarmas()
-        lector.sumarBibliokarmas(puntosGanados)
+        val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
+
+
 
         reservaRepository.create(reserva)
         usuarioRepository.update(lector)
-        libroRepository.update(libro)
+       // libroRepository.update(libro)
     }
 
     fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { reserva -> ReservaMapper.toDTO(reserva) }

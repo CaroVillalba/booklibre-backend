@@ -1,10 +1,6 @@
 package ar.edu.unsam.phm.mapper
 
-import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.LibroColeccionable
-import ar.edu.unsam.phm.domain.LibroComun
-import ar.edu.unsam.phm.domain.LibroConDedicatoria
-import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
@@ -33,7 +29,11 @@ object LibroMapper {
             libro.estado.name,
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
-            bibliokarma = (dias * 5) + libro.calcularPlus(lector)
+            bibliokarma = if (desde != null && hasta != null) {
+                Reserva(lector, libro, desde, hasta).calcularBibliokarmas() //con dedicatoria se estan sumando mal (10 de mas)
+            } else {
+                libro.calcularPlus(lector)
+            }
         )
     }
 

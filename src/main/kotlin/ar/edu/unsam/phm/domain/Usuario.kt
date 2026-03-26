@@ -28,9 +28,9 @@ class Usuario(
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
         val nuevaReserva = Reserva(this, libro, desde, hasta)
 
-        libro.agregarReserva(nuevaReserva)
-
         val puntos = nuevaReserva.calcularBibliokarmas()
+
+        libro.agregarReserva(nuevaReserva)
 
         this.sumarBibliokarmas(puntos)
 
