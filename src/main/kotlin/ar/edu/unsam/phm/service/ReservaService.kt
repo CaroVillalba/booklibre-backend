@@ -51,11 +51,7 @@ class ReservaService(
 
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
-    fun reservasDelLibro(libro: Libro): List<ReservaDTO> =
-        reservaRepository.reservasDelLibro(libro).map { reserva -> ReservaMapper.toDTO(reserva) }
 
-    fun reservasDelUsuario(usuario: Usuario): List<ReservaDTO> =
-        reservaRepository.reservasDelUsuario(usuario).map { reserva -> ReservaMapper.toDTO(reserva) }
 
 
     fun misPrestamos(usuarioId: Int): Map<String, List<PrestamoDTO>> {
