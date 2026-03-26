@@ -24,6 +24,10 @@ class ReservaService(
         val libro = libroRepository.getById(dto.idLibro)
             ?: throw ElementDoesNotExistException("Libro no encontrado")
 
+        if (libro.duenio?.id == lector.id) {
+            throw BusinessException("No podés reservar un libro que es tuyo")
+        }
+
         if (dto.fechaDesde >= dto.fechaHasta) {
             throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
         }
