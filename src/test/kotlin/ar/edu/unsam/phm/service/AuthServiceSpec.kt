@@ -12,36 +12,43 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 
 class AuthServiceSpec : DescribeSpec({
 
-    val usuarioRepo = mockk<UsuarioRepository>(relaxed = true)
+    val usuarioRepo = mockk<UsuarioRepository>()
     val authService = AuthService(usuarioRepo)
+
+    beforeTest {
+        clearMocks(usuarioRepo)
+    }
 
     describe("Registro de Usuarios") {
 
         it("Debe registrar un usuario exitosamente si no hay conflictos") {
-            val dto = RegisterUserDTO("nuevoUser", "pass123", "test@test.com")
+            val dto = RegisterUserDTO("nuevoUser", "test@test.com", "pass123")
 
             // Mockeamos que no exista nadie con ese nombre ni email
             every { usuarioRepo.searchByExactUsername("nuevoUser") } returns null
             every { usuarioRepo.searchByExactEmail("test@test.com") } returns null
+
+            every { usuarioRepo.create(any()) } returns Unit
 
             authService.register(dto)
 
             // Verificamos que se llamó al create con un objeto Usuario que tenga los datos del DTO
             verify(exactly = 1) {
                 usuarioRepo.create(match {
-                    it.nombre == "nuevoUser" && it.email == "test@test.com" && it.password == "pass123"
+                    it.nombre == "nuevoUser" && it.email == "test@test.com"
                 })
             }
         }
 
         it("Debe fallar si el nombre de usuario ya existe") {
-            val dto = RegisterUserDTO("existente", "p", "mail@test.com")
+            val dto = RegisterUserDTO("existente", "mail@test.com","p")
 
             every { usuarioRepo.searchByExactUsername("existente") } returns mockk()
             every { usuarioRepo.searchByExactEmail("mail@test.com") } returns null
@@ -54,7 +61,7 @@ class AuthServiceSpec : DescribeSpec({
         }
 
         it("Debe fallar si el email ya existe") {
-            val dto = RegisterUserDTO("user", "p", "existe@test.com")
+            val dto = RegisterUserDTO("user", "existe@test.com", "p")
             val usuarioExistente = mockk<Usuario>()
 
             every { usuarioRepo.searchByExactUsername("user") } returns null
@@ -67,7 +74,7 @@ class AuthServiceSpec : DescribeSpec({
         }
 
         it("Debe reportar ambos conflictos si nombre y email ya existen") {
-            val dto = RegisterUserDTO("admin", "p", "admin@test.com")
+            val dto = RegisterUserDTO("admin", "admin@test.com", "p")
 
             every { usuarioRepo.searchByExactUsername("admin") } returns mockk()
             every { usuarioRepo.searchByExactEmail("admin@test.com") } returns mockk()

@@ -17,6 +17,10 @@ class ReservaServiceSpec : DescribeSpec({
 
     val reservaService = ReservaService(reservaRepo, usuarioRepo, libroRepo)
 
+    beforeTest {
+        clearMocks(reservaRepo, usuarioRepo, libroRepo)
+    }
+
     describe("Creación de Reservas") {
 
         it("Debe fallar si el libro no está disponible en esas fechas") {
@@ -24,10 +28,10 @@ class ReservaServiceSpec : DescribeSpec({
 
             val libro = LibroComun("", "Libro", "", Genero.DRAMA, "A", 100, "123", Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
 
-            val dto = ReservaDTO(1, "Juan", "Libro", LocalDate.now(), LocalDate.now().plusDays(1))
+            val dto = ReservaDTO(1, 1, 1, LocalDate.now(), LocalDate.now().plusDays(1))
 
-            every { usuarioRepo.searchByNombre("Juan") } returns lector
-            every { libroRepo.searchByTitulo("Libro") } returns libro
+            every { usuarioRepo.getById(1) } returns lector
+            every { libroRepo.getById(1) } returns libro
 
             every { reservaRepo.libroEstaDisponible(libro, any(), any()) } returns false
 
@@ -38,24 +42,30 @@ class ReservaServiceSpec : DescribeSpec({
 
         it("Debe fallar si las fechas son inconsistentes (Desde >= Hasta)") {
             val hoy = LocalDate.now()
-            val dto = ReservaDTO(1, nombreLector = "Juan", tituloLibro = "Libro", fechaDesde = hoy, fechaHasta = hoy)
+            val dto = ReservaDTO(1, 1, 1, fechaDesde = hoy.plusDays(1), fechaHasta = hoy)
+
+            val lectorMock = mockk<Usuario>(relaxed = true)
+            val libroMock = mockk<Libro>(relaxed = true)
+
+            every { reservaRepo.libroEstaDisponible(any(), any(), any()) } returns true
 
             // Mockeamos que existan para que llegue a la validación de fecha
-            every { usuarioRepo.searchByNombre(any()) } returns mockk()
-            every { libroRepo.searchByTitulo(any()) } returns mockk()
+            every { usuarioRepo.getById(any()) } returns lectorMock
+            every { libroRepo.getById(any()) } returns libroMock
 
-            shouldThrow<BusinessException> {
+            val excepcion = shouldThrow<BusinessException> {
                 reservaService.crearReserva(dto)
-            }.message shouldBe "La fecha de recogida debe ser anterior a la fecha de la devolución"
+            }
+            excepcion.message shouldBe "La fecha de recogida debe ser anterior a la fecha de la devolución"
         }
 
         it("Debe fallar si el libro no está disponible en esas fechas") {
             val lector = mockk<Usuario>(relaxed = true)
             val libro = mockk<Libro>(relaxed = true)
-            val dto = ReservaDTO(1, "Juan", "Libro", LocalDate.now(), LocalDate.now().plusDays(1))
+            val dto = ReservaDTO(1, 1, 1, LocalDate.now(), LocalDate.now().plusDays(1))
 
-            every { usuarioRepo.searchByNombre("Juan") } returns lector
-            every { libroRepo.searchByTitulo("Libro") } returns libro
+            every { usuarioRepo.getById(1) } returns lector
+            every { libroRepo.getById(1) } returns libro
             // Simulamos que el repo dice que NO está disponible
             every { reservaRepo.libroEstaDisponible(libro, any(), any()) } returns false
 
@@ -82,14 +92,14 @@ class ReservaServiceSpec : DescribeSpec({
 
             val dto = ReservaDTO(
                 id = 1,
-                nombreLector = "Juan",
-                tituloLibro = "Libro",
+                1,
+                1,
                 fechaDesde = LocalDate.now(),
                 fechaHasta = LocalDate.now().plusDays(2)
             )
 
-            every { usuarioRepo.searchByNombre("Juan") } returns lector
-            every { libroRepo.searchByTitulo("Libro") } returns libro
+            every { usuarioRepo.getById(1) } returns lector
+            every { libroRepo.getById(1) } returns libro
             every { reservaRepo.libroEstaDisponible(any(), any(), any()) } returns true
 
             reservaService.crearReserva(dto)
