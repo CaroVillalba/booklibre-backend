@@ -103,14 +103,20 @@ class DataInitializer(
         val reserva21 = Reserva(sofia, libro23, LocalDate.now().minusDays(6), LocalDate.now().plusDays(2))
         val reserva22 = Reserva(pablo, libro15, LocalDate.now().minusDays(2), LocalDate.now().plusDays(1))
 
-
+        // Reserva de Ana ya devuelta, sin reseña, sobre libro de otro usuario con reseña existente
+        val reserva23 = Reserva(
+            ana,
+            libro6, // dueño: marcos, ya tiene reseña (reserva7)
+            LocalDate.now().minusDays(14),
+            LocalDate.now().minusDays(10)
+        )
 
         val todasLasReservas = listOf(
             reserva1, reserva2, reserva3, reserva4,
             reserva5, reserva6, reserva7, reserva8,
             reserva9, reserva10, reserva11, reserva12,
             reserva13, reserva14, reserva15, reserva16,
-            reserva17, reserva18, reserva19, reserva20, reserva21, reserva22
+            reserva17, reserva18, reserva19, reserva20, reserva21, reserva22, reserva23
         )
 
         // Calcular bibliokarmas para todas las reservas
