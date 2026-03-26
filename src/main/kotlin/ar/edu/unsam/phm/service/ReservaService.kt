@@ -7,7 +7,6 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.mapper.ReservaMapper
-import ar.edu.unsam.phm.mapper.toDTO
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -19,11 +18,11 @@ class ReservaService(
 ) {
 
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioRepository.searchByNombre(dto.nombreLector)
-            ?: throw ElementDoesNotExistException("Usuario ${dto.nombreLector} no encontrado")
+        val lector = usuarioRepository.getById(dto.idLector)
+            ?: throw ElementDoesNotExistException("Usuario no encontrado")
 
-        val libro = libroRepository.searchByTitulo(dto.tituloLibro)
-            ?: throw ElementDoesNotExistException("No se encontró un libro con título: ${dto.tituloLibro}")
+        val libro = libroRepository.getById(dto.idLibro)
+            ?: throw ElementDoesNotExistException("Libro no encontrado")
 
         if(dto.fechaDesde >= dto.fechaHasta) {
             throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
@@ -40,17 +39,18 @@ class ReservaService(
 
         reservaRepository.create(reserva)
         usuarioRepository.update(lector)
+        libroRepository.update(libro)
     }
 
-    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { it.toDTO() }
+    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { reserva -> ReservaMapper.toDTO(reserva) }
 
-    fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { it.toDTO() }
+    fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     fun reservasDelLibro(libro: Libro): List<ReservaDTO> =
-        reservaRepository.reservasDelLibro(libro).map { it.toDTO() }
+        reservaRepository.reservasDelLibro(libro).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     fun reservasDelUsuario(usuario: Usuario): List<ReservaDTO> =
-        reservaRepository.reservasDelUsuario(usuario).map { it.toDTO() }
+        reservaRepository.reservasDelUsuario(usuario).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     /**
      * Devuelve las dos listas de préstamos para la pantalla MisPrestamos.
