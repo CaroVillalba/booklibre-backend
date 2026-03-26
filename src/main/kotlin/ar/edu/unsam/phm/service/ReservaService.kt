@@ -24,6 +24,10 @@ class ReservaService(
         val libro = libroRepository.getById(dto.idLibro)
             ?: throw ElementDoesNotExistException("Libro no encontrado")
 
+        if (dto.fechaDesde >= dto.fechaHasta) {
+            throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
+        }
+
         if(dto.fechaDesde.isBefore(LocalDate.now())) {
             throw BusinessException("No se pueden realizar reservas para fechas pasadas")
         }
