@@ -30,6 +30,7 @@ class Usuario(
 
         val puntos = nuevaReserva.calcularBibliokarmas()
 
+        nuevaReserva.bibliokarmasCalculados = puntos
         libro.agregarReserva(nuevaReserva)
 
         this.sumarBibliokarmas(puntos)

@@ -103,13 +103,23 @@ class DataInitializer(
         val reserva21 = Reserva(sofia, libro23, LocalDate.now().minusDays(6), LocalDate.now().plusDays(2))
         val reserva22 = Reserva(pablo, libro15, LocalDate.now().minusDays(2), LocalDate.now().plusDays(1))
 
-        listOf(
+
+
+        val todasLasReservas = listOf(
             reserva1, reserva2, reserva3, reserva4,
             reserva5, reserva6, reserva7, reserva8,
             reserva9, reserva10, reserva11, reserva12,
             reserva13, reserva14, reserva15, reserva16,
             reserva17, reserva18, reserva19, reserva20, reserva21, reserva22
-        ).forEach { reservaRepository.create(it) }
+        )
+
+        // Calcular bibliokarmas para todas las reservas
+                todasLasReservas.forEach { reserva ->
+                    reserva.bibliokarmasCalculados = reserva.calcularBibliokarmas()
+                }
+
+        // Luego crearlas
+                todasLasReservas.forEach { reservaRepository.create(it) }
 
         // ----------------------- RESEÑAS -----------------------
         // Las reseñas viven dentro de Reserva — se asocian vía agregarReseña()

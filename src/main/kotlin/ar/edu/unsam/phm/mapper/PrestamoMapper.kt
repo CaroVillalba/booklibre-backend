@@ -22,7 +22,7 @@ object PrestamoMapper {
         usuarioActual: Usuario,
         esPrestadoAMi: Boolean,
     ): PrestamoDTO {
-        val bibliokarma = reserva.calcularBibliokarmas()
+        val bibliokarma = reserva.bibliokarmasCalculados
 
         val otroUsuario = if (esPrestadoAMi) reserva.libro.duenio?.nombre ?: "Dueño desconocido" else reserva.lector.nombre
 

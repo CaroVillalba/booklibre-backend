@@ -9,7 +9,8 @@ class Reserva(
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
-    var reseña: Reseña? = null
+    var reseña: Reseña? = null,
+    var bibliokarmasCalculados: Int = 0
 ): Entity() {
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
