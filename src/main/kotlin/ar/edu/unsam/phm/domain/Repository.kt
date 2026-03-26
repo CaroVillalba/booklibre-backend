@@ -5,9 +5,7 @@ import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-// Repositorio para cada una de las entidades.
-// Deberia haber una entidad global de cada tipo de repositorio, y en este se deben
-// guardar todas las entidades disponibles.
+
 abstract class InMemoryRepository<T : Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
@@ -41,19 +39,9 @@ abstract class Entity(
     open var id: Int? = 0
 )
 
-//FORMALISMO TODO: fijarse que esto esta comentado. Comentar con el grupo y después eliminarlo.
-//Tomar en cuenta que borrar este repo implica que Reseña es una entidad que vive por y para Reserva
 
-/*@Repository
-class ReseñaRepository : InMemoryRepository<Reseña>() {
-    override fun search(value: String): List<Reseña> {
-        return elements.values.toList()
-    }
 
-    fun comentariosDelLibro(libro: Libro): List<Reseña> {
-        return elements.values.filter { it.libro.id == libro.id }
-    }
-}*/
+
 
 //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
 
@@ -99,6 +87,10 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
         return elements.values.any { it.email == email }
     }
 }
+
+
+
+
 
 @Repository
 class LibroRepository : InMemoryRepository<Libro>() {
@@ -202,6 +194,10 @@ class LibroRepository : InMemoryRepository<Libro>() {
 
 }
 
+
+
+
+
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
 
@@ -227,7 +223,6 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return elements.values.filter { it.lector.id == usuario.id }
     }
 
-    // Reservas de libros cuyo dueño es el usuario (préstamos recibidos por él)
     fun reservasRecibidas(usuario: Usuario): List<Reserva> {
         return elements.values.filter { it.libro.duenio?.id == usuario.id }
     }
@@ -247,19 +242,6 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
     fun cantidadReservasDelUsuario(lectorId: Int): Int {
         return elements.values.count { it.lector.id == lectorId }
     }
-
-    //TODO: Se comenta porque es redundante ahora que existe un ratingPromedio en Libro. Además, creo que está bueno
-    //quitarle un poco de carga al repo de Reserva. Por no hablar de que además creo yo tiene más sentido que
-    //sea el Libro el que conozca su promedio de rating ahora que conoce la lista de reservas.
-
-//    fun ratingPromedio(libro: Libro): Double {
-//        val ratings = reservasDelLibro(libro)
-//            .mapNotNull { it.reseña?.rating }
-//
-//        if (ratings.isEmpty()) return 0.0
-//
-//        return ratings.average()
-//    }
 
     fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
         val hoy = LocalDate.now()
