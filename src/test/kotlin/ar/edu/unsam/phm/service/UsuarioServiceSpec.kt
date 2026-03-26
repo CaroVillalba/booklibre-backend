@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.EstadoLibro
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Idioma
 import ar.edu.unsam.phm.domain.LibroComun
+import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
@@ -14,6 +15,7 @@ import java.time.LocalDate
 class UsuarioServiceSpec : DescribeSpec({
     var usuarioRepository : UsuarioRepository = UsuarioRepository()
     var reservaRepository : ReservaRepository = ReservaRepository()
+    var libroRepository : LibroRepository = LibroRepository()
     var usuarioService : UsuarioService = UsuarioService(usuarioRepository, reservaRepository, libroRepository)
 
     val usuario1 = Usuario(

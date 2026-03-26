@@ -1,105 +1,103 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.exception.BusinessException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
 
-class ReservaSpec : DescribeSpec({
+class ReservaIndependienteSpec : DescribeSpec({
 
-    lateinit var usuario1: Usuario
-    lateinit var libro1: LibroComun
-    lateinit var libro2: LibroComun
-    lateinit var libro3: LibroComun
-    lateinit var libro4: LibroComun
-    lateinit var reserva1: Reserva
-    lateinit var reserva2: Reserva
-    lateinit var reserva3: Reserva
-    lateinit var reserva4: Reserva
+    // Helpers locales para no arrastrar estado entre tests
+    val hoy = LocalDate.now()
+    val ayer = hoy.minusDays(1)
+    val maniana = hoy.plusDays(1)
 
-    beforeEach {
-        usuario1 = Usuario(
-            "John Silso",
-            "Rediturro promedio",
-            "johnsilso@yahoo.com",
-            "12345",
-            "Gaza",
-            TipoUsuario.LECTOR,
-            0,
-            null
-        )
+    fun crearUsuario() = Usuario("Juan", "", "", "", "", TipoUsuario.LECTOR, 0, null)
+    fun crearLibro() = LibroComun("", "Test", "", Genero.DRAMA, "A", 100, "1", Idioma.ESPANOL, "E", hoy, EstadoLibro.BUENO)
 
-        libro1 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro2 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro3 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
-        libro4 = LibroComun("", "1984 black mirror", "distopia cyberpunk irl elonmusk neuralink", Genero.CIENCIA_FICCION, "Juan Carlos Depresion", 50, isbn13 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", Idioma.PORTUGUES, "IVREAPANINIOVNI", LocalDate.now(), EstadoLibro.EXCELENTE, duenio = usuario1)
+    describe("Tests de Duración y Fechas") {
 
-        reserva1 = Reserva(
-            usuario1,
-            libro1,
-            LocalDate.now().minusWeeks(2),
-            LocalDate.now().plusWeeks(2)
-        )
-
-        reserva2 = Reserva(
-            usuario1,
-            libro2,
-            LocalDate.now().minusWeeks(6),
-            LocalDate.now().minusDays(15)
-        )
-
-        reserva3 = Reserva(
-            usuario1,
-            libro3,
-            LocalDate.now().minusWeeks(20),
-            LocalDate.now().plusWeeks(20)
-        )
-
-        reserva4 = Reserva(
-            usuario1,
-            libro4,
-            LocalDate.now().minusWeeks(1),
-            LocalDate.now().plusDays(1)
-        )
-    }
-
-    describe("Reservas") {
-        it("Validacion de rango de fecha") {
-            shouldThrow <IllegalArgumentException> {
-                val reservaInvalida = Reserva(usuario1, libro1, LocalDate.now(), LocalDate.now().minusWeeks(99))
-            }
+        it("Cálculo de días de reserva: del mismo día debe contar como 1 día") {
+            val reserva = Reserva(crearUsuario(), crearLibro(), hoy, hoy)
+            reserva.diasDeReserva() shouldBe 1
         }
 
-        it("Dias de reserva") {
-            reserva1.diasDeReserva() shouldBe 29
-            reserva2.diasDeReserva() shouldBe 28
-            reserva4.diasDeReserva() shouldBe 9
+        it("Cálculo de días de reserva: de hoy a mañana debe contar como 2 días") {
+            val reserva = Reserva(crearUsuario(), crearLibro(), hoy, maniana)
+            reserva.diasDeReserva() shouldBe 2
         }
 
-        it("Check dias restantes") {
-            reserva1.diasRestantes() shouldBe 14
-        }
-
-        it("Vencimiento de las reservas") {
-            reserva1.estaVencida() shouldBe false
-            reserva2.estaVencida() shouldBe true
-        }
-
-        it("Superposicion de reservas") {
-            reserva1.seSuperpone(reserva2) shouldBe false
-            reserva1.seSuperpone(reserva3) shouldBe true
-        }
-
-        it("Estan activas las reservas?") {
-            reserva1.estaActiva() shouldBe true
-            reserva2.estaActiva() shouldBe false
-        }
-
-        it("Estan proximas a vencer las reservas?") {
-            reserva4.estaProximaAVencer() shouldBe true
-            reserva1.estaProximaAVencer() shouldBe false
-            reserva2.estaProximaAVencer() shouldBe false
+        it("No permite crear una reserva con fecha hasta anterior a fecha desde") {
+            shouldThrow<IllegalArgumentException> {
+                Reserva(crearUsuario(), crearLibro(), maniana, hoy)
+            }.message shouldBe "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
         }
     }
 
+    describe("Tests de Estados de la Reserva") {
+
+        it("Una reserva es 'activa' si hoy está dentro del rango") {
+            val reserva = Reserva(crearUsuario(), crearLibro(), ayer, maniana)
+            reserva.estaActiva() shouldBe true
+            reserva.estaVencida() shouldBe false
+            reserva.esFutura() shouldBe false
+        }
+
+        it("Una reserva es 'vencida' si la fecha hasta es anterior a hoy") {
+            val haceMucho = hoy.minusDays(10)
+            val hacePoco = hoy.minusDays(5)
+            val reserva = Reserva(crearUsuario(), crearLibro(), haceMucho, hacePoco)
+
+            reserva.estaVencida() shouldBe true
+            reserva.estaActiva() shouldBe false
+        }
+
+        it("Una reserva es 'futura' si comienza después de hoy") {
+            val reserva = Reserva(crearUsuario(), crearLibro(), maniana, maniana.plusDays(2))
+
+            reserva.esFutura() shouldBe true
+            reserva.estaActiva() shouldBe false
+            reserva.estaVencida() shouldBe false
+        }
+    }
+
+    describe("Tests de Superposición (Overlap)") {
+
+        it("Detecta superposición cuando una reserva empieza antes de que termine la otra") {
+            val reservaExistente = Reserva(crearUsuario(), crearLibro(), hoy, hoy.plusDays(5))
+
+            // Caso 1: Empieza en el medio del rango
+            reservaExistente.seSuperponeConRango(hoy.plusDays(3), hoy.plusDays(10)) shouldBe true
+
+            // Caso 2: Termina justo el día que empieza la otra
+            reservaExistente.seSuperponeConRango(hoy.minusDays(2), hoy) shouldBe true
+        }
+
+        it("No hay superposición si los rangos son disjuntos") {
+            val reservaExistente = Reserva(crearUsuario(), crearLibro(), hoy, hoy.plusDays(5))
+
+            // Totalmente después
+            reservaExistente.seSuperponeConRango(hoy.plusDays(6), hoy.plusDays(10)) shouldBe false
+
+            // Totalmente antes
+            reservaExistente.seSuperponeConRango(hoy.minusDays(10), hoy.minusDays(1)) shouldBe false
+        }
+    }
+
+    describe("Tests de Alertas y Vencimiento") {
+
+        it("Está próxima a vencer si quedan entre 0 y 2 días") {
+            val reservaCasiVencida = Reserva(crearUsuario(), crearLibro(), ayer, hoy.plusDays(2))
+
+            reservaCasiVencida.diasRestantes() shouldBe 2
+            reservaCasiVencida.estaProximaAVencer() shouldBe true
+        }
+
+        it("No está próxima a vencer si faltan muchos días") {
+            val reservaLarga = Reserva(crearUsuario(), crearLibro(), hoy, hoy.plusDays(10))
+
+            reservaLarga.estaProximaAVencer() shouldBe false
+        }
+    }
 })
