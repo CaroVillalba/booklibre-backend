@@ -200,10 +200,6 @@ class LibroRepository : InMemoryRepository<Libro>() {
 class ReservaRepository : InMemoryRepository<Reserva>() {
 
 
-    override fun create(item: Reserva) {
-        super.create(item)
-        item.libro.agregarReserva(item)
-    }
 
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->

@@ -127,6 +127,9 @@ class DataInitializer(
         // Luego crearlas
                 todasLasReservas.forEach { reservaRepository.create(it) }
 
+                todasLasReservas.forEach { reserva ->
+                    reserva.libro.agregarReserva(reserva) }
+
         // ----------------------- RESEÑAS -----------------------
         // Las reseñas viven dentro de Reserva — se asocian vía agregarReseña()
         // Solo se pueden agregar a reservas vencidas (estaVencida() == true)
