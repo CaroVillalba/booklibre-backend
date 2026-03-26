@@ -6,6 +6,7 @@ import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -33,6 +34,24 @@ object LibroMapper {
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
             bibliokarma = (dias * 5) + libro.calcularPlus(lector)
+        )
+    }
+
+    fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
+        return LibroFormDTO(
+            libro.id,
+            libro.imgUrl,
+            libro.titulo,
+            libro.tipoToDTO(),
+            libro.genero.name,
+            libro.autor,
+            libro.idioma.name,
+            libro.estado.name,
+            libro.editorial,
+            libro.fechaPublicacion.toString(),
+            libro.cantidadPaginas,
+            libro.isbn13,
+            libro.descripcion
         )
     }
 

@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.controller
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
@@ -21,7 +22,6 @@ import java.time.LocalDate
 class LibroController(
     private val libroService: LibroService,
     private val objectMapper: ObjectMapper,
-    private val usuarioService: UsuarioService
 ) {
     @PostMapping("/busqueda")
     fun buscarLibros(
@@ -51,6 +51,15 @@ class LibroController(
         return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }
 
+    @GetMapping("/{id}/edicion")
+    fun obtenerParaEdicion(
+        @PathVariable id: Int,
+        @RequestParam userId: Int
+    ): LibroFormDTO {
+        val libro = libroService.obtenerLibroParaEdicion(id, userId)
+
+        return LibroMapper.toLibroAEditarDTO(libro)
+    }
 
     /*@PostMapping
     fun crearLibro(
