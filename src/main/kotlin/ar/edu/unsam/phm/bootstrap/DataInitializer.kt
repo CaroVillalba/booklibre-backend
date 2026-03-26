@@ -15,12 +15,12 @@ class DataInitializer(
     fun init() {
 
         // ----------------------- USUARIOS ------------------------------------
-        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 2345, fotoPerfil = "https://i.pravatar.cc/150?img=32",fechaRegistro = LocalDate.of(2021, 3, 15))
-        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 870, fotoPerfil = "https://i.pravatar.cc/150?img=17",fechaRegistro = LocalDate.of(2022, 7, 29))
-        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 1200, fotoPerfil = "https://i.pravatar.cc/150?img=21",fechaRegistro = LocalDate.of(2019, 11,9))
-        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 430, fotoPerfil = "https://i.pravatar.cc/150?img=12",fechaRegistro = LocalDate.of(2024, 2, 21))
-        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 650, fotoPerfil = "https://i.pravatar.cc/150?img=24")
-        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 3100, fotoPerfil = null)
+        val ana = Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32",fechaRegistro = LocalDate.of(2021, 3, 15))
+        val carlos = Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=17",fechaRegistro = LocalDate.of(2022, 7, 29))
+        val laura = Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=21",fechaRegistro = LocalDate.of(2019, 11,9))
+        val marcos = Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=12",fechaRegistro = LocalDate.of(2024, 2, 21))
+        val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24")
+        val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null)
 
         listOf(
             ana, carlos, laura, marcos, sofia, pablo
@@ -70,7 +70,7 @@ class DataInitializer(
         //TODO: ver dsp que onda con que un dueño reserve su mismo libro
 
         // Reservas existentes (sin el parámetro rating que ya no va en el constructor)
-        val reserva1 = Reserva(ana, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
+        val reserva1 = Reserva(pablo, libro1, LocalDate.now(), LocalDate.now().plusDays(1))
         val reserva2 = Reserva(ana, libro5, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15))
 
         val reserva3 = Reserva(carlos, libro2, LocalDate.now().minusDays(8), LocalDate.now().minusDays(5))
@@ -129,6 +129,18 @@ class DataInitializer(
 
                 todasLasReservas.forEach { reserva ->
                     reserva.libro.agregarReserva(reserva) }
+
+        // Al final del método init(), después de crear todas las reservas y antes del cierre
+
+// ----------------------- ACTUALIZAR BIBLIOKARMAS DE USUARIOS -----------------------
+// Sumar los bibliokarmas calculados de todas las reservas a cada usuario
+        usuarioRepository.getAll().forEach { usuario ->
+            val puntosAcumulados = reservaRepository.reservasDelUsuario(usuario)
+                .sumOf { it.bibliokarmasCalculados }
+
+            usuario.biblioKarmas = puntosAcumulados
+            usuarioRepository.update(usuario)
+        }
 
         // ----------------------- RESEÑAS -----------------------
         // Las reseñas viven dentro de Reserva — se asocian vía agregarReseña()
