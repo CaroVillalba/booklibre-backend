@@ -30,7 +30,7 @@ class Reserva(
         return puntosPorDias + plusDeLibro
     }
 
-    //TODO: Que onda estas dos funciones de acá abajo? No son muy parecidas?
+
 
     fun seSuperpone(otra: Reserva): Boolean {
         return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
@@ -62,7 +62,7 @@ class Reserva(
         return !estaActiva() && !estaVencida()
     }
 
-    //TODO: Revisar estas validaciones
+
 
     fun agregarReseña(reseña: Reseña) {
         if (this.reseña != null)
