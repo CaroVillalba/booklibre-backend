@@ -207,10 +207,10 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
 
     // Al persistir una reserva, la sincronizamos en la lista del libro para que
     // libro.reservas esté siempre en sync y ratingPromedio() funcione correctamente.
-   /* override fun create(item: Reserva) {
+    override fun create(item: Reserva) {
         super.create(item)
         item.libro.agregarReserva(item)
-    }*/
+    }
 
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->
