@@ -24,8 +24,8 @@ class ReservaService(
         val libro = libroRepository.getById(dto.idLibro)
             ?: throw ElementDoesNotExistException("Libro no encontrado")
 
-        if(dto.fechaDesde >= dto.fechaHasta) {
-            throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
+        if(dto.fechaDesde.isBefore(LocalDate.now())) {
+            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
         }
 
         if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
@@ -34,11 +34,9 @@ class ReservaService(
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
 
-
-
         reservaRepository.create(reserva)
         usuarioRepository.update(lector)
-       // libroRepository.update(libro)
+
     }
 
     fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { reserva -> ReservaMapper.toDTO(reserva) }
