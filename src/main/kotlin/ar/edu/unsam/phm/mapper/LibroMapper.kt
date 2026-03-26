@@ -19,7 +19,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            libro.ratingPromedio(), // antes: libro.rating (campo mutable). Ahora se calcula dinámicamente desde las reseñas de las reservas del libro.
+            libro.ratingPromedio(),
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
@@ -30,7 +30,7 @@ object LibroMapper {
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
             bibliokarma = if (desde != null && hasta != null) {
-                Reserva(lector, libro, desde, hasta).calcularBibliokarmas() //con dedicatoria se estan sumando mal (10 de mas)
+                Reserva(lector, libro, desde, hasta).calcularBibliokarmas()
             } else {
                 libro.calcularPlus(lector)
             }

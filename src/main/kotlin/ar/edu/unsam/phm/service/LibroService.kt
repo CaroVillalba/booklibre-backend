@@ -27,7 +27,7 @@ class LibroService(
         return libro
     }
 
-    // Obtiene el usuario por ID (el frontend envía el userId)
+
     fun getLectorActual(userId: Int): Usuario {
         return usuarioService.getUsuarioPorId(userId)
     }
@@ -47,7 +47,7 @@ class LibroService(
         val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }
         val lector = getLectorActual(userId)
 
-        // 1. Obtener libros filtrados (delegado al repositorio)
+
         val librosFiltrados = libroRepository.searchConFiltros(
             filtros.titulo,
             generosEnum,
@@ -57,15 +57,14 @@ class LibroService(
             filtros.prestadoPorUsuario
         ) { libro -> reservaService.libroEstaDisponible(libro, filtros.desde, filtros.hasta) }
 
-        // 2. Convertir a DTOs (necesario para ordenar por rating)
+
         val librosDTO = librosFiltrados.map {
             LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
         }
 
-        // 3. Ordenar (lógica de ordenamiento en el Service)
+
         val librosOrdenados = ordenarLibros(librosDTO, filtros.sortBy, filtros.direction)
 
-        // 4. Paginar (lógica de paginación en el Service)
         return paginarLibros(librosOrdenados, filtros.page, filtros.size)
     }
 

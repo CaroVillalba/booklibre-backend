@@ -106,9 +106,7 @@ class LibroRepository : InMemoryRepository<Libro>() {
         return elements.values.find { libro -> libro.titulo.contains(value, ignoreCase = true) }
     }
 
-    // La disponibilidad y el filtro por usuario prestador se delegan al llamador
-    // (LibroService), que tiene acceso a ReservaRepository. El repositorio solo
-    // filtra por los atributos propios del libro.
+
     fun searchConFiltros(
         titulo: String?,
         generos: List<Genero>?,
@@ -125,7 +123,7 @@ class LibroRepository : InMemoryRepository<Libro>() {
                     (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
                     (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
                     (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
-                    estaDisponible(libro) // Filtrado de una pasada
+                    estaDisponible(libro)
         }
     }
 
@@ -201,8 +199,7 @@ class LibroRepository : InMemoryRepository<Libro>() {
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
 
-    // Al persistir una reserva, la sincronizamos en la lista del libro para que
-    // libro.reservas esté siempre en sync y ratingPromedio() funcione correctamente.
+
     override fun create(item: Reserva) {
         super.create(item)
         item.libro.agregarReserva(item)
