@@ -58,9 +58,16 @@ class GlobalExceptionHandler {
         )
     }
 
+    @ExceptionHandler(        PasswordDoesntMatchException::class)
+    fun handleUnauthorized(ex: PasswordDoesntMatchException): ResponseEntity<ErrorResponse> {
+        return ResponseEntity(
+            ErrorResponse(401, "UNAUTHORIZED", ex.message),
+            HttpStatus.UNAUTHORIZED
+        )
+    }
+
     @ExceptionHandler(
         BusinessException::class,
-        PasswordDoesntMatchException::class,
         TipoLibroDesconocidoException::class
     )
     fun handleBadRequest(ex: RuntimeException): ResponseEntity<ErrorResponse> {

@@ -58,7 +58,7 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    @JsonIgnore // Para que Jackson no lo busque en el JSON
+    @JsonIgnore // Para que Jackson no lo busque en el JSON - usar @JsonProperty
     var duenio: Usuario? = null,
     val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now()

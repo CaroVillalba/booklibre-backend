@@ -52,7 +52,8 @@ class ReservaService(
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
 
-
+    //separar los prestamos
+    //manejar la paginación siempre en el back 
 
     fun misPrestamos(usuarioId: Int): Map<String, List<PrestamoDTO>> {
         val usuario = usuarioRepository.getById(usuarioId)
@@ -83,8 +84,12 @@ class ReservaService(
         val autor = usuarioRepository.getById(autorId)
             ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
 
+        //esta tmb:
+
         if (reserva.lector.id != autorId)
             throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        //
 
         reserva.agregarReseña(Reseña(
             rating = rating,

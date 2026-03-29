@@ -43,8 +43,12 @@ class LibroService(
         return libro
     }
 
+    //Ver Json view
+
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
-        val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }
+
+        //las validaciones podrían ir dentro del Filtro (no filtroDTO)
+        val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }//se puede mapear derecho con jackson
         val lector = getLectorActual(userId)
 
 
@@ -67,6 +71,8 @@ class LibroService(
 
         return paginarLibros(librosOrdenados, filtros.page, filtros.size)
     }
+
+    //Mandar al repo (ver entrega que viene)
 
     private fun ordenarLibros(libros: List<LibroDTO>, sortBy: String, direction: String): List<LibroDTO> {
         val comparator: Comparator<LibroDTO> = when (sortBy.lowercase()) {
@@ -162,11 +168,6 @@ class LibroService(
         if (libro.editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
         if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
             throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
-        }
-
-        val libroExistente = libroRepository.getAll().find { it.isbn13 == libro.isbn13 && it.id != libro.id }
-        if (libroExistente != null) {
-            throw BusinessException("Ya existe un libro con el ISBN ${libro.isbn13}")
         }
     }
 

@@ -63,6 +63,8 @@ class Reserva(
     }
 
 
+    //traer acá la otra validación
+    // no está validando que tenga puntaje o texto
 
     fun agregarReseña(reseña: Reseña) {
         if (this.reseña != null)

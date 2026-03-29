@@ -30,7 +30,7 @@ class AuthController(val authService: AuthService) {
             return ResponseEntity.badRequest().body(e.errors)
         }
 
-        return ResponseEntity.ok("Hash de login??")
+        return ResponseEntity.ok("hash de login (esto estaba borrado pero chilla si no lo pongo)")
     }
 
 
@@ -40,17 +40,8 @@ class AuthController(val authService: AuthService) {
         @RequestParam pw: String,
         @RequestParam rememberMe: Boolean
     ): ResponseEntity<String> {
-        val userId: String
 
-        try {
-            userId = authService.login(LoginUserDTO(email, pw, rememberMe))
-        }
-        catch (e: UserNotFoundException) {
-            return ResponseEntity.status(404).body(e.message)
-        }
-        catch (e: PasswordDoesntMatchException) {
-            return ResponseEntity.status(401).body(e.message)
-        }
+        val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
 
         return ResponseEntity.ok(userId)
     }

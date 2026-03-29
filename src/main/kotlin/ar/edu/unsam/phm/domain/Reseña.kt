@@ -7,4 +7,4 @@ class Reseña (
     val texto: String,
     val fecha: LocalDate,
     val autor: Usuario
-) : Entity() //TODO: Este entity, si desaparece el repo, ya no lo necesitamos
+)
