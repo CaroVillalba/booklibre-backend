@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.mapper
 
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 
@@ -18,6 +19,23 @@ object UsuarioMapper {
             biblioKarmas = usuario.biblioKarmas,
             fotoPerfil = usuario.fotoPerfil,
             fechaRegistro = usuario.fechaRegistro,
+        )
+    }
+
+    fun toPerfilUsuarioDTO(usuario: Usuario, librosLeidos : Int, librosPrestados : Int): PerfilUsuarioDTO {
+        return PerfilUsuarioDTO(
+            id = usuario.id,
+            nombre = usuario.nombre,
+            descripcion = usuario.descripcion,
+            email = usuario.email,
+            celular = usuario.celular,
+            ciudad = usuario.ciudad,
+            tipoUsuario = usuario.tipoUsuario,
+            biblioKarmas = usuario.biblioKarmas,
+            fotoPerfil = usuario.fotoPerfil,
+            fechaRegistro = usuario.fechaRegistro,
+            librosPrestados = librosPrestados,
+            librosLeidos = librosLeidos
         )
     }
 
