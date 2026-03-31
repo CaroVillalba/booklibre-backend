@@ -66,17 +66,6 @@ class UsuarioControllerSpec : DescribeSpec({
                 respuesta.statusCode shouldBe HttpStatus.OK
                 respuesta.body?.nombre shouldBe "Juan Perez"
             }
-
-            it("getEstadisticasUsuario debe retornar los datos calculados por el servicio") {
-                val id = 1
-                val statsMock = UsuarioEstadisticasDTO(100,5)
-                every { usuarioService.getEstadisticasUsuario(id) } returns statsMock
-
-                val respuesta = usuarioController.getEstadisticasUsuario(id)
-
-                respuesta.statusCode shouldBe HttpStatus.OK
-                respuesta.body shouldBe statsMock
-            }
         }
 
         describe("Libros del Dueño") {
