@@ -5,9 +5,9 @@ import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
-import ar.edu.unsam.phm.dto.UsuarioEstadisticasDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
@@ -52,6 +52,11 @@ class UsuarioService (
         }
     }
 
+    private fun validarDatos(dto: UsuarioActualizacionDTO){
+        if (dto.ciudad.isBlank()) throw BusinessException("La ciudad no puede quedar vacia")
+        if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
+    }
+
     fun getUsuarios(): List<Usuario> {
         return usuarioRepository.getAll()
     }
@@ -64,6 +69,7 @@ class UsuarioService (
         val usuarioExistente = getUsuarioPorId(id)
         validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
         validarEmail(dto.email,usuarioExistente)
+        validarDatos(dto)
 
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
         usuarioRepository.update(usuarioActualizado)
@@ -71,12 +77,11 @@ class UsuarioService (
         return UsuarioMapper.toDTO(usuarioActualizado)
     }
 
-    fun getEstadisticasUsuario(id: Int): UsuarioEstadisticasDTO {
-        getUsuarioPorId(id)
-        return UsuarioEstadisticasDTO(
-            librosPrestados = reservaRepository.cantidadReservasDuenio(id),
-            librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
-        )
+    fun getPerfilUsuario(id: Int): PerfilUsuarioDTO {
+        val usuario = getUsuarioPorId(id)
+        val librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
+        val librosPrestados = reservaRepository.cantidadReservasDuenio(id)
+        return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
     }
 
 }
