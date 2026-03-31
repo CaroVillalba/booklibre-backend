@@ -27,14 +27,7 @@ class ReservaController(private val reservaService: ReservaService) {
         return reservaService.buscar(value)
     }
 
-    /**
-     * Devuelve los préstamos del usuario en dos listas:
-     *   - prestadosAMi:  reservas donde el usuario es el lector
-     *   - prestadosPorMi: reservas donde el usuario es el dueño del libro
-     *
-     * TODO: cuando auth esté listo, sacar el @RequestParam usuarioId
-     *       y leer el id desde la sesión HTTP, igual que en LibroService.
-     */
+
     @GetMapping("/mis-prestamos")
     fun misPrestamos(@RequestParam usuarioId: Int): Map<String, List<PrestamoDTO>> {
         return reservaService.misPrestamos(usuarioId)
@@ -44,7 +37,7 @@ class ReservaController(private val reservaService: ReservaService) {
     fun agregarReseña(
         @PathVariable id: Int,
         @RequestBody dto: ReseñaDTO,
-        @RequestParam autorId: Int // TODO: reemplazar por sesión cuando auth esté listo
+        @RequestParam autorId: Int 
     ): ResponseEntity<Void> {
         reservaService.agregarReseña(id, dto.rating, dto.texto, autorId)
         return ResponseEntity.status(201).build()

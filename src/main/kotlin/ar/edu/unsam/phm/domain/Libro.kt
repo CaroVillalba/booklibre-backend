@@ -58,7 +58,7 @@ abstract class Libro(
     var editorial: String,
     var fechaPublicacion: LocalDate,
     var estado: EstadoLibro,
-    @JsonIgnore // Para que Jackson no lo busque en el JSON
+    @JsonIgnore // Para que Jackson no lo busque en el JSON - usar @JsonProperty
     var duenio: Usuario? = null,
     val reservas: MutableList<Reserva> = mutableListOf(),
     val fechaAgregado: LocalDate = LocalDate.now()
@@ -79,13 +79,9 @@ abstract class Libro(
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
-    // Devuelve las reseñas del libro filtrando las reservas que tienen reseña no nula.
-    // Reseña vive dentro de Reserva — no tiene repositorio propio ya que no tiene
-    // identidad independiente fuera del contexto de su reserva.
+
     fun reseñas(): List<Reseña> = reservas.filter { it.reseña != null }.mapNotNull { it.reseña }
 
-    // El rating se calcula dinámicamente desde las reseñas — no existe como campo mutable.
-    // Esto evita tener dos fuentes de verdad para el mismo dato.
     fun ratingPromedio(): Double? {
         val ratings = reseñas().map { it.rating }
         return if (ratings.isEmpty()) null else ratings.average()

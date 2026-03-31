@@ -26,7 +26,7 @@ class LibroController(
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
-        @RequestParam userId: Int  // ← El frontend envía el userId
+        @RequestParam userId: Int
     ): PageDTO<LibroDTO> {
         return libroService.buscarLibrosPaginados(filtros, userId)
     }
@@ -36,14 +36,12 @@ class LibroController(
         @PathVariable id: Int,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
-        @RequestParam userId: Int  // ← El frontend envía el userId
+        @RequestParam userId: Int
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
         val lector = libroService.getLectorActual(userId)
         return LibroMapper.toDTO(libro, lector, desde, hasta)
     }
-
-    //TODO:ver q pasa cuando devuelve una lista vacía y recordar propagar eso al front
 
     @GetMapping("/{id}/reseñas")
     fun obtenerReseñas(@PathVariable id: Int): ResponseEntity<List<ReseñaDTO>> {
@@ -61,20 +59,10 @@ class LibroController(
         return LibroMapper.toLibroAEditarDTO(libro)
     }
 
-    /*@PostMapping
-    fun crearLibro(
-        @RequestBody libro: Libro,
-        @RequestParam duenioId: Int //Cuando esté el login implementado, esto se reemplazaría por el usuario de la sesión en lugar del query param. Así que esto ES TEMPORAL
-    ) {
-        val duenio = usuarioService.getUsuarioPorId(duenioId)
-        libro.duenio = duenio
-        libroService.crearLibro(libro)
-    }*/
-
     @PostMapping
     fun crearLibro(
         @RequestBody libro: Libro,
-        @RequestParam userId: Int  // ← Ahora usa el userId del usuario logueado
+        @RequestParam userId: Int
     ) {
         val duenio = libroService.getLectorActual(userId)
         libro.duenio = duenio
