@@ -37,6 +37,9 @@ class Reserva(
         return puntosPorDias + plusDeLibro
     }
 
+    fun fechasPasadas() : Boolean {
+        return fechaDesde.isBefore(LocalDate.now())
+    }
 
 
     fun seSuperpone(otra: Reserva): Boolean {
