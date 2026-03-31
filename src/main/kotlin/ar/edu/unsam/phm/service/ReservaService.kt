@@ -28,15 +28,15 @@ class ReservaService(
             throw BusinessException("No podés reservar un libro que es tuyo")
         }
 
-        if(dto.fechaDesde.isBefore(LocalDate.now())) {
-            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
-        }
-
         if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
             throw BusinessException("El libro ya no se encuentra disponible")
         }
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
+
+        if(reserva.fechasPasadas()){
+            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
+        }
 
         reservaRepository.create(reserva)
         usuarioRepository.update(lector)
