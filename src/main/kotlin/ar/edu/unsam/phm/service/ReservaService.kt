@@ -28,10 +28,6 @@ class ReservaService(
             throw BusinessException("No podés reservar un libro que es tuyo")
         }
 
-        if (dto.fechaDesde >= dto.fechaHasta) {
-            throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
-        }
-
         if(dto.fechaDesde.isBefore(LocalDate.now())) {
             throw BusinessException("No se pueden realizar reservas para fechas pasadas")
         }
