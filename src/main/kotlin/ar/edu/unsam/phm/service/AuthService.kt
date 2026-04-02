@@ -47,14 +47,18 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
     fun login(userDto: LoginUserDTO): String {
         var usuario = usuarioRepository.searchByExactEmail(userDto.email)
 
+        if (userDto.email == "" || userDto.password == "") {
+            throw MissingCredentialsException("Falta o el email o la contraseña.")
+        }
+
         //Valida que el usuario exista
         if (usuario == null) {
-            throw UserNotFoundException("No se encontro un usuario con ese email")
+            throw UserNotFoundException("El correo electronico o la contraseña son incorrectos.")
         }
 
         //Valida la password
         if (usuario.password != userDto.password) {
-            throw PasswordDoesntMatchException("La password no coincide")
+            throw PasswordDoesntMatchException("El correo electronico o la contraseña son incorrectos.")
         }
 
         return usuario.id.toString()

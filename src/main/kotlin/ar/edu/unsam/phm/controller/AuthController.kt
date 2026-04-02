@@ -30,7 +30,7 @@ class AuthController(val authService: AuthService) {
             return ResponseEntity.badRequest().body(e.errors)
         }
 
-        return ResponseEntity.ok("hash de login (esto estaba borrado pero chilla si no lo pongo)")
+        return ResponseEntity.ok("")
     }
 
 
@@ -40,7 +40,6 @@ class AuthController(val authService: AuthService) {
         @RequestParam pw: String,
         @RequestParam rememberMe: Boolean
     ): ResponseEntity<String> {
-
         val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
 
         return ResponseEntity.ok(userId)
