@@ -48,7 +48,7 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
         var usuario = usuarioRepository.searchByExactEmail(userDto.email)
 
         if (userDto.email == "" || userDto.password == "") {
-            throw
+            throw MissingCredentialsException("Falta o el email o la contraseña.")
         }
 
         //Valida que el usuario exista
