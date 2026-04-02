@@ -40,9 +40,7 @@ class AuthController(val authService: AuthService) {
         @RequestParam pw: String,
         @RequestParam rememberMe: Boolean
     ): ResponseEntity<String> {
-        val userId: String
-
-        userId = authService.login(LoginUserDTO(email, pw, rememberMe))
+        val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
 
         return ResponseEntity.ok(userId)
     }

@@ -1,5 +1,8 @@
 package ar.edu.unsam.phm.exception
 
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.ResponseStatus
+
 class TipoLibroDesconocidoException(override val message: String) : RuntimeException()
 
 class BusinessException(override var message: String) : RuntimeException()

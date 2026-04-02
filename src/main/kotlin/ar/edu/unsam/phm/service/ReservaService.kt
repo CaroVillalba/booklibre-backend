@@ -28,19 +28,15 @@ class ReservaService(
             throw BusinessException("No podés reservar un libro que es tuyo")
         }
 
-        if (dto.fechaDesde >= dto.fechaHasta) {
-            throw BusinessException("La fecha de recogida debe ser anterior a la fecha de la devolución")
-        }
-
-        if(dto.fechaDesde.isBefore(LocalDate.now())) {
-            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
-        }
-
         if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
             throw BusinessException("El libro ya no se encuentra disponible")
         }
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
+
+        if(reserva.fechasPasadas()){
+            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
+        }
 
         reservaRepository.create(reserva)
         usuarioRepository.update(lector)
@@ -52,7 +48,8 @@ class ReservaService(
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
 
-
+    //separar los prestamos
+    //manejar la paginación siempre en el back 
 
     fun misPrestamos(usuarioId: Int): Map<String, List<PrestamoDTO>> {
         val usuario = usuarioRepository.getById(usuarioId)
@@ -83,8 +80,12 @@ class ReservaService(
         val autor = usuarioRepository.getById(autorId)
             ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
 
+        //esta tmb:
+
         if (reserva.lector.id != autorId)
             throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        //
 
         reserva.agregarReseña(Reseña(
             rating = rating,

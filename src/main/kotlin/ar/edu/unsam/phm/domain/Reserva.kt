@@ -16,6 +16,13 @@ class Reserva(
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
         }
+
+        if(fechaHasta == null)
+            throw BusinessException("La fecha de inicio de la reserva no debe estar vacia")
+
+        if(fechaHasta == null)
+            throw BusinessException("La fecha de fin de la reserva no debe estar vacia")
+
     }
 
     fun diasDeReserva(): Int {
@@ -30,6 +37,9 @@ class Reserva(
         return puntosPorDias + plusDeLibro
     }
 
+    fun fechasPasadas() : Boolean {
+        return fechaDesde.isBefore(LocalDate.now())
+    }
 
 
     fun seSuperpone(otra: Reserva): Boolean {
@@ -63,6 +73,8 @@ class Reserva(
     }
 
 
+    //traer acá la otra validación
+    // no está validando que tenga puntaje o texto
 
     fun agregarReseña(reseña: Reseña) {
         if (this.reseña != null)
