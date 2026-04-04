@@ -35,6 +35,10 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
+    // conexión a la base de datos
+    runtimeOnly("org.postgresql:postgresql")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
 
     testImplementation("io.kotest:kotest-runner-junit5:$kotestVersion")

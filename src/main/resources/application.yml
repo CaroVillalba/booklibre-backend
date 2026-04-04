@@ -4,3 +4,25 @@ server:
     whitelabel:
       enabled: false
     include-message: always
+
+spring:
+  #   base de datos posta
+  datasource:
+    url: jdbc:postgresql://0.0.0.0:5432/politics
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+
+# Para activar el Trace
+logging:
+  level:
+    root: INFO

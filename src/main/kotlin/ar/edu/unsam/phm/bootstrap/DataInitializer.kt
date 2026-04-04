@@ -134,6 +134,7 @@ class DataInitializer(
 
 // ----------------------- ACTUALIZAR BIBLIOKARMAS DE USUARIOS -----------------------
 // Sumar los bibliokarmas calculados de todas las reservas a cada usuario
+        /*
         usuarioRepository.getAll().forEach { usuario ->
             val puntosAcumulados = reservaRepository.reservasDelUsuario(usuario)
                 .sumOf { it.bibliokarmasCalculados }
@@ -141,6 +142,7 @@ class DataInitializer(
             usuario.biblioKarmas = puntosAcumulados
             usuarioRepository.update(usuario)
         }
+        */
 
         // ----------------------- RESEÑAS -----------------------
         // Las reseñas viven dentro de Reserva — se asocian vía agregarReseña()

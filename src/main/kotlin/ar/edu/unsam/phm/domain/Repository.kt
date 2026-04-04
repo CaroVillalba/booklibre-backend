@@ -5,7 +5,6 @@ import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-
 abstract class InMemoryRepository<T : Entity> {
     val elements = mutableMapOf<Int, T>()
     var nextId = 1
@@ -40,39 +39,22 @@ abstract class Entity(
 )
 
 
-
-
-
-//TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
-
 @Repository
 class UsuarioRepository : InMemoryRepository<Usuario>() {
 
     fun searchByExactUsername(value: String): Usuario? {
         val results = elements.values.filter { it.nombre == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
+        return results.firstOrNull()
     }
 
     fun searchByExactEmail(value: String): Usuario? {
         val results = elements.values.filter { it.email == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
+        return results.firstOrNull()
     }
 
     fun searchByNombre(value: String): Usuario? {
         val results = elements.values.filter { it.nombre == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
+        return results.firstOrNull()
     }
 
     fun searchByUsername(value: String): List<Usuario> {

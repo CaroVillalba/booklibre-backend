@@ -12,7 +12,7 @@ class BusinessException(override var message: String) : RuntimeException()
 @ResponseStatus(HttpStatus.NOT_FOUND)
 class ElementDoesNotExistException(override var message: String) : RuntimeException()
 
-@ResponseStatus(HttpStatus.UNAUTHORIZED)
+@ResponseStatus(HttpStatus.BAD_REQUEST)
 class UserConflictError(override var message: String, var errors: String) : RuntimeException()
 
 @ResponseStatus(HttpStatus.NOT_FOUND)
