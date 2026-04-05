@@ -47,12 +47,12 @@ class LibroService(
 
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
-        val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }//se puede mapear derecho con jackson
+
         val lector = getLectorActual(userId)
 
         val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,
-            generosEnum,
+            filtros.generos,
             filtros.paginasMin,
             filtros.paginasMax,
             filtros.isbn,
