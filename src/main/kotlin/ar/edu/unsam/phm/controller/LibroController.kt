@@ -11,6 +11,7 @@ import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -19,10 +20,12 @@ import java.time.LocalDate
 @RestController
 @RequestMapping("/v1/libros")
 @CrossOrigin(origins = ["http://localhost:5173"])
-class LibroController(
-    private val libroService: LibroService,
-    private val objectMapper: ObjectMapper,
-) {
+class LibroController {
+    @Autowired
+    lateinit private var libroService: LibroService
+    @Autowired
+    lateinit private var objectMapper: ObjectMapper
+
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,

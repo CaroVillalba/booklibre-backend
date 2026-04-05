@@ -11,22 +11,27 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import jakarta.transaction.Transactional
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import kotlin.jvm.optionals.getOrNull
 
 @Service
-class LibroService(
-    private val libroRepository: LibroRepository,
-    private val reservaService: ReservaService,
-    private val usuarioService: UsuarioService
-) {
+class LibroService {
+
+    @Autowired
+    lateinit private var libroRepository: LibroRepository
+    @Autowired
+    lateinit private var reservaService: ReservaService
+    @Autowired
+    lateinit private var usuarioService: UsuarioService
 
     fun obtenerPorId(id: Int): Libro {
-        val libro = libroRepository.getById(id)
+        val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
         return libro
     }
-
 
     fun getLectorActual(userId: Int): Usuario {
         return usuarioService.getUsuarioPorId(userId)
@@ -44,7 +49,6 @@ class LibroService(
     }
 
     //Ver Json view
-
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
 
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
@@ -110,14 +114,16 @@ class LibroService(
         )
     }
 
+    @Transactional
     fun crearLibro(libro: Libro) {
         validar(libro)
-        libroRepository.create(libro)
+        libroRepository.save(libro)
     }
 
+    @Transactional
     fun actualizarLibro(libro: Libro) {
         validar(libro)
-        libroRepository.update(libro)
+        libroRepository.save(libro)
     }
 
     fun getLibrosDeDuenioPaginados(
@@ -156,21 +162,22 @@ class LibroService(
     }
 
     private fun validar(libro: Libro) {
-        if (libro.titulo.isBlank()) throw BusinessException("El título es obligatorio")
-        if (libro.autor.isBlank()) throw BusinessException("El autor es obligatorio")
-        if (libro.isbn13.length != 13 || !libro.isbn13.all { it.isDigit() }) {
+        if (libro.titulo.isNullOrBlank()) throw BusinessException("El título es obligatorio")
+        if (libro.autor.isNullOrBlank()) throw BusinessException("El autor es obligatorio")
+        if (libro.isbn13 == null || libro.isbn13?.length != 13 || !libro.isbn13!!.all { it.isDigit() }) {
             throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
         }
-        if (libro.cantidadPaginas <= 0) {
+        if (libro.cantidadPaginas == null || libro.cantidadPaginas!! <= 0) {
             throw BusinessException("La cantidad de páginas debe ser mayor a 0")
         }
-        if (libro.imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
-        if (libro.editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
+        if (libro.imgUrl.isNullOrBlank()) throw BusinessException("La URL de la imagen es obligatoria")
+        if (libro.editorial.isNullOrBlank()) throw BusinessException("La editorial es obligatoria")
         if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
             throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
         }
     }
 
+    @Transactional
     fun eliminarLibro(idLibro : Int) {
         val libro = obtenerPorId(idLibro)
 

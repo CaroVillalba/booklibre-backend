@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import org.springframework.data.repository.CrudRepository
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -71,11 +72,7 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
 }
 
 
-
-
-
-@Repository
-class LibroRepository : InMemoryRepository<Libro>() {
+interface LibroRepository : CrudRepository<Libro, Long> {
 
     override fun search(value: String): List<Libro> {
         return elements.values.filter { libro ->
