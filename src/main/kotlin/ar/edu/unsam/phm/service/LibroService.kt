@@ -50,47 +50,27 @@ class LibroService {
 
     //Ver Json view
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
-
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
-        val generosEnum = filtros.generos?.map { Genero.valueOf(it.uppercase()) }//se puede mapear derecho con jackson
+
         val lector = getLectorActual(userId)
 
-
-        val librosFiltrados = libroRepository.searchConFiltros(
+        val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,
-            generosEnum,
+            filtros.generos,
             filtros.paginasMin,
             filtros.paginasMax,
             filtros.isbn,
-            filtros.prestadoPorUsuario
-        ) { libro -> reservaService.libroEstaDisponible(libro, filtros.desde, filtros.hasta) }
+            filtros.prestadoPorUsuario,
+            { libro -> reservaService.libroEstaDisponible(libro, filtros.desde, filtros.hasta) },
+            filtros.sortBy,
+            filtros.direction
+        )
 
-
-        val librosDTO = librosFiltrados.map {
+        val librosDTO = librosOrdenados.map {
             LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
         }
 
-
-        val librosOrdenados = ordenarLibros(librosDTO, filtros.sortBy, filtros.direction)
-
-        return paginarLibros(librosOrdenados, filtros.page, filtros.size)
-    }
-
-    //Mandar al repo (ver entrega que viene)
-
-    private fun ordenarLibros(libros: List<LibroDTO>, sortBy: String, direction: String): List<LibroDTO> {
-        val comparator: Comparator<LibroDTO> = when (sortBy.lowercase()) {
-            "titulo" -> compareBy { it.titulo.lowercase() }
-            "autor" -> compareBy { it.autor.lowercase() }
-            "duenionombre" -> compareBy { it.duenioNombre.lowercase() }
-            else -> compareBy { it.titulo.lowercase() }
-        }
-
-        return if (direction.equals("desc", ignoreCase = true)) {
-            libros.sortedWith(comparator.reversed())
-        } else {
-            libros.sortedWith(comparator)
-        }
+        return paginarLibros(librosDTO, filtros.page, filtros.size)
     }
 
     private fun paginarLibros(libros: List<LibroDTO>, page: Int, size: Int): PageDTO<LibroDTO> {
@@ -125,6 +105,9 @@ class LibroService {
         libro.validar()
         libroRepository.save(libro)
     }
+
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun getLibrosDeDuenioPaginados(
         usuarioId: Int,

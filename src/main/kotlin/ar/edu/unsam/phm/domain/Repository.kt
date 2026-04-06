@@ -40,8 +40,12 @@ abstract class Entity(
 )
 
 
+/////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
 class UsuarioRepository : InMemoryRepository<Usuario>() {
+
+
+    //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
 
     fun searchByExactUsername(value: String): Usuario? {
         val results = elements.values.filter { it.nombre == value }
@@ -72,17 +76,13 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
 }
 
 
-interface LibroRepository : CrudRepository<Libro, Long> {
 
+interface LibroRepository : CrudRepository<Libro, Long> {
     override fun search(value: String): List<Libro> {
         return elements.values.filter { libro ->
             libro.titulo.contains(value, ignoreCase = true) ||
                     libro.autor.contains(value, ignoreCase = true)
         }
-    }
-
-    fun searchByTitulo(value: String): Libro? {
-        return elements.values.find { libro -> libro.titulo.contains(value, ignoreCase = true) }
     }
 
 
@@ -105,6 +105,43 @@ interface LibroRepository : CrudRepository<Libro, Long> {
                     estaDisponible(libro)
         }
     }
+
+    fun searchLibrosPaginadosYOrdenados(
+        titulo: String?,
+        generos: List<Genero>?,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn: String?,
+        prestadoPorUsuario: String?,
+        estaDisponible: (Libro) -> Boolean,
+        sortBy: String,
+        direction: String
+    ): List<Libro> {
+        val librosFiltrados = searchConFiltros(
+            titulo,
+            generos,
+            paginasMin,
+            paginasMax,
+            isbn,
+            prestadoPorUsuario,
+            estaDisponible
+        )
+
+        val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
+            "titulo" -> compareBy { it.titulo.lowercase() }
+            "autor" -> compareBy { it.autor.lowercase() }
+            "duenionombre" -> compareBy { it.duenio?.nombre?.lowercase() ?: "" }
+            else -> compareBy { it.titulo.lowercase() }
+        }
+
+        return if (direction.equals("desc", ignoreCase = true)) {
+            librosFiltrados.sortedWith(comparator.reversed())
+        } else {
+            librosFiltrados.sortedWith(comparator)
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun librosDeDuenioFiltradosYOrdenados(
         usuarioId: Int,
@@ -173,13 +210,10 @@ interface LibroRepository : CrudRepository<Libro, Long> {
 
 
 
-
+/////////////////////////////////////////////RESERVA REPOSITORY/////////////////////////////////////////////
 
 @Repository
 class ReservaRepository : InMemoryRepository<Reserva>() {
-
-
-
     override fun search(value: String): List<Reserva> {
         return elements.values.filter { reserva ->
             reserva.libro.titulo.contains(value, ignoreCase = true) ||
@@ -220,6 +254,48 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return elements.values.any { it ->
             it.lector.id == idUsuario &&
                     !it.fechaHasta.isBefore(hoy)
+        }
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////
+
+    fun prestamosPaginadosYOrdenados(
+        usuarioId: Int,
+        tipo: String,
+        busqueda: String?,
+        sortBy: String,
+        direction: String
+    ): List<Reserva> {
+
+        // Filtrar por tipo (prestados A mí vs prestados POR mí) TODO: Ver que seguramente ya tenemos en el repo métodos que hacen esto
+        val reservasFiltradas = when (tipo.uppercase()) {
+            "PRESTADOS_A_MI" -> elements.values.filter { it.lector.id == usuarioId }
+            "PRESTADOS_POR_MI" -> elements.values.filter { it.libro.duenio?.id == usuarioId }
+            else -> emptyList()
+        }
+
+        // Filtrar por búsqueda (título o autor)
+        val reservasConBusqueda = if (busqueda.isNullOrBlank()) {
+            reservasFiltradas
+        } else {
+            reservasFiltradas.filter { reserva ->
+                reserva.libro.titulo.contains(busqueda, ignoreCase = true) ||
+                        reserva.libro.autor.contains(busqueda, ignoreCase = true)
+            }
+        }
+
+        // Ordenar
+        val comparator: Comparator<Reserva> = when (sortBy.lowercase()) {
+            "fechadesde" -> compareBy { it.fechaDesde }
+            "fechahasta" -> compareBy { it.fechaHasta }
+            "titulolibro" -> compareBy { it.libro.titulo.lowercase() }
+            else -> compareBy { it.fechaDesde }
+        }
+
+        return if (direction.equals("desc", ignoreCase = true)) {
+            reservasConBusqueda.sortedWith(comparator.reversed())
+        } else {
+            reservasConBusqueda.sortedWith(comparator)
         }
     }
 }

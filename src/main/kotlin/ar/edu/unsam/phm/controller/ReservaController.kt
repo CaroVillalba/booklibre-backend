@@ -1,5 +1,7 @@
 package ar.edu.unsam.phm.controller
 
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.dto.ReseñaDTO
@@ -28,10 +30,35 @@ class ReservaController(private val reservaService: ReservaService) {
     }
 
 
+
+    /////////////////////////////////////////////PRESTAMOS////////////////////////////////////////////////////
+
+
     @GetMapping("/mis-prestamos")
-    fun misPrestamos(@RequestParam usuarioId: Int): Map<String, List<PrestamoDTO>> {
-        return reservaService.misPrestamos(usuarioId)
+    fun misPrestamos(
+        @RequestParam usuarioId: Int,
+        @RequestParam(defaultValue = "") busqueda: String,
+        @RequestParam(defaultValue = "PRESTADOS_A_MI") tipo: String,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "4") size: Int,
+        @RequestParam(defaultValue = "fechaDesde") sortBy: String,
+        @RequestParam(defaultValue = "desc") direction: String
+    ): PageDTO<PrestamoDTO> {
+
+        val filtros = FiltroPrestamosDTO(
+            busqueda = busqueda.ifBlank { null },
+            tipo = tipo,
+            page = page,
+            size = size,
+            sortBy = sortBy,
+            direction = direction
+        )
+
+        return reservaService.misPrestamos(usuarioId, filtros)
     }
+
+
+
 
     @PostMapping("/{id}/reseña")
     fun agregarReseña(

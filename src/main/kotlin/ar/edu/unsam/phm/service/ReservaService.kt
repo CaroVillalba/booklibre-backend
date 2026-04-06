@@ -1,6 +1,8 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
@@ -48,29 +50,64 @@ class ReservaService(
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
 
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+
     //separar los prestamos
     //manejar la paginación siempre en el back 
 
-    fun misPrestamos(usuarioId: Int): Map<String, List<PrestamoDTO>> {
+    fun misPrestamos(
+        usuarioId: Int,
+        filtros: FiltroPrestamosDTO
+    ): PageDTO<PrestamoDTO> {
+
         val usuario = usuarioRepository.getById(usuarioId)
             ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
 
-        val prestadosAMi = reservaRepository.reservasDelUsuario(usuario).map { reserva ->
-            PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi = true)
-        }
+        val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
-        val prestadosPorMi = reservaRepository.reservasRecibidas(usuario).map { reserva ->
-            PrestamoMapper.toDTO(reserva, usuario,  esPrestadoAMi = false)
-        }
-
-        return mapOf(
-            "prestadosAMi" to prestadosAMi,
-            "prestadosPorMi" to prestadosPorMi,
+        // Obtener reservas ordenadas del repositorio
+        val reservasOrdenadas = reservaRepository.prestamosPaginadosYOrdenados(
+            usuarioId = usuarioId,
+            tipo = filtros.tipo,
+            busqueda = filtros.busqueda,
+            sortBy = filtros.sortBy,
+            direction = filtros.direction
         )
+
+        // Mapear a DTOs
+        val prestamosDTO = reservasOrdenadas.map { reserva ->
+            PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi)
+        }
+
+        // Paginar
+        return paginarPrestamos(prestamosDTO, filtros.page, filtros.size)
     }
 
-    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
-        reservaRepository.libroEstaDisponible(libro, desde, hasta)
+    private fun paginarPrestamos(
+        prestamos: List<PrestamoDTO>,
+        page: Int,
+        size: Int
+    ): PageDTO<PrestamoDTO> {
+        val totalElements = prestamos.size
+        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
+        val fromIndex = page * size
+
+        val content = if (fromIndex >= totalElements) {
+            emptyList()
+        } else {
+            val toIndex = minOf(fromIndex + size, totalElements)
+            prestamos.subList(fromIndex, toIndex)
+        }
+
+        return PageDTO(
+            content = content,
+            page = page,
+            size = size,
+            totalElements = totalElements,
+            totalPages = totalPages
+        )
+    }
 
 
     fun agregarReseña(reservaId: Int, rating: Double, texto: String, autorId: Int) {
@@ -94,4 +131,12 @@ class ReservaService(
             autor = autor
         ))
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
+        reservaRepository.libroEstaDisponible(libro, desde, hasta)
+
 }
