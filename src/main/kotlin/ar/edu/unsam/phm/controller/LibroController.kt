@@ -24,6 +24,8 @@ class LibroController {
     @Autowired
     lateinit private var libroService: LibroService
     @Autowired
+    lateinit private var usuarioService: UsuarioService
+    @Autowired
     lateinit private var objectMapper: ObjectMapper
 
     @PostMapping("/busqueda")
@@ -42,7 +44,7 @@ class LibroController {
         @RequestParam userId: Int
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
-        val lector = libroService.getLectorActual(userId)
+        val lector = usuarioService.getUsuarioPorId(userId)
         return LibroMapper.toDTO(libro, lector, desde, hasta)
     }
 
@@ -67,7 +69,7 @@ class LibroController {
         @RequestBody libro: Libro,
         @RequestParam userId: Int
     ) {
-        val duenio = libroService.getLectorActual(userId)
+        val duenio = usuarioService.getUsuarioPorId(userId)
         libro.duenio = duenio
         libroService.crearLibro(libro)
     }

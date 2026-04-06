@@ -1,6 +1,8 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import ar.edu.unsam.phm.service.UsuarioService
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.repository.CrudRepository
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
@@ -44,9 +46,7 @@ abstract class Entity(
 @Repository
 class UsuarioRepository : InMemoryRepository<Usuario>() {
 
-
     //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
-
     fun searchByExactUsername(value: String): Usuario? {
         val results = elements.values.filter { it.nombre == value }
         return results.firstOrNull()
@@ -76,15 +76,12 @@ class UsuarioRepository : InMemoryRepository<Usuario>() {
 }
 
 
-
 interface LibroRepository : CrudRepository<Libro, Long> {
-    override fun search(value: String): List<Libro> {
-        return elements.values.filter { libro ->
-            libro.titulo.contains(value, ignoreCase = true) ||
-                    libro.autor.contains(value, ignoreCase = true)
-        }
-    }
+    @Autowired
+    lateinit var usuarioService: UsuarioService
 
+    fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
+    fun findByDuenio(duenio: Usuario): List<Libro>
 
     fun searchConFiltros(
         titulo: String?,
@@ -95,7 +92,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         prestadoPorUsuario: String?,
         estaDisponible: (Libro) -> Boolean
     ): List<Libro> {
-        return elements.values.filter { libro ->
+        return findAll().filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
                     (generos.isNullOrEmpty() || libro.genero in generos) &&
                     (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
@@ -141,26 +138,23 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         }
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
     fun librosDeDuenioFiltradosYOrdenados(
         usuarioId: Int,
         estado: String,
         sortBy: String,
         direction: String
     ): List<LibroUsuarioDTO> {
-        val librosDelDuenio = elements.values
-            .asSequence()
-            .filter { it.duenio?.id == usuarioId }
+        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+        val librosDelDuenio = findByDuenio(duenio)
             .map { libro ->
                 LibroUsuarioDTO(
                     id = libro.id,
-                    titulo = libro.titulo,
-                    imgUrl = libro.imgUrl,
-                    autor = libro.autor,
-                    genero = libro.genero,
+                    titulo = libro.titulo!!,
+                    imgUrl = libro.imgUrl!!,
+                    autor = libro.autor!!,
+                    genero = libro.genero!!,
                     disponible = libro.estaDisponibleHoy(),
-                    fechaAgregado = libro.fechaAgregado,
+                    fechaAgregado = libro.fechaAgregado!!,
                 )
             }
 
@@ -203,7 +197,8 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     }
 
     fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{
-        return elements.values.any {it -> it.duenio?.id == usuarioId }
+        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+        return findByDuenio(duenio).isNotEmpty()
     }
 
 }

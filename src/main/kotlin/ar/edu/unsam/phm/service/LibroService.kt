@@ -33,15 +33,11 @@ class LibroService {
         return libro
     }
 
-    fun getLectorActual(userId: Int): Usuario {
-        return usuarioService.getUsuarioPorId(userId)
-    }
-
     fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
-        val libro = obtenerPorId(id)
-        val usuario = getLectorActual(userId)
+        val libro: Libro = obtenerPorId(id)
+        val usuario = usuarioService.getUsuarioPorId(userId)
 
-        if (libro.duenio?.id != usuario.id) {
+        if (libro.duenio.id != usuario.id) {
             throw BusinessException("No tenés permisos para editar este libro")
         }
 
@@ -51,8 +47,7 @@ class LibroService {
     //Ver Json view
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
-
-        val lector = getLectorActual(userId)
+        val lector = usuarioService.getUsuarioPorId(userId)
 
         val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,
@@ -94,13 +89,13 @@ class LibroService {
         )
     }
 
-    @Transactional
+    @Transactional(rollbackOn = [Exception::class])
     fun crearLibro(libro: Libro) {
         libro.validar()
         libroRepository.save(libro)
     }
 
-    @Transactional
+    @Transactional(rollbackOn = [Exception::class])
     fun actualizarLibro(libro: Libro) {
         libro.validar()
         libroRepository.save(libro)

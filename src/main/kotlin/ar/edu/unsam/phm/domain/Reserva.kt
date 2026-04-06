@@ -3,7 +3,9 @@ package ar.edu.unsam.phm.domain
 import ar.edu.unsam.phm.exception.BusinessException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import jakarta.persistence.Entity
 
+@Entity
 class Reserva(
     val lector: Usuario,
     val libro: Libro,

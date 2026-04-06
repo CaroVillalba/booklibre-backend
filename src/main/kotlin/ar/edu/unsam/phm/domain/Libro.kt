@@ -44,7 +44,6 @@ enum class Idioma {
 }
 
 ////////////////////////////////CLASE LIBRO/////////////////////////////////
-
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
@@ -134,7 +133,6 @@ abstract class Libro {
 /////////////////////////////////TEMPLATE/////////////////////////////////
 @Entity
 class LibroComun: Libro() {
-
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
         return cantidadPaginas * factor
@@ -143,7 +141,6 @@ class LibroComun: Libro() {
 
 @Entity
 class LibroConDedicatoria : Libro() {
-
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
     }
@@ -151,7 +148,6 @@ class LibroConDedicatoria : Libro() {
 
 @Entity
 class LibroColeccionable : Libro() {
-
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
         return quintaParte + cantidadPaginas

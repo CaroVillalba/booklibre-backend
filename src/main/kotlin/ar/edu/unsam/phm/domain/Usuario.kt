@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.domain
 
 import java.time.LocalDate
+import jakarta.persistence.Entity
 
 /////////////////////////////////ENUMS¿/////////////////////////////////
 
@@ -11,7 +12,7 @@ enum class TipoUsuario {
 }
 
 /////////////////////////////////CLASE USUARIO/////////////////////////////////
-
+@Entity
 class Usuario(
     val nombre: String,
     var descripcion: String,
