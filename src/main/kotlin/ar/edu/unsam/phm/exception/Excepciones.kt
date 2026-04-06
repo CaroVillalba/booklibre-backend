@@ -3,23 +3,27 @@ package ar.edu.unsam.phm.exception
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ResponseStatus
 
+// 400 - Bad Request
 @ResponseStatus(HttpStatus.BAD_REQUEST)
-class TipoLibroDesconocidoException(override val message: String) : RuntimeException()
+class BusinessException(message: String) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.BAD_REQUEST)
-class BusinessException(override var message: String) : RuntimeException()
+class TipoLibroDesconocidoException(message: String) : RuntimeException(message)
+
+@ResponseStatus(HttpStatus.BAD_REQUEST)
+class MissingCredentialsException(message: String) : RuntimeException(message)
+
+// 404 - Not Found
+@ResponseStatus(HttpStatus.NOT_FOUND)
+class ElementDoesNotExistException(message: String) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.NOT_FOUND)
-class ElementDoesNotExistException(override var message: String) : RuntimeException()
+class UserNotFoundException(message: String) : RuntimeException(message)
 
-@ResponseStatus(HttpStatus.BAD_REQUEST)
-class UserConflictError(override var message: String, var errors: String) : RuntimeException()
-
-@ResponseStatus(HttpStatus.NOT_FOUND)
-class UserNotFoundException(override var message: String) : RuntimeException()
-
-@ResponseStatus(HttpStatus.BAD_REQUEST)
-class MissingCredentialsException(override var message: String) : RuntimeException()
-
+// 401 - Unauthorized
 @ResponseStatus(HttpStatus.UNAUTHORIZED)
-class PasswordDoesntMatchException(override var message: String) : RuntimeException()
+class PasswordDoesntMatchException(message: String) : RuntimeException(message)
+
+// 409 - Conflict
+@ResponseStatus(HttpStatus.CONFLICT)
+class UserConflictError(message: String) : RuntimeException(message)
