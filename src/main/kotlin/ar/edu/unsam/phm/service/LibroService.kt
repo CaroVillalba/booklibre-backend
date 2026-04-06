@@ -116,13 +116,13 @@ class LibroService {
 
     @Transactional
     fun crearLibro(libro: Libro) {
-        validar(libro)
+        libro.validar()
         libroRepository.save(libro)
     }
 
     @Transactional
     fun actualizarLibro(libro: Libro) {
-        validar(libro)
+        libro.validar()
         libroRepository.save(libro)
     }
 
@@ -159,22 +159,6 @@ class LibroService {
             totalElements = totalElements,
             totalPages = totalPages,
         )
-    }
-
-    private fun validar(libro: Libro) {
-        if (libro.titulo.isNullOrBlank()) throw BusinessException("El título es obligatorio")
-        if (libro.autor.isNullOrBlank()) throw BusinessException("El autor es obligatorio")
-        if (libro.isbn13 == null || libro.isbn13?.length != 13 || !libro.isbn13!!.all { it.isDigit() }) {
-            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
-        }
-        if (libro.cantidadPaginas == null || libro.cantidadPaginas!! <= 0) {
-            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
-        }
-        if (libro.imgUrl.isNullOrBlank()) throw BusinessException("La URL de la imagen es obligatoria")
-        if (libro.editorial.isNullOrBlank()) throw BusinessException("La editorial es obligatoria")
-        if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
-            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
-        }
     }
 
     @Transactional

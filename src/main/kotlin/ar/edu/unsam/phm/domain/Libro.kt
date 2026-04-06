@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.exception.BusinessException
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
@@ -111,6 +112,22 @@ abstract class Libro {
     fun ratingPromedio(): Double? {
         val ratings = reseñas().map { it.rating }
         return if (ratings.isEmpty()) null else ratings.average()
+    }
+
+    fun validar() {
+        if (titulo.isNullOrBlank()) throw BusinessException("El título es obligatorio")
+        if (autor.isNullOrBlank()) throw BusinessException("El autor es obligatorio")
+        if (isbn13 == null || isbn13?.length != 13 || !isbn13!!.all { it.isDigit() }) {
+            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
+        }
+        if (cantidadPaginas == null || cantidadPaginas!! <= 0) {
+            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
+        }
+        if (imgUrl.isNullOrBlank()) throw BusinessException("La URL de la imagen es obligatoria")
+        if (editorial.isNullOrBlank()) throw BusinessException("La editorial es obligatoria")
+        if (fechaPublicacion.isAfter(LocalDate.now())) {
+            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
+        }
     }
 }
 
