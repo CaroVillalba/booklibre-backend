@@ -30,7 +30,7 @@ class Reserva(
     val fechaHasta: LocalDate,
 
     @OneToOne(cascade = [CascadeType.ALL])
-    var resenia: Reseña? = null,
+    var resenia: Resenia? = null,
 
     @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
@@ -39,13 +39,6 @@ class Reserva(
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
         }
-
-        if(fechaHasta == null)
-            throw BusinessException("La fecha de inicio de la reserva no debe estar vacia")
-
-        if(fechaHasta == null)
-            throw BusinessException("La fecha de fin de la reserva no debe estar vacia")
-
     }
 
     fun diasDeReserva(): Int {
