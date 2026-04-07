@@ -39,7 +39,7 @@ object PrestamoMapper {
             fechaDesde = reserva.fechaDesde,
             fechaHasta = reserva.fechaHasta,
             estado = estado,
-            calificacion = reserva.reseña?.rating,         // reseña propia del usuario en esta reserva
+            calificacion = reserva.resenia?.rating,         // reseña propia del usuario en esta reserva
         )
     }
 

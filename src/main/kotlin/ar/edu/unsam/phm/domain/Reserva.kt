@@ -1,8 +1,6 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
-import jakarta.persistence.*
-import jakarta.persistence.Entity
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -21,6 +19,7 @@ class Reserva(
 
     @Column(nullable=false)
     val fechaHasta: LocalDate,
+
 
     @OneToOne(cascade = [CascadeType.ALL])
     var reseña: Reseña? = null,
@@ -99,12 +98,12 @@ class Reserva(
     //traer acá la otra validación
     // no está validando que tenga puntaje o texto
 
-    fun agregarReseña(reseña: Reseña) {
-        if (this.reseña != null)
+    fun agregarReseña(resenia: Resenia) {
+        if (this.resenia != null)
             throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida())
             throw BusinessException("Solo podés reseñar un libro ya devuelto")
-        this.reseña = reseña
+        this.resenia = resenia
     }
 
 }

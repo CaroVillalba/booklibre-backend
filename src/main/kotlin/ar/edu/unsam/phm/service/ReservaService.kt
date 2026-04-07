@@ -125,7 +125,7 @@ class ReservaService(
 
         //
 
-        reserva.agregarReseña(Reseña(
+        reserva.agregarReseña(Resenia(
             rating = rating,
             texto = texto,
             fecha = LocalDate.now(),
