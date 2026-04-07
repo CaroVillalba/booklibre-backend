@@ -1,48 +1,9 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
-import ar.edu.unsam.phm.service.UsuarioService
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
-import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
-import java.time.LocalDateTime
-
-abstract class InMemoryRepository<T : Entity> {
-    val elements = mutableMapOf<Int, T>()
-    var nextId = 1
-
-    open fun create(item: T) {
-        item.id = nextId
-        elements[nextId] = item
-        nextId += 1
-    }
-
-    fun delete(item: T) {
-        elements.remove(item.id)
-    }
-
-    fun update(item: T) {
-        elements[item.id as Int] = item
-    }
-
-    fun getById(id: Int?): T? = elements[id]
-
-    fun getIds(): List<Int> = elements.keys.toList()
-
-    fun getSize(): Int = elements.size
-
-    fun getAll(): List<T> = elements.values.toList()
-
-    abstract fun search(value: String): List<T>
-}
-
-abstract class Entity(
-    open var id: Int? = 0
-)
-
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
