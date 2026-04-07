@@ -59,12 +59,13 @@ class DataInitializer(
         val libro26 = LibroColeccionable("https://images.cdn2.buscalibre.com/fit-in/360x360/da/1b/da1b2246341aab20f0eb22c52cba3a29.jpg", "Pensar con tipos","Guía de tipografía",Genero.DISENO,"Ellen Lupton",224,"9781568989693",Idioma.INGLES,"Princeton Architectural Press",LocalDate.of(2010,6,1),EstadoLibro.BUENO,marcos)
         val libro27 = LibroColeccionable("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7ZHPtvzGtZWcHFR3Ub9bWVfgSAuBdFQ0dOY_R6vCvB99IB0KXxwseXRQk5vXu7S4lTR75mMfZlibmosQlsMZ5uxSeew8bEfZfNy1-5i_Yy4l3K1ACsQwFzTMCX9vFyGugk44h4oqct2A/s1600/Cover.jpg", "No tengo boca y debo gritar","Relato de sci-fi oscuro",Genero.CIENCIA_FICCION,"Harlan Ellison",11,"9781491515846",Idioma.INGLES,"Open Road Media",LocalDate.of(1967,3,1),EstadoLibro.MUY_BUENO,ana)
 
-        listOf(
+
+        libroRepository.saveAll(listOf(
             libro1, libro2, libro3, libro4, libro5, libro6, libro7, libro8, libro9,
             libro10, libro11, libro12, libro13, libro14, libro15, libro16, libro17,
             libro18, libro19, libro20, libro21, libro22, libro23, libro24, libro25,
             libro26, libro27
-        ).forEach { libroRepository.create(it) }
+        ))
 
         // ----------------------- RESERVAS -----------------------
         //TODO: ver dsp que onda con que un dueño reserve su mismo libro

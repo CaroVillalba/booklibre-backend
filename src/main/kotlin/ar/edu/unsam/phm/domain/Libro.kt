@@ -56,44 +56,29 @@ enum class Idioma {
 )
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-abstract class Libro {
+abstract class Libro (
+    @Column(length=256) open var imgUrl: String = "",
+    @Column(length=128) open var titulo: String = "",
+    @Column(length=2048) open var descripcion: String = "",
+    open var genero: Genero? = null,
+    @Column(length=128) open var autor: String = "",
+    open var cantidadPaginas: Int = 0,
+    @Column(length=13) open var isbn13: String = "",
+    open var idioma: Idioma? = null,
+    @Column(length=128) open var editorial: String = "",
+    open var estado: EstadoLibro? = null,
+    open var fechaPublicacion: LocalDate = LocalDate.now(),
+    @ManyToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
+    open var duenio: Usuario? = null, //Many to one
+){
     @Id
     @GeneratedValue
     open var id: Long? = null
 
-    @Column(length=256)
-    open var imgUrl: String? = null
-
-    @Column(length=128)
-    open var titulo: String? = null
-
-    @Column(length=2048)
-    open var descripcion: String? = null
-
-    @Column(length=128)
-    open var autor: String? = null
-
-    open var cantidadPaginas: Int? = null
-
-    @Column(length=13)
-    open var isbn13: String? = null
-
-    @Column(length=128)
-    open var editorial: String? = null
-
-    open var fechaPublicacion: LocalDate? = null
-    open var fechaAgregado: LocalDate? = LocalDate.now()
-
-    //Enums
-    open var genero: Genero? = null
-    open var idioma: Idioma? = null
-    open var estado: EstadoLibro? = null
-
-    //Relacionales (OTM o MTO)
-    @ManyToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
-    open var duenio: Usuario? = null //Many to one
     @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf() //One to many
+
+    open var fechaAgregado: LocalDate = LocalDate.now()
 
     fun agregarReserva(reserva: Reserva) = reservas.add(reserva)
 
@@ -124,7 +109,7 @@ abstract class Libro {
         }
         if (imgUrl.isNullOrBlank()) throw BusinessException("La URL de la imagen es obligatoria")
         if (editorial.isNullOrBlank()) throw BusinessException("La editorial es obligatoria")
-        if (fechaPublicacion.isAfter(LocalDate.now())) {
+        if (fechaPublicacion!!.isAfter(LocalDate.now())) {
             throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
         }
     }
@@ -132,24 +117,63 @@ abstract class Libro {
 
 /////////////////////////////////TEMPLATE/////////////////////////////////
 @Entity
-class LibroComun: Libro() {
+class LibroComun(
+    imgUrl: String = "",
+    titulo: String = "",
+    descripcion: String = "",
+    genero: Genero? = null,
+    autor: String = "",
+    cantidadPaginas: Int = 0,
+    isbn13: String = "",
+    idioma: Idioma? = null,
+    editorial: String = "",
+    fechaPublicacion: LocalDate = LocalDate.now(),
+    estado: EstadoLibro? = null,
+    duenio: Usuario? = null, //Many to one
+): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
-        return cantidadPaginas * factor
+        return cantidadPaginas!! * factor
     }
 }
 
 @Entity
-class LibroConDedicatoria : Libro() {
+class LibroConDedicatoria(
+    imgUrl: String = "",
+    titulo: String = "",
+    descripcion: String = "",
+    genero: Genero? = null,
+    autor: String = "",
+    cantidadPaginas: Int = 0,
+    isbn13: String = "",
+    idioma: Idioma? = null,
+    editorial: String = "",
+    fechaPublicacion: LocalDate = LocalDate.now(),
+    estado: EstadoLibro? = null,
+    duenio: Usuario? = null, //Many to one
+): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
     }
 }
 
 @Entity
-class LibroColeccionable : Libro() {
+class LibroColeccionable(
+    imgUrl: String = "",
+    titulo: String = "",
+    descripcion: String = "",
+    genero: Genero? = null,
+    autor: String = "",
+    cantidadPaginas: Int = 0,
+    isbn13: String = "",
+    idioma: Idioma? = null,
+    editorial: String = "",
+    fechaPublicacion: LocalDate = LocalDate.now(),
+    estado: EstadoLibro? = null,
+    duenio: Usuario? = null, //Many to one
+): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
-        return quintaParte + cantidadPaginas
+        return quintaParte + cantidadPaginas!!
     }
 }

@@ -17,12 +17,7 @@ class AuthController(val authService: AuthService) {
 
     @PostMapping("/register")
     fun register(@RequestBody userDto: RegisterUserDTO): ResponseEntity<String> {
-        try {
-            authService.register(userDto)
-        }
-        catch (e: UserConflictError) {
-            return ResponseEntity.badRequest().body(e.errors)
-        }
+        authService.register(userDto)
 
         return ResponseEntity.ok("")
     }

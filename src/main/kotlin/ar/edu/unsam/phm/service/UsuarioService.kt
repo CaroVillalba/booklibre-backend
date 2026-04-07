@@ -27,7 +27,7 @@ class UsuarioService (
         if (tipoActual == nuevoTipo) return
 
         val tieneReservasActivasOFuturas = reservaRepository.tieneReservasActivasOFuturas(usuario.id!!)
-        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario.id!!)
+        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario)
 
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
 

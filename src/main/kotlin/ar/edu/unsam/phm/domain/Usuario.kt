@@ -2,6 +2,9 @@ package ar.edu.unsam.phm.domain
 
 import java.time.LocalDate
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
 
 /////////////////////////////////ENUMS¿/////////////////////////////////
 
@@ -14,17 +17,20 @@ enum class TipoUsuario {
 /////////////////////////////////CLASE USUARIO/////////////////////////////////
 @Entity
 class Usuario(
-    val nombre: String,
-    var descripcion: String,
-    var email: String,
-    var celular: String,
-    var ciudad: String,
-    var tipoUsuario: TipoUsuario,
-    var biblioKarmas: Int,
-    var fotoPerfil: String?,
+    val nombre: String = "",
+    var descripcion: String = "",
+    var email: String = "",
+    var celular: String = "",
+    var ciudad: String = "",
+    var tipoUsuario: TipoUsuario = TipoUsuario.LECTOR_PUBLICADOR,
+    var biblioKarmas: Int = 0,
+    var fotoPerfil: String? = "",
     val fechaRegistro: LocalDate = LocalDate.now(),
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
-) : Entity() {
+) {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    var id: Long? = null
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
         val nuevaReserva = Reserva(this, libro, desde, hasta)

@@ -44,42 +44,35 @@ abstract class Entity(
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
-class UsuarioRepository : InMemoryRepository<Usuario>() {
+interface UsuarioRepository : CrudRepository<Usuario, Long> {
+
+    fun findByNombre(nombre: String): Usuario?
+    fun findByEmail(email: String): Usuario?
 
     //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
-    fun searchByExactUsername(value: String): Usuario? {
-        val results = elements.values.filter { it.nombre == value }
-        return results.firstOrNull()
+    fun searchByExactUsername(nombre: String): Usuario? {
+        return findByNombre(nombre)
     }
 
-    fun searchByExactEmail(value: String): Usuario? {
-        val results = elements.values.filter { it.email == value }
-        return results.firstOrNull()
-    }
-
-    fun searchByNombre(value: String): Usuario? {
-        val results = elements.values.filter { it.nombre == value }
-        return results.firstOrNull()
+    fun searchByExactEmail(email: String): Usuario? {
+        return findByEmail(email)
     }
 
     fun searchByUsername(value: String): List<Usuario> {
         return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
     }
 
-    override fun search(value: String): List<Usuario> {
+    fun search(value: String): List<Usuario> {
         return searchByUsername(value)
     }
 
     fun existsByEmail(email: String): Boolean {
-        return elements.values.any { it.email == email }
+        return findByEmail(email) != null
     }
 }
 
 
 interface LibroRepository : CrudRepository<Libro, Long> {
-    @Autowired
-    lateinit var usuarioService: UsuarioService
-
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
 
@@ -95,7 +88,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         return findAll().filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
                     (generos.isNullOrEmpty() || libro.genero in generos) &&
-                    (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
+                    (paginasMin == null || libro.cantidadPaginas  >= paginasMin) &&
                     (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
                     (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
                     (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
@@ -125,10 +118,10 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         )
 
         val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
-            "titulo" -> compareBy { it.titulo.lowercase() }
-            "autor" -> compareBy { it.autor.lowercase() }
+            "titulo" -> compareBy { it.titulo?.lowercase() }
+            "autor" -> compareBy { it.autor?.lowercase() }
             "duenionombre" -> compareBy { it.duenio?.nombre?.lowercase() ?: "" }
-            else -> compareBy { it.titulo.lowercase() }
+            else -> compareBy { it.titulo?.lowercase() }
         }
 
         return if (direction.equals("desc", ignoreCase = true)) {
@@ -139,12 +132,11 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     }
 
     fun librosDeDuenioFiltradosYOrdenados(
-        usuarioId: Int,
+        duenio: Usuario,
         estado: String,
         sortBy: String,
         direction: String
     ): List<LibroUsuarioDTO> {
-        val duenio = usuarioService.getUsuarioPorId(usuarioId)
         val librosDelDuenio = findByDuenio(duenio)
             .map { libro ->
                 LibroUsuarioDTO(
@@ -196,11 +188,9 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         }.toList()
     }
 
-    fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{
-        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+    fun tieneLibrosDeDuenio(duenio: Usuario): Boolean{
         return findByDuenio(duenio).isNotEmpty()
     }
-
 }
 
 

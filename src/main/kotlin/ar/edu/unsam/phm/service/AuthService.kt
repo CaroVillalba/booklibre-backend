@@ -18,19 +18,18 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
     fun register(userDto: RegisterUserDTO) {
         var userConflicts = ""
 
-        if (usuarioRepository.searchByExactUsername(userDto.nombre) != null) {
-            userConflicts += "USERNAME_ALREADY_EXISTS,"
-        }
+        //Verifica si los datos son null o whitespace
+        if (userDto.email.isNullOrBlank() || userDto.password.isNullOrBlank() || userDto.nombre.isNullOrBlank())
+            throw MissingCredentialsException("Faltan datos en la request, o los datos estan vacios.")
 
-        if (usuarioRepository.searchByExactEmail(userDto.email) != null) {
-            userConflicts += "EMAIL_ALREADY_EXISTS,"
-        }
+        //Verifica si ya hay un usuario
+        if (usuarioRepository.findByNombre(userDto.nombre) != null)
+            throw UserConflictError("Ya existe un usuario con las credenciales ingresadas")
 
-        if (userConflicts != "") {
-            throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
-        }
+        if (usuarioRepository.findByEmail(userDto.email) != null)
+            throw UserConflictError("Ya existe un usuario con las credenciales ingresadas")
 
-        usuarioRepository.create(
+        usuarioRepository.save(
             Usuario(
             userDto.nombre,
             "",
@@ -45,9 +44,9 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
     }
 
     fun login(userDto: LoginUserDTO): String {
-        var usuario = usuarioRepository.searchByExactEmail(userDto.email)
+        var usuario = usuarioRepository.findByEmail(userDto.email)
 
-        if (userDto.email == "" || userDto.password == "") {
+        if (userDto.email.isNullOrBlank() || userDto.password.isNullOrBlank()) {
             throw MissingCredentialsException("Falta o el email o la contraseña.")
         }
 

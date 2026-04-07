@@ -27,6 +27,7 @@ class LibroService {
     @Autowired
     lateinit private var usuarioService: UsuarioService
 
+
     fun obtenerPorId(id: Int): Libro {
         val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
@@ -35,7 +36,7 @@ class LibroService {
 
     fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
         val libro: Libro = obtenerPorId(id)
-        val usuario = usuarioService.getUsuarioPorId(userId)
+        val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
         if (libro.duenio.id != usuario.id) {
             throw BusinessException("No tenés permisos para editar este libro")
@@ -102,8 +103,6 @@ class LibroService {
     }
 
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-
     fun getLibrosDeDuenioPaginados(
         usuarioId: Int,
         page: Int,
@@ -112,8 +111,10 @@ class LibroService {
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
+        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+
         val librosOrdenados = libroRepository.librosDeDuenioFiltradosYOrdenados(
-            usuarioId = usuarioId,
+            duenio,
             estado = estado,
             sortBy = sortBy,
             direction = direction
@@ -139,7 +140,7 @@ class LibroService {
         )
     }
 
-    @Transactional
+    @Transactional(rollbackOn = [Exception::class])
     fun eliminarLibro(idLibro : Int) {
         val libro = obtenerPorId(idLibro)
 
