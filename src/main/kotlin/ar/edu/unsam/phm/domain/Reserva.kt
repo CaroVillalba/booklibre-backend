@@ -13,10 +13,8 @@ import jakarta.persistence.OneToOne
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-
 @Entity
 class Reserva(
-
     @ManyToOne(fetch = FetchType.LAZY)
     var lector: Usuario,
 
@@ -92,10 +90,8 @@ class Reserva(
         return !estaActiva() && !estaVencida()
     }
 
-
     //traer acá la otra validación
     // no está validando que tenga puntaje o texto
-
     fun agregarResenia(resenia: Resenia) {
         if (this.resenia != null)
             throw BusinessException("Esta reserva ya tiene una reseña")
@@ -103,5 +99,4 @@ class Reserva(
             throw BusinessException("Solo podés reseñar un libro ya devuelto")
         this.resenia = resenia
     }
-
 }
