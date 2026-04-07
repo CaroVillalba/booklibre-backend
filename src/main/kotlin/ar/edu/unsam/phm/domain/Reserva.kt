@@ -1,6 +1,15 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToOne
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -20,15 +29,11 @@ class Reserva(
     @Column(nullable=false)
     val fechaHasta: LocalDate,
 
-
     @OneToOne(cascade = [CascadeType.ALL])
-    var reseña: Reseña? = null,
+    var resenia: Reseña? = null,
 
     @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
-
-
-
 ){
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
