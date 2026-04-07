@@ -1,19 +1,36 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
+import jakarta.persistence.*
+import jakarta.persistence.Entity
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import jakarta.persistence.Entity
+
 
 @Entity
 class Reserva(
-    val lector: Usuario,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    var lector: Usuario,
+
+    @ManyToOne(fetch = FetchType.LAZY)
     val libro: Libro,
+
+    @Column(nullable=false)
     val fechaDesde: LocalDate,
+
+    @Column(nullable=false)
     val fechaHasta: LocalDate,
+
+    @OneToOne(cascade = [CascadeType.ALL])
     var reseña: Reseña? = null,
+
+    @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
-): Entity() {
+
+
+
+){
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
@@ -30,6 +47,10 @@ class Reserva(
     fun diasDeReserva(): Int {
         return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
     }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null
 
     fun calcularBibliokarmas(): Int {
         val puntosPorDias = diasDeReserva() * 5
