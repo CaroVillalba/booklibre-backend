@@ -1,5 +1,13 @@
 package ar.edu.unsam.phm.domain
 
+import jakarta.persistence.Column
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.Entity
 import java.time.LocalDate
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
@@ -15,21 +23,43 @@ enum class TipoUsuario {
 }
 
 /////////////////////////////////CLASE USUARIO/////////////////////////////////
+
 @Entity
+@Table(name="usuarios")
 class Usuario(
-    val nombre: String = "",
-    var descripcion: String = "",
-    var email: String = "",
-    var celular: String = "",
-    var ciudad: String = "",
-    var tipoUsuario: TipoUsuario = TipoUsuario.LECTOR_PUBLICADOR,
-    var biblioKarmas: Int = 0,
-    var fotoPerfil: String? = "",
+    @Column(nullable=false)
+    var nombre: String,
+
+    @Column(nullable=false)
+    var descripcion: String,
+
+    @Column(nullable=false, unique=true)
+    var email: String,
+
+    @Column(nullable=false)
+    var celular: String,
+
+    @Column(nullable=false)
+    var ciudad: String,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false)
+    var tipoUsuario: TipoUsuario,
+
+    @Column(nullable=false)
+    var biblioKarmas: Int,
+
+    @Column
+    var fotoPerfil: String?,
+
+    @Column(nullable=false)
     val fechaRegistro: LocalDate = LocalDate.now(),
+
+    @Column(nullable=false)
     val password: String = "DIDNTPUTAPASSWORDMYBAD"
-) {
+){
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {

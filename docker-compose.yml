@@ -3,20 +3,14 @@ services:
     image: postgres:18-alpine
     container_name: backend_2026_grupo3_sql
     restart: always
-    command: >
-      bash -c "docker-entrypoint.sh postgres & 
-      sleep 10; 
-      psql -U postgres -c 'CREATE DATABASE booklibre;' && 
-      wait"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=booklibre
     ports:
       - '5432:5432'
-#    volumes:
-#      - db:/var/lib/postgresql/data
-#      - ./Docker/init_db.sh:/docker-entrypoint-initdb.d/01_init_db.sh
+    volumes:
+      - db:/var/lib/postgresql/data
 
   pgadmin:
     image: dpage/pgadmin4
