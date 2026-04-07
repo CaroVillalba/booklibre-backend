@@ -9,6 +9,7 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.mapper.ReservaMapper
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -19,20 +20,20 @@ class ReservaService(
     private val libroRepository: LibroRepository,
 ) {
 
+    @Transactional
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioRepository.getById(dto.idLector)
-            ?: throw ElementDoesNotExistException("Usuario no encontrado")
+        val lector = usuarioRepository.findById(dto.idLector)
+            .orElseThrow { ElementDoesNotExistException("Usuario no encontrado") }
 
-        val libro = libroRepository.getById(dto.idLibro)
-            ?: throw ElementDoesNotExistException("Libro no encontrado")
+        val libro = libroRepository.findById(dto.idLibro)
+            .orElseThrow { ElementDoesNotExistException("Libro no encontrado") }
 
         if (libro.duenio?.id == lector.id) {
             throw BusinessException("No podés reservar un libro que es tuyo")
         }
 
-        if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
-            throw BusinessException("El libro ya no se encuentra disponible")
-        }
+        val noDisponible = reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(dto.idLibro, dto.fechaHasta, dto.fechaDesde)
+        if( noDisponible ) { throw BusinessException("El libro no se encuentra disponible")}
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
 
@@ -40,14 +41,14 @@ class ReservaService(
             throw BusinessException("No se pueden realizar reservas para fechas pasadas")
         }
 
-        reservaRepository.create(reserva)
-        usuarioRepository.update(lector)
+        reservaRepository.save(reserva)
+        usuarioRepository.save(lector)
 
     }
 
-    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { reserva -> ReservaMapper.toDTO(reserva) }
+    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.findAll().map { reserva -> ReservaMapper.toDTO(reserva) }
 
-    fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
+    fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
 
 

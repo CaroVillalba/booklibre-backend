@@ -3,7 +3,9 @@ package ar.edu.unsam.phm.domain
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.service.UsuarioService
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -198,49 +200,72 @@ interface LibroRepository : CrudRepository<Libro, Long> {
 /////////////////////////////////////////////RESERVA REPOSITORY/////////////////////////////////////////////
 
 @Repository
-class ReservaRepository : InMemoryRepository<Reserva>() {
-    override fun search(value: String): List<Reserva> {
-        return elements.values.filter { reserva ->
-            reserva.libro.titulo.contains(value, ignoreCase = true) ||
-                    reserva.lector.nombre.contains(value, ignoreCase = true)
-        }
-    }
+interface ReservaRepository : CrudRepository<Reserva, Long> {
 
-    fun reservasDelLibro(libro: Libro): List<Reserva> {
-        return libro.reservas
-    }
+    fun findByLibroTituloContainingIgnoreCase(
+        titulo: String,
+    ): List<Reserva>
 
-    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
-        return elements.values.filter { it.lector.id == usuario.id }
-    }
+//    fun search(value: String): List<Reserva> {
+//        return elements.values.filter { reserva ->
+//            reserva.libro.titulo.contains(value, ignoreCase = true) ||
+//                    reserva.lector.nombre.contains(value, ignoreCase = true)
+//        }
+//    }
 
-    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
-        return elements.values.filter { it.libro.duenio?.id == usuario.id }
-    }
+    fun findByLibroId(libroId : Long) : List<Reserva>
 
-    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
-    }
+//    fun reservasDelLibro(libro: Libro): List<Reserva> {
+//        return libro.reservas
+//    }
 
-    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return !existeReservaSuperpuesta(libro, desde, hasta)
-    }
+    fun findByLectorId(lectorId: Long) : List<Reserva>
 
-    fun cantidadReservasDuenio(duenioId: Int): Int {
-        return elements.values.count { it.libro.duenio?.id == duenioId }
-    }
 
-    fun cantidadReservasDelUsuario(lectorId: Int): Int {
-        return elements.values.count { it.lector.id == lectorId }
-    }
+//    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
+//        return elements.values.filter { it.lector.id == usuario.id }
+//    }
 
-    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
-        val hoy = LocalDate.now()
-        return elements.values.any { it ->
-            it.lector.id == idUsuario &&
-                    !it.fechaHasta.isBefore(hoy)
-        }
-    }
+    fun findByDuenioId(duenioId: Long) : List<Reserva>
+
+//    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
+//        return elements.values.filter { it.libro.duenio?.id == usuario.id }
+//    }
+
+//    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+//        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
+//    }
+
+//    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+//        return !existeReservaSuperpuesta(libro, desde, hasta)
+//    }
+
+    fun countByLectorId(lectorId : Long) : Int
+
+//    fun cantidadReservasDuenio(duenioId: Int): Int {
+//        return elements.values.count { it.libro.duenio?.id == duenioId }
+//    }
+
+    fun countByLibroDuenoId(duenioId : Long) : Int
+
+//    fun cantidadReservasDelUsuario(lectorId: Int): Int {
+//        return elements.values.count { it.lector.id == lectorId }
+//    }
+
+    fun existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+        libroId: Long,
+        hasta: LocalDate,
+        desde: LocalDate
+    ): Boolean
+}
+
+//    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
+//        val hoy = LocalDate.now()
+//        return elements.values.any { it ->
+//            it.lector.id == idUsuario &&
+//                    !it.fechaHasta.isBefore(hoy)
+//        }
+//    }
 
     //////////////////////////////////////////////////////////////////////////////////////
 
