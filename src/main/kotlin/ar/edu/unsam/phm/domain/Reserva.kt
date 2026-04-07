@@ -96,7 +96,7 @@ class Reserva(
     //traer acá la otra validación
     // no está validando que tenga puntaje o texto
 
-    fun agregarReseña(resenia: Resenia) {
+    fun agregarResenia(resenia: Resenia) {
         if (this.resenia != null)
             throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida())

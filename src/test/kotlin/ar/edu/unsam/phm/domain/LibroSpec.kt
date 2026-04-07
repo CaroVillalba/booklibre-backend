@@ -71,7 +71,7 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val resenia = Resenia(5.0, "Muy bueno", hoy, juan)
 
             val ex = shouldThrow<BusinessException> {
-                reservaActiva.agregarReseña(resenia)
+                reservaActiva.agregarResenia(resenia)
             }
             ex.message shouldBe "Solo podés reseñar un libro ya devuelto"
         }
@@ -85,7 +85,7 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val reservaVencida = Reserva(juan, libro, haceMucho, hacePoco)
             val resenia = Resenia(4.0, "Ok", LocalDate.now(), juan)
 
-            reservaVencida.agregarReseña(resenia)
+            reservaVencida.agregarResenia(resenia)
             reservaVencida.resenia shouldBe resenia
         }
     }
