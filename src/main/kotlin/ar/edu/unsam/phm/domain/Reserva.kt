@@ -11,7 +11,7 @@ class Reserva(
     val libro: Libro,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
-    var reseña: Reseña? = null,
+    var resenia: Resenia? = null,
     var bibliokarmasCalculados: Int = 0
 ): Entity() {
     init {
@@ -78,12 +78,12 @@ class Reserva(
     //traer acá la otra validación
     // no está validando que tenga puntaje o texto
 
-    fun agregarReseña(reseña: Reseña) {
-        if (this.reseña != null)
+    fun agregarReseña(resenia: Resenia) {
+        if (this.resenia != null)
             throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida())
             throw BusinessException("Solo podés reseñar un libro ya devuelto")
-        this.reseña = reseña
+        this.resenia = resenia
     }
 
 }
