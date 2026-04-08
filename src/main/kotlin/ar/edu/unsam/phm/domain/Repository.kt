@@ -226,15 +226,15 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         return !existeReservaSuperpuesta(libro, desde, hasta)
     }
 
-    fun cantidadReservasDuenio(duenioId: Int): Int {
+    fun cantidadReservasDuenio(duenioId: Long): Int {
         return elements.values.count { it.libro.duenio?.id == duenioId }
     }
 
-    fun cantidadReservasDelUsuario(lectorId: Int): Int {
+    fun cantidadReservasDelUsuario(lectorId: Long): Int {
         return elements.values.count { it.lector.id == lectorId }
     }
 
-    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
+    fun tieneReservasActivasOFuturas(idUsuario: Long): Boolean {
         val hoy = LocalDate.now()
         return elements.values.any { it ->
             it.lector.id == idUsuario &&

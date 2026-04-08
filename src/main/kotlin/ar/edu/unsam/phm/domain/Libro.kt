@@ -55,7 +55,8 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+//Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 abstract class Libro (
     @Column(length=256) open var imgUrl: String = "",
     @Column(length=128) open var titulo: String = "",
