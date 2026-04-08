@@ -104,7 +104,7 @@ class LibroService {
 
 
     fun getLibrosDeDuenioPaginados(
-        usuarioId: Int,
+        usuarioId: Long,
         page: Int,
         size: Int,
         sortBy: String,
