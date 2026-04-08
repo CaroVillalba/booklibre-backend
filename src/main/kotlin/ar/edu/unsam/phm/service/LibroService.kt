@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.service
 
-import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.Usuario
@@ -14,19 +13,16 @@ import ar.edu.unsam.phm.mapper.LibroMapper
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
-import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
 
 @Service
 class LibroService {
-
     @Autowired
-    lateinit private var libroRepository: LibroRepository
+    private lateinit var libroRepository: LibroRepository
     @Autowired
-    lateinit private var reservaService: ReservaService
+    private lateinit var reservaService: ReservaService
     @Autowired
-    lateinit private var usuarioService: UsuarioService
-
+    private lateinit var usuarioService: UsuarioService
 
     fun obtenerPorId(id: Int): Libro {
         val libro = libroRepository.findById(id.toLong()).getOrNull()
@@ -38,7 +34,7 @@ class LibroService {
         val libro: Libro = obtenerPorId(id)
         val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
-        if (libro.duenio.id != usuario.id) {
+        if (libro.duenio?.id != usuario.id) {
             throw BusinessException("No tenés permisos para editar este libro")
         }
 
@@ -101,7 +97,6 @@ class LibroService {
         libro.validar()
         libroRepository.save(libro)
     }
-
 
     fun getLibrosDeDuenioPaginados(
         usuarioId: Int,

@@ -11,14 +11,12 @@ import ar.edu.unsam.phm.service.UsuarioService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
-
 @RestController
 @RequestMapping("/v1/usuario")
 @CrossOrigin(origins = [
     "http://localhost:5173"
 ])
 class UsuarioController( private val usuarioService: UsuarioService, private val libroService: LibroService) {
-
     @GetMapping()
     fun getUsuarios(): ResponseEntity<List<UsuarioDTO>> {
         val usuarios = usuarioService.getUsuarios()
@@ -48,5 +46,4 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
             libroService.getLibrosDeDuenioPaginados(id, page, size, sortBy, direction, estado)
         )
     }
-
 }

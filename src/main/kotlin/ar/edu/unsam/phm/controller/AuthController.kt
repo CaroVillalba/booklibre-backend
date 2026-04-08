@@ -2,7 +2,6 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
-import ar.edu.unsam.phm.exception.*
 import ar.edu.unsam.phm.service.AuthService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -14,14 +13,12 @@ import org.springframework.web.bind.annotation.*
     "http://localhost:5174"
 ])
 class AuthController(val authService: AuthService) {
-
     @PostMapping("/register")
     fun register(@RequestBody userDto: RegisterUserDTO): ResponseEntity<String> {
         authService.register(userDto)
 
         return ResponseEntity.ok("")
     }
-
 
     @GetMapping("/login")
     fun login(

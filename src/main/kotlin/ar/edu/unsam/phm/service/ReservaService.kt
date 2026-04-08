@@ -19,7 +19,6 @@ class ReservaService(
     private val usuarioRepository: UsuarioRepository,
     private val libroRepository: LibroRepository,
 ) {
-
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
         val lector = usuarioRepository.findById(dto.idLector)
@@ -50,13 +49,10 @@ class ReservaService(
 
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
-
-
     /////////////////////////////////////////////////////////////////////////////////////////////////
 
     //separar los prestamos
-    //manejar la paginación siempre en el back 
-
+    //manejar la paginación siempre en el back
     fun misPrestamos(
         usuarioId: Int,
         filtros: FiltroPrestamosDTO
@@ -133,11 +129,8 @@ class ReservaService(
         ))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////////////////////////
-
 
     fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
         reservaRepository.libroEstaDisponible(libro, desde, hasta)
-
 }

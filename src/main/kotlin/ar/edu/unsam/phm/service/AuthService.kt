@@ -8,15 +8,9 @@ import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.exception.*
 import org.springframework.stereotype.Service
 
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
-
-data class Session(val userId: Int?)
-
 @Service
 class AuthService (private val usuarioRepository: UsuarioRepository) {
     fun register(userDto: RegisterUserDTO) {
-        var userConflicts = ""
 
         //Verifica si los datos son null o whitespace
         if (userDto.email.isNullOrBlank() || userDto.password.isNullOrBlank() || userDto.nombre.isNullOrBlank())
@@ -44,9 +38,9 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
     }
 
     fun login(userDto: LoginUserDTO): String {
-        var usuario = usuarioRepository.findByEmail(userDto.email)
+        val usuario = usuarioRepository.findByEmail(userDto.email)
 
-        if (userDto.email.isNullOrBlank() || userDto.password.isNullOrBlank()) {
+        if (userDto.email.isBlank() || userDto.password.isBlank()) {
             throw MissingCredentialsException("Falta o el email o la contraseña.")
         }
 

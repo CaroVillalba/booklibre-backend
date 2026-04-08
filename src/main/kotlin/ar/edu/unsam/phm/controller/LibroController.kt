@@ -22,11 +22,11 @@ import java.time.LocalDate
 @CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController {
     @Autowired
-    lateinit private var libroService: LibroService
+    private lateinit var libroService: LibroService
     @Autowired
-    lateinit private var usuarioService: UsuarioService
+    private lateinit var usuarioService: UsuarioService
     @Autowired
-    lateinit private var objectMapper: ObjectMapper
+    private lateinit var objectMapper: ObjectMapper
 
     @PostMapping("/busqueda")
     fun buscarLibros(
@@ -49,7 +49,7 @@ class LibroController {
     }
 
     @GetMapping("/{id}/reseñas")
-    fun obtenerReseñas(@PathVariable id: Int): ResponseEntity<List<ReseñaDTO>> {
+    fun obtenerResenias(@PathVariable id: Int): ResponseEntity<List<ReseñaDTO>> {
         val libro = libroService.obtenerPorId(id)
         return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }

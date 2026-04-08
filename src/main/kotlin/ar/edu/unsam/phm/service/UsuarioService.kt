@@ -20,7 +20,6 @@ class UsuarioService (
     private val reservaRepository: ReservaRepository,
     private val libroRepository: LibroRepository
 ) {
-
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario
 
@@ -83,5 +82,4 @@ class UsuarioService (
         val librosPrestados = reservaRepository.cantidadReservasDuenio(id)
         return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
     }
-
 }
