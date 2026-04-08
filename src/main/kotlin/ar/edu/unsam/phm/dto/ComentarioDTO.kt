@@ -6,7 +6,7 @@ import ar.edu.unsam.phm.domain.Usuario
 import java.time.LocalDate
 
 data class ComentarioDTO (
-    val id: Int?,
+    val id: Long?,
     val puntaje: Int,
     val texto: String,
     val fecha: LocalDate,

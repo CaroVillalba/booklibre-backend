@@ -36,7 +36,7 @@ class ReservaController(private val reservaService: ReservaService) {
 
     @GetMapping("/mis-prestamos")
     fun misPrestamos(
-        @RequestParam usuarioId: Int,
+        @RequestParam usuarioId: Long,
         @RequestParam(defaultValue = "") busqueda: String,
         @RequestParam(defaultValue = "PRESTADOS_A_MI") tipo: String,
         @RequestParam(defaultValue = "0") page: Int,
@@ -62,9 +62,9 @@ class ReservaController(private val reservaService: ReservaService) {
 
     @PostMapping("/{id}/reseña")
     fun agregarReseña(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestBody dto: ReseñaDTO,
-        @RequestParam autorId: Int 
+        @RequestParam autorId: Long
     ): ResponseEntity<Void> {
         reservaService.agregarReseña(id, dto.rating, dto.texto, autorId)
         return ResponseEntity.status(201).build()

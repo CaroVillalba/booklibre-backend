@@ -28,13 +28,13 @@ class LibroService {
     lateinit private var usuarioService: UsuarioService
 
 
-    fun obtenerPorId(id: Int): Libro {
+    fun obtenerPorId(id: Long): Libro {
         val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
         return libro
     }
 
-    fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
+    fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
         val libro: Libro = obtenerPorId(id)
         val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
@@ -46,9 +46,9 @@ class LibroService {
     }
 
     //Ver Json view
-    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
+    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
-        val lector = usuarioService.getUsuarioPorId(userId)
+        val lector = usuarioService.findById(userId)
 
         val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,

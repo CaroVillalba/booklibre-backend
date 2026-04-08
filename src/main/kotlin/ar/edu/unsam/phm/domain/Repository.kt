@@ -76,6 +76,8 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     }
     */
 
+
+
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
         generos: List<Genero>?,
@@ -93,7 +95,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             paginasMin,
             paginasMax,
             isbn
-            //TODO
+            //TODO estas dos
             //prestadoPorUsuario,
             //estaDisponible
         )
@@ -122,12 +124,12 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             .map { libro ->
                 LibroUsuarioDTO(
                     id = libro.id,
-                    titulo = libro.titulo!!,
-                    imgUrl = libro.imgUrl!!,
-                    autor = libro.autor!!,
+                    titulo = libro.titulo,
+                    imgUrl = libro.imgUrl,
+                    autor = libro.autor,
                     genero = libro.genero!!,
                     disponible = libro.estaDisponibleHoy(),
-                    fechaAgregado = libro.fechaAgregado!!,
+                    fechaAgregado = libro.fechaAgregado,
                 )
             }
 
@@ -221,13 +223,13 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 
     fun countByLectorId(lectorId : Long) : Int
 
-//    fun cantidadReservasDuenio(duenioId: Int): Int {
+//    fun cantidadReservasDuenio(duenioId: Long): Int {
 //        return elements.values.count { it.libro.duenio?.id == duenioId }
 //    }
 
     fun countByLibroDuenoId(duenioId : Long) : Int
 
-//    fun cantidadReservasDelUsuario(lectorId: Int): Int {
+//    fun cantidadReservasDelUsuario(lectorId: Long): Int {
 //        return elements.values.count { it.lector.id == lectorId }
 //    }
 
@@ -250,7 +252,7 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
     //////////////////////////////////////////////////////////////////////////////////////
 
     fun prestamosPaginadosYOrdenados(
-        usuarioId: Int,
+        usuarioId: Long,
         tipo: String,
         busqueda: String?,
         sortBy: String,
