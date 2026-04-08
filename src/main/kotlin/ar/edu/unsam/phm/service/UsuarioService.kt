@@ -4,7 +4,7 @@ import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
@@ -65,11 +65,11 @@ class UsuarioService {
     }
 
     fun getUsuarios(): List<Usuario> {
-        return usuarioRepository.findAll().toList()
+        return usuarioRepository.findAll()
     }
 
     fun getUsuarioPorId(id: Long): Usuario {
-       return usuarioRepository.findById(id).get() ?: throw UserNotFoundException("Usuario $id no encontrado")
+       return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
     }
 
     @Transactional(rollbackOn = [Exception::class])
@@ -80,9 +80,9 @@ class UsuarioService {
         validarDatos(dto)
 
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
-        usuarioRepository.save(usuarioActualizado)
+        val usuarioGuardado = usuarioRepository.save(usuarioActualizado)
+        return UsuarioMapper.toDTO(usuarioGuardado)
 
-        return UsuarioMapper.toDTO(usuarioActualizado)
     }
 
     fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {
