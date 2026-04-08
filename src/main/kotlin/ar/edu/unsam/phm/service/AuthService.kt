@@ -6,54 +6,42 @@ import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.exception.*
+import ar.edu.unsam.phm.security.JwtUtils
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 
 @Service
-class AuthService (private val usuarioRepository: UsuarioRepository) {
-    fun register(userDto: RegisterUserDTO) {
-
-        //Verifica si los datos son null o whitespace
-        if (userDto.email.isNullOrBlank() || userDto.password.isNullOrBlank() || userDto.nombre.isNullOrBlank())
-            throw MissingCredentialsException("Faltan datos en la request, o los datos estan vacios.")
-
-        //Verifica si ya hay un usuario
-        if (usuarioRepository.findByNombre(userDto.nombre) != null)
-            throw UserConflictError("Ya existe un usuario con las credenciales ingresadas")
-
-        if (usuarioRepository.findByEmail(userDto.email) != null)
-            throw UserConflictError("Ya existe un usuario con las credenciales ingresadas")
-
-        usuarioRepository.save(
-            Usuario(
-            userDto.nombre,
-            "",
-            userDto.email,
-            "12345",
-            "",
-            TipoUsuario.LECTOR_PUBLICADOR,
-            0,
-            null,
-            password = userDto.password)
-        )
-    }
-
+class AuthService (
+    private val usuarioRepository: UsuarioRepository,
+    private val passwordEncoder: PasswordEncoder,
+    private val jwtUtils: JwtUtils
+) {
     fun login(userDto: LoginUserDTO): String {
         val usuario = usuarioRepository.findByEmail(userDto.email)
+            ?: throw UserNotFoundException("Credenciales incorrectas")
 
-        if (userDto.email.isBlank() || userDto.password.isBlank()) {
-            throw MissingCredentialsException("Falta o el email o la contraseña.")
+        // Validar la password hasheada
+        if (!passwordEncoder.matches(userDto.password, usuario.password)) {
+            throw PasswordDoesntMatchException("Credenciales incorrectas")
         }
 
-        //Valida que el usuario exista
-        if (usuario == null) {
-            throw UserNotFoundException("El correo electronico o la contraseña son incorrectos.")
+        // Crear token
+        return jwtUtils.createToken(usuario.email, usuario.tipoUsuario.name, usuario.id!!)
+    }
+
+    fun register(userDto: RegisterUserDTO) {
+        if (usuarioRepository.existsByEmail(userDto.email)) {
+            throw UserConflictError("El email ya está registrado")
         }
 
-        //Valida la password
-        if (usuario.password != userDto.password) {
-            throw PasswordDoesntMatchException("El correo electronico o la contraseña son incorrectos.")
-        }
-
-        return usuario.id.toString()
+        val nuevoUsuario = Usuario(
+            nombre = userDto.nombre,
+            email = userDto.email,
+            // HASHEAR antes de guardar
+            password = passwordEncoder.encode(userDto.password),
+            tipoUsuario = TipoUsuario.LECTOR, // Por defecto
+            descripcion = "", celular = "", ciudad = "", biblioKarmas = 0, fotoPerfil = null
+        )
+        usuarioRepository.save(nuevoUsuario)
     }
 }
