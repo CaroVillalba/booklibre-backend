@@ -15,6 +15,7 @@ import jakarta.persistence.Inheritance
 import jakarta.persistence.InheritanceType
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
+import jakarta.persistence.Table
 
 /////////////////////////////////ENUMS/////////////////////////////////
 
@@ -54,6 +55,7 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 @Entity
+@Table(name="Libro")
 //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 abstract class Libro (

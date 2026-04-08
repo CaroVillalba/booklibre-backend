@@ -41,8 +41,20 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
 
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchFiltered(@Param("titulo") titulo: String?,
+                       @Param("generos") generos: List<Genero>?,
+                       @Param("paginasMin") paginasMin: Int?,
+                       @Param("paginasMax") paginasMax: Int?,
+                       @Param("isbn13") isbn13: String?): MutableList<Libro>
 
-
+    /*
     fun searchConFiltros(
         titulo: String?,
         generos: List<Genero>?,
@@ -62,6 +74,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
                     estaDisponible(libro)
         }
     }
+    */
 
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
@@ -74,14 +87,15 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         sortBy: String,
         direction: String
     ): List<Libro> {
-        val librosFiltrados = searchConFiltros(
+        val librosFiltrados = searchFiltered(
             titulo,
             generos,
             paginasMin,
             paginasMax,
-            isbn,
-            prestadoPorUsuario,
-            estaDisponible
+            isbn
+            //TODO
+            //prestadoPorUsuario,
+            //estaDisponible
         )
 
         val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
