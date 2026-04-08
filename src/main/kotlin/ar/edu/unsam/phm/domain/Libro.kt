@@ -1,7 +1,6 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
-import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import jakarta.persistence.CascadeType
@@ -92,7 +91,7 @@ abstract class Libro (
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
-    fun reseñas(): List<Reseña> = reservas.filter { it.reseña != null }.mapNotNull { it.reseña }
+    fun reseñas(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
 
     fun ratingPromedio(): Double? {
         val ratings = reseñas().map { it.rating }
