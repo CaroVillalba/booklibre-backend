@@ -4,7 +4,7 @@ import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
@@ -57,26 +57,25 @@ class UsuarioService (
     }
 
     fun getUsuarios(): List<Usuario> {
-        return usuarioRepository.getAll()
+        return usuarioRepository.findAll()
     }
 
-    fun getUsuarioPorId(id: Int): Usuario {
-       return usuarioRepository.getById(id) ?: throw UserNotFoundException("Usuario $id no encontrado")
+    fun getUsuarioPorId(id: Long): Usuario {
+       return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
     }
 
-    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) : UsuarioDTO {
+    fun actualizarUsuario(id: Long, dto: UsuarioActualizacionDTO) : UsuarioDTO {
         val usuarioExistente = getUsuarioPorId(id)
         validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
         validarEmail(dto.email,usuarioExistente)
         validarDatos(dto)
 
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
-        usuarioRepository.update(usuarioActualizado)
-
-        return UsuarioMapper.toDTO(usuarioActualizado)
+        val usuarioGuardado = usuarioRepository.save(usuarioActualizado)
+        return UsuarioMapper.toDTO(usuarioGuardado)
     }
 
-    fun getPerfilUsuario(id: Int): PerfilUsuarioDTO {
+    fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {
         val usuario = getUsuarioPorId(id)
         val librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
         val librosPrestados = reservaRepository.cantidadReservasDuenio(id)

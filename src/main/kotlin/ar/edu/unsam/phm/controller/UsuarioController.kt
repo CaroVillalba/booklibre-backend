@@ -24,18 +24,18 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
     }
 
     @GetMapping("/{id}")
-    fun getUsuarioPorId(@PathVariable id: Int): ResponseEntity<PerfilUsuarioDTO> {
+    fun getUsuarioPorId(@PathVariable id: Long): ResponseEntity<PerfilUsuarioDTO> {
         return ResponseEntity.ok(usuarioService.getPerfilUsuario(id))
     }
 
     @PatchMapping("/{id}")
-    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
+    fun actualizarUsuario(@PathVariable id: Long, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }
 
     @GetMapping("/{id}/libros")
     fun getLibrosDeDuenioPaginados(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "3") size: Int,
         @RequestParam(defaultValue = "fechaAgregado") sortBy: String,
