@@ -10,40 +10,6 @@ import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-abstract class InMemoryRepository<T : Entity> {
-    val elements = mutableMapOf<Int, T>()
-    var nextId = 1
-
-    open fun create(item: T) {
-        item.id = nextId
-        elements[nextId] = item
-        nextId += 1
-    }
-
-    fun delete(item: T) {
-        elements.remove(item.id)
-    }
-
-    fun update(item: T) {
-        elements[item.id as Int] = item
-    }
-
-    fun getById(id: Int?): T? = elements[id]
-
-    fun getIds(): List<Int> = elements.keys.toList()
-
-    fun getSize(): Int = elements.size
-
-    fun getAll(): List<T> = elements.values.toList()
-
-    abstract fun search(value: String): List<T>
-}
-
-abstract class Entity(
-    open var id: Int? = 0
-)
-
-
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
 interface UsuarioRepository : CrudRepository<Usuario, Long> {
@@ -51,7 +17,6 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
     fun findByNombre(nombre: String): Usuario?
     fun findByEmail(email: String): Usuario?
 
-    //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
     fun searchByExactUsername(nombre: String): Usuario? {
         return findByNombre(nombre)
     }
@@ -60,12 +25,10 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
         return findByEmail(email)
     }
 
-    fun searchByUsername(value: String): List<Usuario> {
-        return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
-    }
+    fun findByNombreContainsIgnoreCase(nombre: String, ignoreCase: Boolean): List<Usuario>
 
     fun search(value: String): List<Usuario> {
-        return searchByUsername(value)
+        return findByNombreContainsIgnoreCase(value, true)
     }
 
     fun existsByEmail(email: String): Boolean {
@@ -77,6 +40,8 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
 interface LibroRepository : CrudRepository<Libro, Long> {
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
+
+
 
     fun searchConFiltros(
         titulo: String?,

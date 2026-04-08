@@ -1,9 +1,17 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToOne
 
 @Entity
 class Reserva(
