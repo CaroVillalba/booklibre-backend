@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import java.time.LocalDate
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
@@ -182,7 +183,7 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
     fun findByLibroTituloContainingIgnoreCase(
         titulo: String,
     ): List<Reserva>
-
+//
 //    fun search(value: String): List<Reserva> {
 //        return elements.values.filter { reserva ->
 //            reserva.libro.titulo.contains(value, ignoreCase = true) ||
@@ -190,40 +191,40 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 //        }
 //    }
 
-    fun findByLibroId(libroId : Long) : List<Reserva>
+    fun findByLibroId(libroId: Long): List<Reserva>
 
 //    fun reservasDelLibro(libro: Libro): List<Reserva> {
 //        return libro.reservas
 //    }
 
-    fun findByLectorId(lectorId: Long) : List<Reserva>
+    fun findByLectorId(lectorId: Long): List<Reserva>
 
 
 //    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
 //        return elements.values.filter { it.lector.id == usuario.id }
 //    }
 
-    fun findByDuenioId(duenioId: Long) : List<Reserva>
-
+    fun findByDuenioId(duenioId: Long): List<Reserva>
+//
 //    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
 //        return elements.values.filter { it.libro.duenio?.id == usuario.id }
 //    }
-
+//
 //    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
 //        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
 //    }
-
+//
 //    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
 //        return !existeReservaSuperpuesta(libro, desde, hasta)
 //    }
 
-    fun countByLectorId(lectorId : Long) : Int
+    fun countByLectorId(lectorId: Long): Int
 
 //    fun cantidadReservasDuenio(duenioId: Long): Int {
 //        return elements.values.count { it.libro.duenio?.id == duenioId }
 //    }
 
-    fun countByLibroDuenoId(duenioId : Long) : Int
+    fun countByLibroDuenioId(duenioId: Long): Int
 
 //    fun cantidadReservasDelUsuario(lectorId: Long): Int {
 //        return elements.values.count { it.lector.id == lectorId }
@@ -234,7 +235,7 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
         hasta: LocalDate,
         desde: LocalDate
     ): Boolean
-}
+
 
 //    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
 //        val hoy = LocalDate.now()
@@ -244,6 +245,9 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 //        }
 //    }
 
+    fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
+
+}
 //////////////////////////////////////////////////////////////////////////////////////
 
     fun prestamosPaginadosYOrdenados(

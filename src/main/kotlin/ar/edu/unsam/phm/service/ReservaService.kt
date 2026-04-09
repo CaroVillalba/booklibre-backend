@@ -59,7 +59,7 @@ class ReservaService(
     ): PageDTO<PrestamoDTO> {
 
         val usuario = usuarioRepository.findById(usuarioId)
-            ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
+            .orElseThrow{ElementDoesNotExistException("Usuario $usuarioId no encontrado")}
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
@@ -121,7 +121,7 @@ class ReservaService(
 
         //
 
-        reserva.agregarReseña(Resenia(
+        reserva.agregarResenia(Resenia(
             rating = rating,
             texto = texto,
             fecha = LocalDate.now(),

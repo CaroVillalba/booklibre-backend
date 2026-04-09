@@ -14,6 +14,7 @@ import ar.edu.unsam.phm.mapper.UsuarioMapper
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 import java.util.*
 
 @Service
@@ -33,7 +34,8 @@ class UsuarioService {
 
         if (tipoActual == nuevoTipo) return
 
-        val tieneReservasActivasOFuturas = reservaRepository.tieneReservasActivasOFuturas(usuario.id!!)
+        val hoy = LocalDate.now()
+        val tieneReservasActivasOFuturas = reservaRepository.existsByLectorIdAndFechaHastaGreaterThanEqual(usuario.id!!, hoy)
         val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario)
 
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
@@ -87,8 +89,8 @@ class UsuarioService {
 
     fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {
         val usuario = getUsuarioPorId(id)
-        val librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
-        val librosPrestados = reservaRepository.cantidadReservasDuenio(id)
+        val librosLeidos = reservaRepository.countByLectorId(id)
+        val librosPrestados = reservaRepository.countByLibroDuenioId(id)
         return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
     }
 }
