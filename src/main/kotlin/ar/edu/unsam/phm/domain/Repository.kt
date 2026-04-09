@@ -1,10 +1,13 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import org.hibernate.query.Page
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import java.awt.print.Pageable
 import java.time.LocalDate
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
@@ -73,7 +76,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     }
     */
 
-
+    //fun findByTitulo(pageable: Pageable): Page<Libro>
 
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
@@ -92,7 +95,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             paginasMin,
             paginasMax,
             isbn
-            //TODO estas dos
+            //TODO terminar estas dos
             //prestadoPorUsuario,
             //estaDisponible
         )

@@ -49,7 +49,7 @@ class LibroController {
     }
 
     @GetMapping("/{id}/reseñas")
-    fun obtenerResenias(@PathVariable id: Int): ResponseEntity<List<ReseñaDTO>> {
+    fun obtenerResenias(@PathVariable id: Long): ResponseEntity<List<ReseñaDTO>> {
         val libro = libroService.obtenerPorId(id)
         return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }
