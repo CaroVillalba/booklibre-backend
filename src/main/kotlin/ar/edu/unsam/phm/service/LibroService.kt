@@ -30,7 +30,7 @@ class LibroService {
         return libro
     }
 
-    fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
+    fun obtenerLibroParaEdicion(id: Int, userId: Long): Libro {
         val libro: Libro = obtenerPorId(id)
         val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
@@ -42,7 +42,7 @@ class LibroService {
     }
 
     //Ver Json view
-    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
+    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
         val lector = usuarioService.getUsuarioPorId(userId)
 

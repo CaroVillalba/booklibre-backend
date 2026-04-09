@@ -8,6 +8,7 @@ import java.time.LocalDate
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
 interface UsuarioRepository : CrudRepository<Usuario, Long> {
+    fun findByNombreContainingIgnoreCase(nombre: String): List<Usuario>
 
     fun findByNombre(nombre: String): Usuario?
     fun findByEmail(email: String): Usuario?
@@ -22,7 +23,7 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
     }
 
     fun searchByUsername(value: String): List<Usuario> {
-        return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
+        return findByNombreContainingIgnoreCase(value)
     }
 
     fun search(value: String): List<Usuario> {
@@ -228,45 +229,44 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 //        }
 //    }
 
-    //////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 
-    fun prestamosPaginadosYOrdenados(
-        usuarioId: Int,
-        tipo: String,
-        busqueda: String?,
-        sortBy: String,
-        direction: String
-    ): List<Reserva> {
+fun prestamosPaginadosYOrdenados(
+    usuarioId: Int,
+    tipo: String,
+    busqueda: String?,
+    sortBy: String,
+    direction: String
+): List<Reserva> {
 
-        // Filtrar por tipo (prestados A mí vs prestados POR mí) TODO: Ver que seguramente ya tenemos en el repo métodos que hacen esto
-        val reservasFiltradas = when (tipo.uppercase()) {
-            "PRESTADOS_A_MI" -> elements.values.filter { it.lector.id == usuarioId }
-            "PRESTADOS_POR_MI" -> elements.values.filter { it.libro.duenio?.id == usuarioId }
-            else -> emptyList()
+    // Filtrar por tipo (prestados A mí vs prestados POR mí) TODO: Ver que seguramente ya tenemos en el repo métodos que hacen esto
+    val reservasFiltradas = when (tipo.uppercase()) {
+        "PRESTADOS_A_MI" -> elements.values.filter { it.lector.id == usuarioId }
+        "PRESTADOS_POR_MI" -> elements.values.filter { it.libro.duenio?.id == usuarioId }
+        else -> emptyList()
+    }
+
+    // Filtrar por búsqueda (título o autor)
+    val reservasConBusqueda = if (busqueda.isNullOrBlank()) {
+        reservasFiltradas
+    } else {
+        reservasFiltradas.filter { reserva ->
+            reserva.libro.titulo.contains(busqueda, ignoreCase = true) ||
+                    reserva.libro.autor.contains(busqueda, ignoreCase = true)
         }
+    }
 
-        // Filtrar por búsqueda (título o autor)
-        val reservasConBusqueda = if (busqueda.isNullOrBlank()) {
-            reservasFiltradas
-        } else {
-            reservasFiltradas.filter { reserva ->
-                reserva.libro.titulo.contains(busqueda, ignoreCase = true) ||
-                        reserva.libro.autor.contains(busqueda, ignoreCase = true)
-            }
-        }
+    // Ordenar
+    val comparator: Comparator<Reserva> = when (sortBy.lowercase()) {
+        "fechadesde" -> compareBy { it.fechaDesde }
+        "fechahasta" -> compareBy { it.fechaHasta }
+        "titulolibro" -> compareBy { it.libro.titulo.lowercase() }
+        else -> compareBy { it.fechaDesde }
+    }
 
-        // Ordenar
-        val comparator: Comparator<Reserva> = when (sortBy.lowercase()) {
-            "fechadesde" -> compareBy { it.fechaDesde }
-            "fechahasta" -> compareBy { it.fechaHasta }
-            "titulolibro" -> compareBy { it.libro.titulo.lowercase() }
-            else -> compareBy { it.fechaDesde }
-        }
-
-        return if (direction.equals("desc", ignoreCase = true)) {
-            reservasConBusqueda.sortedWith(comparator.reversed())
-        } else {
-            reservasConBusqueda.sortedWith(comparator)
-        }
+    return if (direction.equals("desc", ignoreCase = true)) {
+        reservasConBusqueda.sortedWith(comparator.reversed())
+    } else {
+        reservasConBusqueda.sortedWith(comparator)
     }
 }

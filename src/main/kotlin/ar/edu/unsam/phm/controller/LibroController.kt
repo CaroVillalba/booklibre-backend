@@ -31,7 +31,7 @@ class LibroController {
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
-        @RequestParam userId: Int
+        @RequestParam userId: Long
     ): PageDTO<LibroDTO> {
         return libroService.buscarLibrosPaginados(filtros, userId)
     }
@@ -41,7 +41,7 @@ class LibroController {
         @PathVariable id: Int,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
-        @RequestParam userId: Int
+        @RequestParam userId: Long
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
@@ -57,7 +57,7 @@ class LibroController {
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
         @PathVariable id: Int,
-        @RequestParam userId: Int
+        @RequestParam userId: Long
     ): LibroFormDTO {
         val libro = libroService.obtenerLibroParaEdicion(id, userId)
 
@@ -67,7 +67,7 @@ class LibroController {
     @PostMapping
     fun crearLibro(
         @RequestBody libro: Libro,
-        @RequestParam userId: Int
+        @RequestParam userId: Long
     ) {
         val duenio = usuarioService.getUsuarioPorId(userId)
         libro.duenio = duenio
