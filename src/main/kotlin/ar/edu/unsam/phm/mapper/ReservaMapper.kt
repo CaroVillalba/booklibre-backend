@@ -10,8 +10,8 @@ object ReservaMapper{
     fun toDTO(reserva: Reserva): ReservaDTO {
         return ReservaDTO(
             id = reserva.id,
-            idLibro = reserva.libro.id,
-            idLector = reserva.lector.id,
+            idLibro = reserva.libro.id!!,
+            idLector = reserva.lector.id!!,
             fechaDesde = reserva.fechaDesde,
             fechaHasta = reserva.fechaHasta,
         )

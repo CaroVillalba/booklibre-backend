@@ -113,7 +113,15 @@ class LibroServiceSpec : DescribeSpec({
                 every { usuarioService.getUsuarioPorId(any()) } returns lector
 
                 // Forzamos que el repo devuelva una lista vacía
-                every { libroRepo.searchConFiltros(any(), any(), any(), any(), any(), any(), any()) } returns emptyList()
+                every { libroRepo.searchFiltered(
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    //TODO
+                    //any(), any()
+                 ) } returns emptyList()
 
                 val filtros = FiltroLibroDTO(page = 10, size = 5, desde = LocalDate.now(), hasta = LocalDate.now().plusDays(1)) // Página 10 de algo vacío
                 val resultado = libroService.buscarLibrosPaginados(filtros, 1)

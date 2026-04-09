@@ -5,29 +5,39 @@ import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
+/*import ar.edu.unsam.phm.repository.UsuarioRepository*/
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
+import jakarta.transaction.Transactional
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 import java.util.*
 
 @Service
-class UsuarioService (
-    private val usuarioRepository: UsuarioRepository,
-    private val reservaRepository: ReservaRepository,
-    private val libroRepository: LibroRepository
-) {
+class UsuarioService {
+    @Autowired
+    lateinit var usuarioRepository: UsuarioRepository
+
+    @Autowired
+    lateinit var reservaRepository: ReservaRepository
+
+    @Autowired
+    lateinit var libroRepository: LibroRepository
+
 
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario
 
         if (tipoActual == nuevoTipo) return
 
-        val tieneReservasActivasOFuturas = reservaRepository.tieneReservasActivasOFuturas(usuario.id!!)
-        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario.id!!)
+        val hoy = LocalDate.now()
+        val tieneReservasActivasOFuturas = reservaRepository.existsByLectorIdAndFechaHastaGreaterThanEqual(usuario.id!!, hoy)
+        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario)
 
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
 
@@ -58,30 +68,30 @@ class UsuarioService (
     }
 
     fun getUsuarios(): List<Usuario> {
-        return usuarioRepository.getAll()
+        return usuarioRepository.findAll().toList()
     }
 
-    fun getUsuarioPorId(id: Int): Usuario {
-       return usuarioRepository.getById(id) ?: throw UserNotFoundException("Usuario $id no encontrado")
+    fun getUsuarioPorId(id: Long): Usuario {
+       return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
     }
 
-    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) : UsuarioDTO {
+    @Transactional(rollbackOn = [Exception::class])
+    fun actualizarUsuario(id: Long, dto: UsuarioActualizacionDTO) : UsuarioDTO {
         val usuarioExistente = getUsuarioPorId(id)
         validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
         validarEmail(dto.email,usuarioExistente)
         validarDatos(dto)
 
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
-        usuarioRepository.update(usuarioActualizado)
+        val usuarioGuardado = usuarioRepository.save(usuarioActualizado)
+        return UsuarioMapper.toDTO(usuarioGuardado)
 
-        return UsuarioMapper.toDTO(usuarioActualizado)
     }
 
-    fun getPerfilUsuario(id: Int): PerfilUsuarioDTO {
+    fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {
         val usuario = getUsuarioPorId(id)
-        val librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
-        val librosPrestados = reservaRepository.cantidadReservasDuenio(id)
+        val librosLeidos = reservaRepository.countByLectorId(id)
+        val librosPrestados = reservaRepository.countByLibroDuenioId(id)
         return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
     }
-
 }

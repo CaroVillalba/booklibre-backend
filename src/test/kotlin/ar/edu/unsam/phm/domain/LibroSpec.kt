@@ -68,10 +68,10 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val libro = crearLibroComun()
             val hoy = LocalDate.now()
             val reservaActiva = Reserva(juan, libro, hoy, hoy.plusDays(1))
-            val reseña = Reseña(5.0, "Muy bueno", hoy, juan)
+            val resenia = Resenia(5.0, "Muy bueno", hoy, juan)
 
             val ex = shouldThrow<BusinessException> {
-                reservaActiva.agregarReseña(reseña)
+                reservaActiva.agregarResenia(resenia)
             }
             ex.message shouldBe "Solo podés reseñar un libro ya devuelto"
         }
@@ -83,10 +83,10 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val hacePoco = LocalDate.now().minusDays(5)
 
             val reservaVencida = Reserva(juan, libro, haceMucho, hacePoco)
-            val reseña = Reseña(4.0, "Ok", LocalDate.now(), juan)
+            val resenia = Resenia(4.0, "Ok", LocalDate.now(), juan)
 
-            reservaVencida.agregarReseña(reseña)
-            reservaVencida.reseña shouldBe reseña
+            reservaVencida.agregarResenia(resenia)
+            reservaVencida.resenia shouldBe resenia
         }
     }
 

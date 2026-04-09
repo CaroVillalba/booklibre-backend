@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.service
 
-import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.Usuario
@@ -11,30 +10,33 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import jakarta.transaction.Transactional
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
-import java.time.LocalDate
+import kotlin.jvm.optionals.getOrNull
+import kotlin.math.ceil
 
 @Service
-class LibroService(
-    private val libroRepository: LibroRepository,
-    private val reservaService: ReservaService,
-    private val usuarioService: UsuarioService
-) {
+class LibroService {
+    @Autowired
+    private lateinit var libroRepository: LibroRepository
+    @Autowired
+    private lateinit var reservaService: ReservaService
+    @Autowired
+    private lateinit var usuarioService: UsuarioService
 
-    fun obtenerPorId(id: Int): Libro {
-        val libro = libroRepository.getById(id)
+    fun obtenerPorId(id: Long): Libro {
+        val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
         return libro
     }
 
-
-    fun getLectorActual(userId: Int): Usuario {
-        return usuarioService.getUsuarioPorId(userId)
-    }
-
-    fun obtenerLibroParaEdicion(id: Int, userId: Int): Libro {
-        val libro = obtenerPorId(id)
-        val usuario = getLectorActual(userId)
+    fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
+        val libro: Libro = obtenerPorId(id)
+        val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
         if (libro.duenio?.id != usuario.id) {
             throw BusinessException("No tenés permisos para editar este libro")
@@ -44,12 +46,11 @@ class LibroService(
     }
 
     //Ver Json view
-
-    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Int): PageDTO<LibroDTO> {
+    fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
+        val lector = usuarioService.getUsuarioPorId(userId)
 
-        val lector = getLectorActual(userId)
-
+        /*
         val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,
             filtros.generos,
@@ -61,61 +62,65 @@ class LibroService(
             filtros.sortBy,
             filtros.direction
         )
+         */
 
-        val librosDTO = librosOrdenados.map {
+        val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
+            Sort.by(Sort.Order.desc(filtros.sortBy))
+        } else {
+            Sort.by(Sort.Order.asc(filtros.sortBy))
+        }
+
+        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
+
+        val count = libroRepository.count().toInt()
+        val librosOrdenadosPage = libroRepository.searchPagedAndOrdered(
+            filtros.titulo,
+            filtros.generos,
+            filtros.paginasMin,
+            filtros.paginasMax,
+            filtros.isbn,
+            pageRequest,
+        ).toList()
+
+        val librosOrdenadosList = librosOrdenadosPage.toList()
+
+        val librosDTO = librosOrdenadosList.map {
             LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
         }
 
-        return paginarLibros(librosDTO, filtros.page, filtros.size)
-    }
-
-    private fun paginarLibros(libros: List<LibroDTO>, page: Int, size: Int): PageDTO<LibroDTO> {
-        val totalElements = libros.size
-        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
-        val fromIndex = page * size
-
-        val content = if (fromIndex >= totalElements) {
-            emptyList()
-        } else {
-            val toIndex = minOf(fromIndex + size, totalElements)
-            libros.subList(fromIndex, toIndex)
-        }
-
         return PageDTO(
-            content = content,
-            page = page,
-            size = size,
-            totalElements = totalElements,
-            totalPages = totalPages
+            content = librosDTO,
+            page = pageRequest.pageNumber,
+            size = pageRequest.pageSize,
+            totalElements = count,
+            totalPages = ceil((count / pageRequest.pageSize).toDouble()).toInt(),
         )
     }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
+    @Transactional(rollbackOn = [Exception::class])
     fun crearLibro(libro: Libro) {
-        validar(libro)
-        libroRepository.create(libro)
+        libro.validar()
+        libroRepository.save(libro)
     }
 
+    @Transactional(rollbackOn = [Exception::class])
     fun actualizarLibro(libro: Libro) {
-        validar(libro)
-        libroRepository.update(libro)
+        libro.validar()
+        libroRepository.save(libro)
     }
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun getLibrosDeDuenioPaginados(
-        usuarioId: Int,
+        usuarioId: Long,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
+        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+
         val librosOrdenados = libroRepository.librosDeDuenioFiltradosYOrdenados(
-            usuarioId = usuarioId,
+            duenio,
             estado = estado,
             sortBy = sortBy,
             direction = direction
@@ -141,23 +146,8 @@ class LibroService(
         )
     }
 
-    private fun validar(libro: Libro) {
-        if (libro.titulo.isBlank()) throw BusinessException("El título es obligatorio")
-        if (libro.autor.isBlank()) throw BusinessException("El autor es obligatorio")
-        if (libro.isbn13.length != 13 || !libro.isbn13.all { it.isDigit() }) {
-            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
-        }
-        if (libro.cantidadPaginas <= 0) {
-            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
-        }
-        if (libro.imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
-        if (libro.editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
-        if (libro.fechaPublicacion.isAfter(LocalDate.now())) {
-            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
-        }
-    }
-
-    fun eliminarLibro(idLibro : Int) {
+    @Transactional(rollbackOn = [Exception::class])
+    fun eliminarLibro(idLibro : Long) {
         val libro = obtenerPorId(idLibro)
 
         if(!libro.estaDisponibleHoy()){

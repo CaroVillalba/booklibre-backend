@@ -1,111 +1,55 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Sort
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.CrudRepository
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import org.springframework.data.domain.Pageable
 import java.time.LocalDate
-import java.time.LocalDateTime
-
-
-abstract class InMemoryRepository<T : Entity> {
-    val elements = mutableMapOf<Int, T>()
-    var nextId = 1
-
-    open fun create(item: T) {
-        item.id = nextId
-        elements[nextId] = item
-        nextId += 1
-    }
-
-    fun delete(item: T) {
-        elements.remove(item.id)
-    }
-
-    fun update(item: T) {
-        elements[item.id as Int] = item
-    }
-
-    fun getById(id: Int?): T? = elements[id]
-
-    fun getIds(): List<Int> = elements.keys.toList()
-
-    fun getSize(): Int = elements.size
-
-    fun getAll(): List<T> = elements.values.toList()
-
-    abstract fun search(value: String): List<T>
-}
-
-abstract class Entity(
-    open var id: Int? = 0
-)
-
-
-
-
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 
-@Repository
-class UsuarioRepository : InMemoryRepository<Usuario>() {
+interface UsuarioRepository : CrudRepository<Usuario, Long> {
 
+    fun findByNombre(nombre: String): Usuario?
+    fun findByEmail(email: String): Usuario?
 
-    //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
+    fun searchByExactUsername(nombre: String): Usuario? = findByNombre(nombre)
 
-    fun searchByExactUsername(value: String): Usuario? {
-        val results = elements.values.filter { it.nombre == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
-    }
+    fun searchByExactEmail(email: String): Usuario? = findByEmail(email)
 
-    fun searchByExactEmail(value: String): Usuario? {
-        val results = elements.values.filter { it.email == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
-    }
+    fun findByNombreContainsIgnoreCase(nombre: String): List<Usuario>
 
-    fun searchByNombre(value: String): Usuario? {
-        val results = elements.values.filter { it.nombre == value }
-        if (results.isNotEmpty()) {
-            return results[0]
-        } else {
-            return null
-        }
-    }
+    fun search(value: String): List<Usuario> = findByNombreContainsIgnoreCase(value)
 
-    fun searchByUsername(value: String): List<Usuario> {
-        return elements.values.filter { it.nombre.contains(value, ignoreCase = true) }
-    }
+    fun existsByEmail(email: String): Boolean = findByEmail(email) != null
 
-    override fun search(value: String): List<Usuario> {
-        return searchByUsername(value)
-    }
-
-    fun existsByEmail(email: String): Boolean {
-        return elements.values.any { it.email == email }
-    }
 }
 
 
+interface LibroRepository : CrudRepository<Libro, Long> {
+    fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
+    fun findByDuenio(duenio: Usuario): List<Libro>
 
-/////////////////////////////////////////////LIBRO REPOSITORY/////////////////////////////////////////////
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchFiltered(@Param("titulo") titulo: String?,
+                       @Param("generos") generos: List<Genero>?,
+                       @Param("paginasMin") paginasMin: Int?,
+                       @Param("paginasMax") paginasMax: Int?,
+                       @Param("isbn13") isbn13: String?): MutableList<Libro>
 
-@Repository
-class LibroRepository : InMemoryRepository<Libro>() {
-
-    override fun search(value: String): List<Libro> {
-        return elements.values.filter { libro ->
-            libro.titulo.contains(value, ignoreCase = true) ||
-                    libro.autor.contains(value, ignoreCase = true)
-        }
-    }
-
-
+    /*
     fun searchConFiltros(
         titulo: String?,
         generos: List<Genero>?,
@@ -115,17 +59,39 @@ class LibroRepository : InMemoryRepository<Libro>() {
         prestadoPorUsuario: String?,
         estaDisponible: (Libro) -> Boolean
     ): List<Libro> {
-        return elements.values.filter { libro ->
+        return findAll().filter { libro ->
             (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
                     (generos.isNullOrEmpty() || libro.genero in generos) &&
-                    (paginasMin == null || libro.cantidadPaginas >= paginasMin) &&
+                    (paginasMin == null || libro.cantidadPaginas  >= paginasMin) &&
                     (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
                     (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
                     (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
                     estaDisponible(libro)
         }
     }
+    */
 
+
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchPagedAndOrdered(
+        @Param("titulo") titulo: String?,
+        @Param("generos") generos: List<Genero>?,
+        @Param("paginasMin") paginasMin: Int?,
+        @Param("paginasMax") paginasMax: Int?,
+        @Param("isbn13") isbn13: String?,
+        //prestadoPorUsuario: String?,
+        //estaDisponible: (Libro) -> Boolean,
+        PageRequest: Pageable
+    ): Page<Libro>
+    //Pageable tambien maneja el ordenamiento aparte de la paginacion
+
+    /*
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
         generos: List<Genero>?,
@@ -137,21 +103,23 @@ class LibroRepository : InMemoryRepository<Libro>() {
         sortBy: String,
         direction: String
     ): List<Libro> {
-        val librosFiltrados = searchConFiltros(
+
+        val librosFiltrados = searchFiltered(
             titulo,
             generos,
             paginasMin,
             paginasMax,
-            isbn,
-            prestadoPorUsuario,
-            estaDisponible
+            isbn
+            //TODO terminar estas dos
+            //prestadoPorUsuario,
+            //estaDisponible
         )
 
         val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
-            "titulo" -> compareBy { it.titulo.lowercase() }
-            "autor" -> compareBy { it.autor.lowercase() }
+            "titulo" -> compareBy { it.titulo?.lowercase() }
+            "autor" -> compareBy { it.autor?.lowercase() }
             "duenionombre" -> compareBy { it.duenio?.nombre?.lowercase() ?: "" }
-            else -> compareBy { it.titulo.lowercase() }
+            else -> compareBy { it.titulo?.lowercase() }
         }
 
         return if (direction.equals("desc", ignoreCase = true)) {
@@ -160,25 +128,22 @@ class LibroRepository : InMemoryRepository<Libro>() {
             librosFiltrados.sortedWith(comparator)
         }
     }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    */
 
     fun librosDeDuenioFiltradosYOrdenados(
-        usuarioId: Int,
+        duenio: Usuario,
         estado: String,
         sortBy: String,
         direction: String
     ): List<LibroUsuarioDTO> {
-        val librosDelDuenio = elements.values
-            .asSequence()
-            .filter { it.duenio?.id == usuarioId }
+        val librosDelDuenio = findByDuenio(duenio)
             .map { libro ->
                 LibroUsuarioDTO(
                     id = libro.id,
                     titulo = libro.titulo,
                     imgUrl = libro.imgUrl,
                     autor = libro.autor,
-                    genero = libro.genero,
+                    genero = libro.genero!!,
                     disponible = libro.estaDisponibleHoy(),
                     fechaAgregado = libro.fechaAgregado,
                 )
@@ -222,10 +187,9 @@ class LibroRepository : InMemoryRepository<Libro>() {
         }.toList()
     }
 
-    fun tieneLibrosDeDuenio(usuarioId: Int): Boolean{
-        return elements.values.any {it -> it.duenio?.id == usuarioId }
+    fun tieneLibrosDeDuenio(duenio: Usuario): Boolean{
+        return findByDuenio(duenio).isNotEmpty()
     }
-
 }
 
 
@@ -233,67 +197,87 @@ class LibroRepository : InMemoryRepository<Libro>() {
 /////////////////////////////////////////////RESERVA REPOSITORY/////////////////////////////////////////////
 
 @Repository
-class ReservaRepository : InMemoryRepository<Reserva>() {
+interface ReservaRepository : CrudRepository<Reserva, Long> {
+
+    fun findByLibroTituloContainingIgnoreCase(
+        titulo: String,
+    ): List<Reserva>
+//
+//    fun search(value: String): List<Reserva> {
+//        return elements.values.filter { reserva ->
+//            reserva.libro.titulo.contains(value, ignoreCase = true) ||
+//                    reserva.lector.nombre.contains(value, ignoreCase = true)
+//        }
+//    }
+
+    fun findByLibroId(libroId: Long): List<Reserva>
+
+//    fun reservasDelLibro(libro: Libro): List<Reserva> {
+//        return libro.reservas
+//    }
+
+    fun findByLectorId(lectorId: Long): List<Reserva>
 
 
+//    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
+//        return elements.values.filter { it.lector.id == usuario.id }
+//    }
 
-    override fun search(value: String): List<Reserva> {
-        return elements.values.filter { reserva ->
-            reserva.libro.titulo.contains(value, ignoreCase = true) ||
-                    reserva.lector.nombre.contains(value, ignoreCase = true)
-        }
-    }
+    fun findByLibroDuenioId(duenioId: Long): List<Reserva>
+//
+//    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
+//        return elements.values.filter { it.libro.duenio?.id == usuario.id }
+//    }
+//
+//    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+//        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
+//    }
+//
+//    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+//        return !existeReservaSuperpuesta(libro, desde, hasta)
+//    }
 
-    fun reservasDelLibro(libro: Libro): List<Reserva> {
-        return libro.reservas
-    }
+    fun countByLectorId(lectorId: Long): Int
 
-    fun reservasDelUsuario(usuario: Usuario): List<Reserva> {
-        return elements.values.filter { it.lector.id == usuario.id }
-    }
+//    fun cantidadReservasDuenio(duenioId: Long): Int {
+//        return elements.values.count { it.libro.duenio?.id == duenioId }
+//    }
 
-    fun reservasRecibidas(usuario: Usuario): List<Reserva> {
-        return elements.values.filter { it.libro.duenio?.id == usuario.id }
-    }
+    fun countByLibroDuenioId(duenioId: Long): Int
 
-    fun existeReservaSuperpuesta(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return reservasDelLibro(libro).any { it.seSuperponeConRango(desde, hasta) }
-    }
+//    fun cantidadReservasDelUsuario(lectorId: Long): Int {
+//        return elements.values.count { it.lector.id == lectorId }
+//    }
 
-    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return !existeReservaSuperpuesta(libro, desde, hasta)
-    }
+    fun existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+        libroId: Long,
+        hasta: LocalDate,
+        desde: LocalDate
+    ): Boolean
 
-    fun cantidadReservasDuenio(duenioId: Int): Int {
-        return elements.values.count { it.libro.duenio?.id == duenioId }
-    }
 
-    fun cantidadReservasDelUsuario(lectorId: Int): Int {
-        return elements.values.count { it.lector.id == lectorId }
-    }
+//    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
+//        val hoy = LocalDate.now()
+//        return elements.values.any { it ->
+//            it.lector.id == idUsuario &&
+//                    !it.fechaHasta.isBefore(hoy)
+//        }
+//    }
 
-    fun tieneReservasActivasOFuturas(idUsuario: Int): Boolean {
-        val hoy = LocalDate.now()
-        return elements.values.any { it ->
-            it.lector.id == idUsuario &&
-                    !it.fechaHasta.isBefore(hoy)
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////////////
+    fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
 
     fun prestamosPaginadosYOrdenados(
-        usuarioId: Int,
+        usuarioId: Long,
         tipo: String,
         busqueda: String?,
         sortBy: String,
         direction: String
     ): List<Reserva> {
 
-        // Filtrar por tipo (prestados A mí vs prestados POR mí) TODO: Ver que seguramente ya tenemos en el repo métodos que hacen esto
+        // Filtrar por tipo (prestados A mí vs prestados POR mí)
         val reservasFiltradas = when (tipo.uppercase()) {
-            "PRESTADOS_A_MI" -> elements.values.filter { it.lector.id == usuarioId }
-            "PRESTADOS_POR_MI" -> elements.values.filter { it.libro.duenio?.id == usuarioId }
+            "PRESTADOS_A_MI" -> findByLectorId(usuarioId)
+            "PRESTADOS_POR_MI" -> findByLibroDuenioId(usuarioId)
             else -> emptyList()
         }
 
@@ -322,5 +306,7 @@ class ReservaRepository : InMemoryRepository<Reserva>() {
         }
     }
 
-
 }
+//////////////////////////////////////////////////////////////////////////////////////
+
+

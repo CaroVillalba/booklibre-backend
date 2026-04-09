@@ -11,14 +11,12 @@ import ar.edu.unsam.phm.service.UsuarioService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
-
 @RestController
 @RequestMapping("/v1/usuario")
 @CrossOrigin(origins = [
     "http://localhost:5173"
 ])
 class UsuarioController( private val usuarioService: UsuarioService, private val libroService: LibroService) {
-
     @GetMapping()
     fun getUsuarios(): ResponseEntity<List<UsuarioDTO>> {
         val usuarios = usuarioService.getUsuarios()
@@ -26,18 +24,18 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
     }
 
     @GetMapping("/{id}")
-    fun getUsuarioPorId(@PathVariable id: Int): ResponseEntity<PerfilUsuarioDTO> {
+    fun getUsuarioPorId(@PathVariable id: Long): ResponseEntity<PerfilUsuarioDTO> {
         return ResponseEntity.ok(usuarioService.getPerfilUsuario(id))
     }
 
     @PatchMapping("/{id}")
-    fun actualizarUsuario(@PathVariable id: Int, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
+    fun actualizarUsuario(@PathVariable id: Long, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }
 
     @GetMapping("/{id}/libros")
     fun getLibrosDeDuenioPaginados(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "3") size: Int,
         @RequestParam(defaultValue = "fechaAgregado") sortBy: String,
@@ -48,5 +46,4 @@ class UsuarioController( private val usuarioService: UsuarioService, private val
             libroService.getLibrosDeDuenioPaginados(id, page, size, sortBy, direction, estado)
         )
     }
-
 }
