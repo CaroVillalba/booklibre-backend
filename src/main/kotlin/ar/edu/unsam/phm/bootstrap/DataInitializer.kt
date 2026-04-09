@@ -24,7 +24,7 @@ class DataInitializer(
 
         listOf(
             ana, carlos, laura, marcos, sofia, pablo
-        ).forEach { usuarioRepository.create(it) }
+        ).forEach { usuarioRepository.save(it) }
 
         // ----------------------- LIBROS COMUNES -----------------------------
         val libro1 =  LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg","Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana)
@@ -126,7 +126,7 @@ class DataInitializer(
                 }
 
         // Luego crearlas
-                todasLasReservas.forEach { reservaRepository.create(it) }
+                todasLasReservas.forEach { reservaRepository.save(it) }
 
                 todasLasReservas.forEach { reserva ->
                     reserva.libro.agregarReserva(reserva) }

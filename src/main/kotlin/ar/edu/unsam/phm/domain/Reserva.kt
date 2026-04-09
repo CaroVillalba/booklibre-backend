@@ -30,7 +30,7 @@ class Reserva(
 
 
     @OneToOne(cascade = [CascadeType.ALL])
-    var reseña: Reseña? = null,
+    var resenia: Resenia? = null,
 
     @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
