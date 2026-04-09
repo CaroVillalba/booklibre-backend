@@ -1,8 +1,9 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
-import org.hibernate.query.Page
+
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.Page
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
@@ -76,7 +77,25 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     }
     */
 
-    //fun findByTitulo(pageable: Pageable): Page<Libro>
+
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchPagedAndOrdered(
+        @Param("titulo") titulo: String?,
+        @Param("generos") generos: List<Genero>?,
+        @Param("paginasMin") paginasMin: Int?,
+        @Param("paginasMax") paginasMax: Int?,
+        @Param("isbn13") isbn13: String?,
+        //prestadoPorUsuario: String?,
+        //estaDisponible: (Libro) -> Boolean,
+        PageRequest: Pageable
+    ): Page<Libro>
+    //Pageable tambien maneja el ordenamiento aparte de la paginacion
 
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
@@ -89,6 +108,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         sortBy: String,
         direction: String
     ): List<Libro> {
+        /*
         val librosFiltrados = searchFiltered(
             titulo,
             generos,
@@ -107,6 +127,12 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             else -> compareBy { it.titulo?.lowercase() }
         }
 
+        return if (direction.equals("desc", ignoreCase = true)) {
+            librosFiltrados.sortedWith(comparator.reversed())
+        } else {
+            librosFiltrados.sortedWith(comparator)
+        }
+         */
         return if (direction.equals("desc", ignoreCase = true)) {
             librosFiltrados.sortedWith(comparator.reversed())
         } else {
