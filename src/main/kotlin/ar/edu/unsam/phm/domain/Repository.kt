@@ -4,11 +4,12 @@ import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
-import java.awt.print.Pageable
+import org.springframework.data.domain.Pageable
 import java.time.LocalDate
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
@@ -18,23 +19,16 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
     fun findByNombre(nombre: String): Usuario?
     fun findByEmail(email: String): Usuario?
 
-    fun searchByExactUsername(nombre: String): Usuario? {
-        return findByNombre(nombre)
-    }
+    fun searchByExactUsername(nombre: String): Usuario? = findByNombre(nombre)
 
-    fun searchByExactEmail(email: String): Usuario? {
-        return findByEmail(email)
-    }
+    fun searchByExactEmail(email: String): Usuario? = findByEmail(email)
 
     fun findByNombreContainsIgnoreCase(nombre: String, ignoreCase: Boolean): List<Usuario>
 
-    fun search(value: String): List<Usuario> {
-        return findByNombreContainsIgnoreCase(value, true)
-    }
+    fun search(value: String): List<Usuario> = findByNombreContainsIgnoreCase(value, true)
 
-    fun existsByEmail(email: String): Boolean {
-        return findByEmail(email) != null
-    }
+    fun existsByEmail(email: String): Boolean = findByEmail(email) != null
+
 }
 
 
@@ -97,6 +91,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     ): Page<Libro>
     //Pageable tambien maneja el ordenamiento aparte de la paginacion
 
+    /*
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
         generos: List<Genero>?,
@@ -108,7 +103,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         sortBy: String,
         direction: String
     ): List<Libro> {
-        /*
+
         val librosFiltrados = searchFiltered(
             titulo,
             generos,
@@ -132,13 +127,8 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         } else {
             librosFiltrados.sortedWith(comparator)
         }
-         */
-        return if (direction.equals("desc", ignoreCase = true)) {
-            librosFiltrados.sortedWith(comparator.reversed())
-        } else {
-            librosFiltrados.sortedWith(comparator)
-        }
     }
+    */
 
     fun librosDeDuenioFiltradosYOrdenados(
         duenio: Usuario,
