@@ -107,30 +107,36 @@ class ReservaService(
     }
 
 
+    @Transactional
     fun agregarReseña(reservaId: Long, rating: Double, texto: String, autorId: Long) {
         val reserva = reservaRepository.findById(reservaId)
-            ?: throw ElementDoesNotExistException("Reserva $reservaId no encontrada")
+            .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
         val autor = usuarioRepository.findById(autorId)
-            ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
-
-        //esta tmb:
+            .orElseThrow { ElementDoesNotExistException("Usuario $autorId no encontrado") }
 
         if (reserva.lector.id != autorId)
             throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
-
-        //
 
         reserva.agregarResenia(Resenia(
             rating = rating,
             texto = texto,
             fecha = LocalDate.now(),
-            autor = autor.get()
+            autor = autor
         ))
+
+        reservaRepository.save(reserva)
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
-        reservaRepository.libroEstaDisponible(libro, desde, hasta)
+    //TODO: Solucionado por ahora, ya que la función anterior está comentada en el repo. Después hay que revisar.
+
+    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+        return !reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+            libroId = libro.id!!,
+            hasta = hasta,
+            desde = desde
+        )
+    }
 }
