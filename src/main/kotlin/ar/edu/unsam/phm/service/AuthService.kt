@@ -10,6 +10,11 @@ import ar.edu.unsam.phm.security.JwtUtils
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+data class Session(val userId: Long?)
+
 @Service
 class AuthService (
     private val usuarioRepository: UsuarioRepository,

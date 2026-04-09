@@ -1,19 +1,18 @@
 package ar.edu.unsam.phm.domain
 
-import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
 @Repository
 interface UsuarioRepository : CrudRepository<Usuario, Long> {
-    fun findByNombreContainingIgnoreCase(nombre: String): List<Usuario>
 
     fun findByNombre(nombre: String): Usuario?
     fun findByEmail(email: String): Usuario?
 
-    //TODO: Estas tres funciones de abajo pueden en su lugar usar firstOrNull()
     fun searchByExactUsername(nombre: String): Usuario? {
         return findByNombre(nombre)
     }
@@ -22,12 +21,10 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
         return findByEmail(email)
     }
 
-    fun searchByUsername(value: String): List<Usuario> {
-        return findByNombreContainingIgnoreCase(value)
-    }
+    fun findByNombreContainsIgnoreCase(nombre: String, ignoreCase: Boolean): List<Usuario>
 
     fun search(value: String): List<Usuario> {
-        return searchByUsername(value)
+        return findByNombreContainsIgnoreCase(value, true)
     }
 
     fun existsByEmail(email: String): Boolean {
@@ -40,6 +37,20 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
 
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchFiltered(@Param("titulo") titulo: String?,
+                       @Param("generos") generos: List<Genero>?,
+                       @Param("paginasMin") paginasMin: Int?,
+                       @Param("paginasMax") paginasMax: Int?,
+                       @Param("isbn13") isbn13: String?): MutableList<Libro>
+
+    /*
     fun searchConFiltros(
         titulo: String?,
         generos: List<Genero>?,
@@ -59,6 +70,9 @@ interface LibroRepository : CrudRepository<Libro, Long> {
                     estaDisponible(libro)
         }
     }
+    */
+
+
 
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
@@ -71,14 +85,15 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         sortBy: String,
         direction: String
     ): List<Libro> {
-        val librosFiltrados = searchConFiltros(
+        val librosFiltrados = searchFiltered(
             titulo,
             generos,
             paginasMin,
             paginasMax,
-            isbn,
-            prestadoPorUsuario,
-            estaDisponible
+            isbn
+            //TODO estas dos
+            //prestadoPorUsuario,
+            //estaDisponible
         )
 
         val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
@@ -105,12 +120,12 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             .map { libro ->
                 LibroUsuarioDTO(
                     id = libro.id,
-                    titulo = libro.titulo!!,
-                    imgUrl = libro.imgUrl!!,
-                    autor = libro.autor!!,
+                    titulo = libro.titulo,
+                    imgUrl = libro.imgUrl,
+                    autor = libro.autor,
                     genero = libro.genero!!,
                     disponible = libro.estaDisponibleHoy(),
-                    fechaAgregado = libro.fechaAgregado!!,
+                    fechaAgregado = libro.fechaAgregado,
                 )
             }
 
@@ -204,13 +219,13 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 
     fun countByLectorId(lectorId : Long) : Int
 
-//    fun cantidadReservasDuenio(duenioId: Int): Int {
+//    fun cantidadReservasDuenio(duenioId: Long): Int {
 //        return elements.values.count { it.libro.duenio?.id == duenioId }
 //    }
 
     fun countByLibroDuenoId(duenioId : Long) : Int
 
-//    fun cantidadReservasDelUsuario(lectorId: Int): Int {
+//    fun cantidadReservasDelUsuario(lectorId: Long): Int {
 //        return elements.values.count { it.lector.id == lectorId }
 //    }
 
@@ -231,13 +246,13 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 
 //////////////////////////////////////////////////////////////////////////////////////
 
-fun prestamosPaginadosYOrdenados(
-    usuarioId: Int,
-    tipo: String,
-    busqueda: String?,
-    sortBy: String,
-    direction: String
-): List<Reserva> {
+    fun prestamosPaginadosYOrdenados(
+        usuarioId: Long,
+        tipo: String,
+        busqueda: String?,
+        sortBy: String,
+        direction: String
+    ): List<Reserva> {
 
     // Filtrar por tipo (prestados A mí vs prestados POR mí) TODO: Ver que seguramente ya tenemos en el repo métodos que hacen esto
     val reservasFiltradas = when (tipo.uppercase()) {

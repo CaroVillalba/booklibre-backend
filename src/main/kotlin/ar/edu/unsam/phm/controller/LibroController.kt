@@ -38,7 +38,7 @@ class LibroController {
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
         @RequestParam userId: Long
@@ -56,7 +56,7 @@ class LibroController {
 
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestParam userId: Long
     ): LibroFormDTO {
         val libro = libroService.obtenerLibroParaEdicion(id, userId)
@@ -76,7 +76,7 @@ class LibroController {
 
     @PatchMapping("/{id}")
     fun actualizar(
-        @PathVariable id: Int,
+        @PathVariable id: Long,
         @RequestBody jsonActualizacion: String
     ) {
         val libroExistente = libroService.obtenerPorId(id)
@@ -85,7 +85,7 @@ class LibroController {
     }
 
     @DeleteMapping("/{id}")
-    fun eliminarLibro(@PathVariable id: Int) : ResponseEntity<Void>{
+    fun eliminarLibro(@PathVariable id: Long) : ResponseEntity<Void>{
         libroService.eliminarLibro(id)
         return ResponseEntity.noContent().build()
     }

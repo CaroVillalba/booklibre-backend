@@ -6,8 +6,8 @@ import java.time.LocalDate
 
 data class ReservaDTO(
     val id: Long?,
-    val idLibro: Long?,
-    val idLector: Long?,
+    val idLibro: Long,
+    val idLector: Long,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
 )

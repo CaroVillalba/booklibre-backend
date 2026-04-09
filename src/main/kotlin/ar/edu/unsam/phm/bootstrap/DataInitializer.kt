@@ -22,9 +22,9 @@ class DataInitializer(
         val sofia = Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24")
         val pablo = Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null)
 
-        usuarioRepository.saveAll(listOf(
+        listOf(
             ana, carlos, laura, marcos, sofia, pablo
-        ))
+        ).forEach { usuarioRepository.save(it) }
 
         // ----------------------- LIBROS COMUNES -----------------------------
         val libro1 =  LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg","Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana)
@@ -121,12 +121,12 @@ class DataInitializer(
         )
 
         // Calcular bibliokarmas para todas las reservas
-            todasLasReservas.forEach { reserva ->
-                reserva.bibliokarmasCalculados = reserva.calcularBibliokarmas()
-            }
+        todasLasReservas.forEach { reserva ->
+            reserva.bibliokarmasCalculados = reserva.calcularBibliokarmas()
+        }
 
         // Luego crearlas
-        reservaRepository.saveAll(todasLasReservas)
+        todasLasReservas.forEach { reservaRepository.save(it) }
 
         todasLasReservas.forEach { reserva ->
             reserva.libro.agregarReserva(reserva)

@@ -11,15 +11,23 @@ import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
+import jakarta.transaction.Transactional
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.util.*
 
 @Service
-class UsuarioService (
-    private val usuarioRepository: UsuarioRepository,
-    private val reservaRepository: ReservaRepository,
-    private val libroRepository: LibroRepository
-) {
+class UsuarioService {
+    @Autowired
+    lateinit var usuarioRepository: UsuarioRepository
+
+    @Autowired
+    lateinit var reservaRepository: ReservaRepository
+
+    @Autowired
+    lateinit var libroRepository: LibroRepository
+
+
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario
 
@@ -64,6 +72,7 @@ class UsuarioService (
        return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
     }
 
+    @Transactional(rollbackOn = [Exception::class])
     fun actualizarUsuario(id: Long, dto: UsuarioActualizacionDTO) : UsuarioDTO {
         val usuarioExistente = getUsuarioPorId(id)
         validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
@@ -73,6 +82,7 @@ class UsuarioService (
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
         val usuarioGuardado = usuarioRepository.save(usuarioActualizado)
         return UsuarioMapper.toDTO(usuarioGuardado)
+
     }
 
     fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {

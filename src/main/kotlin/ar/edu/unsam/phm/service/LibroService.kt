@@ -24,13 +24,13 @@ class LibroService {
     @Autowired
     private lateinit var usuarioService: UsuarioService
 
-    fun obtenerPorId(id: Int): Libro {
+    fun obtenerPorId(id: Long): Libro {
         val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
         return libro
     }
 
-    fun obtenerLibroParaEdicion(id: Int, userId: Long): Libro {
+    fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
         val libro: Libro = obtenerPorId(id)
         val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
@@ -136,7 +136,7 @@ class LibroService {
     }
 
     @Transactional(rollbackOn = [Exception::class])
-    fun eliminarLibro(idLibro : Int) {
+    fun eliminarLibro(idLibro : Long) {
         val libro = obtenerPorId(idLibro)
 
         if(!libro.estaDisponibleHoy()){

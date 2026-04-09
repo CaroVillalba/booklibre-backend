@@ -54,11 +54,11 @@ class ReservaService(
     //separar los prestamos
     //manejar la paginación siempre en el back
     fun misPrestamos(
-        usuarioId: Int,
+        usuarioId: Long,
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
-        val usuario = usuarioRepository.getById(usuarioId)
+        val usuario = usuarioRepository.findById(usuarioId)
             ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
@@ -73,7 +73,7 @@ class ReservaService(
         )
 
         // Mapear a DTOs
-        val prestamosDTO = reservasOrdenadas.map { reserva ->
+        val prestamosDTO = reservasOrdenadas.map { reserva: Reserva ->
             PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi)
         }
 
@@ -107,11 +107,11 @@ class ReservaService(
     }
 
 
-    fun agregarReseña(reservaId: Int, rating: Double, texto: String, autorId: Int) {
-        val reserva = reservaRepository.getById(reservaId)
+    fun agregarReseña(reservaId: Long, rating: Double, texto: String, autorId: Long) {
+        val reserva = reservaRepository.findById(reservaId)
             ?: throw ElementDoesNotExistException("Reserva $reservaId no encontrada")
 
-        val autor = usuarioRepository.getById(autorId)
+        val autor = usuarioRepository.findById(autorId)
             ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
 
         //esta tmb:
@@ -125,7 +125,7 @@ class ReservaService(
             rating = rating,
             texto = texto,
             fecha = LocalDate.now(),
-            autor = autor
+            autor = autor.get()
         ))
     }
 
