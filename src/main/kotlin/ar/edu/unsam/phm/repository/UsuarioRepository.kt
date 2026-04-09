@@ -1,3 +1,4 @@
+/*
 package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Usuario
@@ -11,4 +12,4 @@ interface UsuarioRepository : JpaRepository<Usuario, Long> {
     fun findByEmail(email: String): Usuario?
     fun existsByEmail(email: String): Boolean
     fun findByNombreContaining(value: String): List<Usuario>
-}
+}*/

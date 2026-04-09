@@ -4,7 +4,8 @@ import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.ReservaRepository
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.repository.UsuarioRepository
+import ar.edu.unsam.phm.domain.UsuarioRepository
+/*import ar.edu.unsam.phm.repository.UsuarioRepository*/
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
@@ -67,7 +68,7 @@ class UsuarioService {
     }
 
     fun getUsuarios(): List<Usuario> {
-        return usuarioRepository.findAll()
+        return usuarioRepository.findAll().toList()
     }
 
     fun getUsuarioPorId(id: Long): Usuario {

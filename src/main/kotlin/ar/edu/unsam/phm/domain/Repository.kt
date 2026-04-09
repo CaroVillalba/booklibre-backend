@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
@@ -22,10 +23,10 @@ interface UsuarioRepository : CrudRepository<Usuario, Long> {
         return findByEmail(email)
     }
 
-    fun findByNombreContainsIgnoreCase(nombre: String, ignoreCase: Boolean): List<Usuario>
+    fun findByNombreContainsIgnoreCase(nombre: String): List<Usuario>
 
     fun search(value: String): List<Usuario> {
-        return findByNombreContainsIgnoreCase(value, true)
+        return findByNombreContainsIgnoreCase(value)
     }
 
     fun existsByEmail(email: String): Boolean {
