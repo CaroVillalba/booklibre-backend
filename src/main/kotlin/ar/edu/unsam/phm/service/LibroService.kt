@@ -70,7 +70,7 @@ class LibroService {
             Sort.by(Sort.Order.asc(filtros.sortBy))
         }
 
-        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size).sort(sort)
+        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
 
         val count = libroRepository.count().toInt()
         val librosOrdenadosPage = libroRepository.searchPagedAndOrdered(

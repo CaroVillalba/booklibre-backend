@@ -70,7 +70,7 @@ abstract class Libro (
     @Column(length=128) open var editorial: String = "",
     open var estado: EstadoLibro? = null,
     open var fechaPublicacion: LocalDate = LocalDate.now(),
-    @ManyToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
+    @ManyToOne(fetch = FetchType.LAZY)
     open var duenio: Usuario? = null, //Many to one
 ){
     @Id

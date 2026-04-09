@@ -1,37 +1,34 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import org.springframework.data.domain.Pageable
 import java.time.LocalDate
 
 /////////////////////////////////////////////USUARIO REPOSITORY/////////////////////////////////////////////
-@Repository
+
 interface UsuarioRepository : CrudRepository<Usuario, Long> {
 
     fun findByNombre(nombre: String): Usuario?
     fun findByEmail(email: String): Usuario?
 
-    fun searchByExactUsername(nombre: String): Usuario? {
-        return findByNombre(nombre)
-    }
+    fun searchByExactUsername(nombre: String): Usuario? = findByNombre(nombre)
 
-    fun searchByExactEmail(email: String): Usuario? {
-        return findByEmail(email)
-    }
+    fun searchByExactEmail(email: String): Usuario? = findByEmail(email)
 
     fun findByNombreContainsIgnoreCase(nombre: String): List<Usuario>
 
-    fun search(value: String): List<Usuario> {
-        return findByNombreContainsIgnoreCase(value)
-    }
+    fun search(value: String): List<Usuario> = findByNombreContainsIgnoreCase(value)
 
-    fun existsByEmail(email: String): Boolean {
-        return findByEmail(email) != null
-    }
+    fun existsByEmail(email: String): Boolean = findByEmail(email) != null
+
 }
 
 
@@ -75,7 +72,26 @@ interface LibroRepository : CrudRepository<Libro, Long> {
     */
 
 
+    @Query("""SELECT l
+                    FROM Libro l
+                    WHERE l.titulo LIKE :titulo AND
+                          l.genero IN (:generos) AND
+                          l.cantidadPaginas >= :paginasMin AND
+                          l.cantidadPaginas <= :paginasMax AND
+                          l.isbn13 LIKE :isbn13""")
+    fun searchPagedAndOrdered(
+        @Param("titulo") titulo: String?,
+        @Param("generos") generos: List<Genero>?,
+        @Param("paginasMin") paginasMin: Int?,
+        @Param("paginasMax") paginasMax: Int?,
+        @Param("isbn13") isbn13: String?,
+        //prestadoPorUsuario: String?,
+        //estaDisponible: (Libro) -> Boolean,
+        PageRequest: Pageable
+    ): Page<Libro>
+    //Pageable tambien maneja el ordenamiento aparte de la paginacion
 
+    /*
     fun searchLibrosPaginadosYOrdenados(
         titulo: String?,
         generos: List<Genero>?,
@@ -87,13 +103,14 @@ interface LibroRepository : CrudRepository<Libro, Long> {
         sortBy: String,
         direction: String
     ): List<Libro> {
+
         val librosFiltrados = searchFiltered(
             titulo,
             generos,
             paginasMin,
             paginasMax,
             isbn
-            //TODO estas dos
+            //TODO terminar estas dos
             //prestadoPorUsuario,
             //estaDisponible
         )
@@ -111,6 +128,7 @@ interface LibroRepository : CrudRepository<Libro, Long> {
             librosFiltrados.sortedWith(comparator)
         }
     }
+    */
 
     fun librosDeDuenioFiltradosYOrdenados(
         duenio: Usuario,
@@ -248,8 +266,6 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
 
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
 
-//////////////////////////////////////////////////////////////////////////////////////
-
     fun prestamosPaginadosYOrdenados(
         usuarioId: Long,
         tipo: String,
@@ -289,4 +305,8 @@ interface ReservaRepository : CrudRepository<Reserva, Long> {
             reservasConBusqueda.sortedWith(comparator)
         }
     }
+
 }
+//////////////////////////////////////////////////////////////////////////////////////
+
+
