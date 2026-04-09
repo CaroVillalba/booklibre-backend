@@ -27,7 +27,7 @@ class Reserva(
     @Column(nullable=false)
     val fechaHasta: LocalDate,
 
-    @OneToOne(cascade = [CascadeType.ALL])
+    @OneToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     var resenia: Resenia? = null,
 
     @Column(nullable=false)
