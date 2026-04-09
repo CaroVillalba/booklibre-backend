@@ -1,0 +1,142 @@
+package ar.edu.unsam.phm.service
+
+import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.PrestamoDTO
+import ar.edu.unsam.phm.dto.ReservaDTO
+import ar.edu.unsam.phm.exception.BusinessException
+import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.mapper.PrestamoMapper
+import ar.edu.unsam.phm.mapper.ReservaMapper
+import org.springframework.stereotype.Service
+import java.time.LocalDate
+
+@Service
+class ReservaService(
+    private val reservaRepository: ReservaRepository,
+    private val usuarioRepository: UsuarioRepository,
+    private val libroRepository: LibroRepository,
+) {
+
+    fun crearReserva(dto: ReservaDTO) {
+        val lector = usuarioRepository.getById(dto.idLector)
+            ?: throw ElementDoesNotExistException("Usuario no encontrado")
+
+        val libro = libroRepository.getById(dto.idLibro)
+            ?: throw ElementDoesNotExistException("Libro no encontrado")
+
+        if (libro.duenio?.id == lector.id) {
+            throw BusinessException("No podés reservar un libro que es tuyo")
+        }
+
+        if(!reservaRepository.libroEstaDisponible(libro, dto.fechaDesde, dto.fechaHasta)){
+            throw BusinessException("El libro ya no se encuentra disponible")
+        }
+
+        val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
+
+        if(reserva.fechasPasadas()){
+            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
+        }
+
+        reservaRepository.create(reserva)
+        usuarioRepository.update(lector)
+
+    }
+
+    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.getAll().map { reserva -> ReservaMapper.toDTO(reserva) }
+
+    fun buscar(value: String): List<ReservaDTO> = reservaRepository.search(value).map { reserva -> ReservaMapper.toDTO(reserva) }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+
+    //separar los prestamos
+    //manejar la paginación siempre en el back 
+
+    fun misPrestamos(
+        usuarioId: Int,
+        filtros: FiltroPrestamosDTO
+    ): PageDTO<PrestamoDTO> {
+
+        val usuario = usuarioRepository.getById(usuarioId)
+            ?: throw ElementDoesNotExistException("Usuario $usuarioId no encontrado")
+
+        val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
+
+        // Obtener reservas ordenadas del repositorio
+        val reservasOrdenadas = reservaRepository.prestamosPaginadosYOrdenados(
+            usuarioId = usuarioId,
+            tipo = filtros.tipo,
+            busqueda = filtros.busqueda,
+            sortBy = filtros.sortBy,
+            direction = filtros.direction
+        )
+
+        // Mapear a DTOs
+        val prestamosDTO = reservasOrdenadas.map { reserva ->
+            PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi)
+        }
+
+        // Paginar
+        return paginarPrestamos(prestamosDTO, filtros.page, filtros.size)
+    }
+
+    private fun paginarPrestamos(
+        prestamos: List<PrestamoDTO>,
+        page: Int,
+        size: Int
+    ): PageDTO<PrestamoDTO> {
+        val totalElements = prestamos.size
+        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
+        val fromIndex = page * size
+
+        val content = if (fromIndex >= totalElements) {
+            emptyList()
+        } else {
+            val toIndex = minOf(fromIndex + size, totalElements)
+            prestamos.subList(fromIndex, toIndex)
+        }
+
+        return PageDTO(
+            content = content,
+            page = page,
+            size = size,
+            totalElements = totalElements,
+            totalPages = totalPages
+        )
+    }
+
+
+    fun agregarReseña(reservaId: Int, rating: Double, texto: String, autorId: Int) {
+        val reserva = reservaRepository.getById(reservaId)
+            ?: throw ElementDoesNotExistException("Reserva $reservaId no encontrada")
+
+        val autor = usuarioRepository.getById(autorId)
+            ?: throw ElementDoesNotExistException("Usuario $autorId no encontrado")
+
+        //esta tmb:
+
+        if (reserva.lector.id != autorId)
+            throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        //
+
+        reserva.agregarReseña(Reseña(
+            rating = rating,
+            texto = texto,
+            fecha = LocalDate.now(),
+            autor = autor
+        ))
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean =
+        reservaRepository.libroEstaDisponible(libro, desde, hasta)
+
+}

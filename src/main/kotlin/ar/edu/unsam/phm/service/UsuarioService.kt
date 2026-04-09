@@ -1,0 +1,87 @@
+package ar.edu.unsam.phm.service
+
+import ar.edu.unsam.phm.domain.LibroRepository
+import ar.edu.unsam.phm.domain.ReservaRepository
+import ar.edu.unsam.phm.domain.TipoUsuario
+import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.domain.UsuarioRepository
+import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
+import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
+import ar.edu.unsam.phm.dto.UsuarioDTO
+import ar.edu.unsam.phm.exception.BusinessException
+import ar.edu.unsam.phm.exception.UserNotFoundException
+import ar.edu.unsam.phm.mapper.UsuarioMapper
+import org.springframework.stereotype.Service
+import java.util.*
+
+@Service
+class UsuarioService (
+    private val usuarioRepository: UsuarioRepository,
+    private val reservaRepository: ReservaRepository,
+    private val libroRepository: LibroRepository
+) {
+
+    private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
+        val tipoActual = usuario.tipoUsuario
+
+        if (tipoActual == nuevoTipo) return
+
+        val tieneReservasActivasOFuturas = reservaRepository.tieneReservasActivasOFuturas(usuario.id!!)
+        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario.id!!)
+
+        val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
+
+        if(pierdeRolLector && tieneReservasActivasOFuturas){
+            throw BusinessException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
+        }
+
+        val pierdeRolPublicador = (tipoActual == TipoUsuario.PUBLICADOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.LECTOR
+
+        if(pierdeRolPublicador && tieneLibrosCargados){
+            throw BusinessException("No se puede cambiar el tipo de usuario: tiene libros cargados a su nombre")
+        }
+    }
+
+    private fun validarEmail(nuevoEmail: String, usuarioExistente: Usuario){
+        if (usuarioExistente.email == nuevoEmail) return
+
+        val yaExiste = usuarioRepository.existsByEmail(nuevoEmail)
+
+        if (yaExiste){
+            throw BusinessException("Ya existe un usuario con ese email")
+        }
+    }
+
+    private fun validarDatos(dto: UsuarioActualizacionDTO){
+        if (dto.ciudad.isBlank()) throw BusinessException("La ciudad no puede quedar vacia")
+        if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
+    }
+
+    fun getUsuarios(): List<Usuario> {
+        return usuarioRepository.getAll()
+    }
+
+    fun getUsuarioPorId(id: Int): Usuario {
+       return usuarioRepository.getById(id) ?: throw UserNotFoundException("Usuario $id no encontrado")
+    }
+
+    fun actualizarUsuario(id: Int, dto: UsuarioActualizacionDTO) : UsuarioDTO {
+        val usuarioExistente = getUsuarioPorId(id)
+        validarCambioTipoUsuario(usuarioExistente, dto.tipoUsuario)
+        validarEmail(dto.email,usuarioExistente)
+        validarDatos(dto)
+
+        val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
+        usuarioRepository.update(usuarioActualizado)
+
+        return UsuarioMapper.toDTO(usuarioActualizado)
+    }
+
+    fun getPerfilUsuario(id: Int): PerfilUsuarioDTO {
+        val usuario = getUsuarioPorId(id)
+        val librosLeidos = reservaRepository.cantidadReservasDelUsuario(id)
+        val librosPrestados = reservaRepository.cantidadReservasDuenio(id)
+        return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
+    }
+
+}
