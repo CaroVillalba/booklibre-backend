@@ -23,31 +23,51 @@ class AuthService (
     private val jwtUtils: JwtUtils
 ) {
     fun login(userDto: LoginUserDTO): String {
-        val usuario = usuarioRepository.findByEmail(userDto.email)
-            ?: throw UserNotFoundException("Credenciales incorrectas")
+        var usuario = usuarioRepository.searchByExactEmail(userDto.email)
 
-        // Validar la password hasheada
-        if (!passwordEncoder.matches(userDto.password, usuario.password)) {
-            throw PasswordDoesntMatchException("Credenciales incorrectas")
+        if (userDto.email == "" || userDto.password == "") {
+            throw MissingCredentialsException("Falta o el email o la contraseña.")
         }
 
-        // Crear token
-        return jwtUtils.createToken(usuario.email, usuario.tipoUsuario.name, usuario.id!!)
+        //Valida que el usuario exista
+        if (usuario == null) {
+            throw UserNotFoundException("El correo electronico o la contraseña son incorrectos.")
+        }
+
+        //Valida la password
+        if (usuario.password != userDto.password) {
+            throw PasswordDoesntMatchException("El correo electronico o la contraseña son incorrectos.")
+        }
+
+        return usuario.id.toString()
     }
 
     fun register(userDto: RegisterUserDTO) {
-        if (usuarioRepository.existsByEmail(userDto.email)) {
-            throw UserConflictError("El email ya está registrado")
+        var userConflicts = ""
+
+        if (usuarioRepository.searchByExactUsername(userDto.nombre) != null) {
+            userConflicts += "USERNAME_ALREADY_EXISTS,"
         }
 
-        val nuevoUsuario = Usuario(
-            nombre = userDto.nombre,
-            email = userDto.email,
-            // HASHEAR antes de guardar
-            password = passwordEncoder.encode(userDto.password),
-            tipoUsuario = TipoUsuario.LECTOR, // Por defecto
-            descripcion = "", celular = "", ciudad = "", biblioKarmas = 0, fotoPerfil = null
+        if (usuarioRepository.searchByExactEmail(userDto.email) != null) {
+            userConflicts += "EMAIL_ALREADY_EXISTS,"
+        }
+
+        if (userConflicts != "") {
+            throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
+        }
+
+        usuarioRepository.create(
+            Usuario(
+            userDto.nombre,
+            "",
+            userDto.email,
+            "12345",
+            "",
+            TipoUsuario.LECTOR_PUBLICADOR,
+            0,
+            null,
+            password = userDto.password)
         )
-        usuarioRepository.save(nuevoUsuario)
     }
 }
