@@ -12,8 +12,12 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import kotlin.jvm.optionals.getOrNull
+import kotlin.math.ceil
 
 @Service
 class LibroService {
@@ -46,6 +50,7 @@ class LibroService {
         //las validaciones podrían ir dentro del Filtro (no filtroDTO)
         val lector = usuarioService.getUsuarioPorId(userId)
 
+        /*
         val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
             filtros.titulo,
             filtros.generos,
@@ -57,32 +62,38 @@ class LibroService {
             filtros.sortBy,
             filtros.direction
         )
+         */
 
-        val librosDTO = librosOrdenados.map {
+        val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
+            Sort.by(Sort.Order.desc(filtros.sortBy))
+        } else {
+            Sort.by(Sort.Order.asc(filtros.sortBy))
+        }
+
+        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size).sort(sort)
+
+        val count = libroRepository.count().toInt()
+        val librosOrdenadosPage = libroRepository.searchPagedAndOrdered(
+            filtros.titulo,
+            filtros.generos,
+            filtros.paginasMin,
+            filtros.paginasMax,
+            filtros.isbn,
+            pageRequest,
+        ).toList()
+
+        val librosOrdenadosList = librosOrdenadosPage.toList()
+
+        val librosDTO = librosOrdenadosList.map {
             LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
         }
 
-        return paginarLibros(librosDTO, filtros.page, filtros.size)
-    }
-
-    private fun paginarLibros(libros: List<LibroDTO>, page: Int, size: Int): PageDTO<LibroDTO> {
-        val totalElements = libros.size
-        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
-        val fromIndex = page * size
-
-        val content = if (fromIndex >= totalElements) {
-            emptyList()
-        } else {
-            val toIndex = minOf(fromIndex + size, totalElements)
-            libros.subList(fromIndex, toIndex)
-        }
-
         return PageDTO(
-            content = content,
-            page = page,
-            size = size,
-            totalElements = totalElements,
-            totalPages = totalPages
+            content = librosDTO,
+            page = pageRequest.pageNumber,
+            size = pageRequest.pageSize,
+            totalElements = count,
+            totalPages = ceil((count / pageRequest.pageSize).toDouble()).toInt(),
         )
     }
 
