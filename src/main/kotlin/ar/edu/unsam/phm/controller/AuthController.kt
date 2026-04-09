@@ -14,19 +14,26 @@ import org.springframework.web.bind.annotation.*
     "http://localhost:5174"
 ])
 class AuthController(val authService: AuthService) {
-    @PostMapping("/login")
+    @GetMapping("/login")
     fun login(
-        @RequestBody loginDTO: LoginUserDTO
+        @RequestParam email: String,
+        @RequestParam pw: String,
+        @RequestParam rememberMe: Boolean
     ): ResponseEntity<String> {
-        val token = authService.login(loginDTO)
+        val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
 
-        return ResponseEntity.ok(token)
+        return ResponseEntity.ok(userId)
     }
 
     @PostMapping("/register")
-    fun register(@RequestBody userDto: RegisterUserDTO): ResponseEntity<Unit> {
-        authService.register(userDto)
+    fun register(@RequestBody userDto: RegisterUserDTO): ResponseEntity<String> {
+        try {
+            authService.register(userDto)
+        }
+        catch (e: UserConflictError) {
+            return ResponseEntity.badRequest().body(e.errors)
+        }
 
-        return ResponseEntity(HttpStatus.CREATED)
+        return ResponseEntity.ok("")
     }
 }
