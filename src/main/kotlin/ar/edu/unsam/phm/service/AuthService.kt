@@ -30,7 +30,7 @@ class AuthService (private val usuarioRepository: UsuarioRepository) {
             throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
         }
 
-        usuarioRepository.create(
+        usuarioRepository.save(
             Usuario(
             userDto.nombre,
             "",
