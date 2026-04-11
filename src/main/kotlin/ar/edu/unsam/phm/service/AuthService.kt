@@ -2,51 +2,65 @@ package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.exception.*
-import ar.edu.unsam.phm.repository.UsuarioRepository
-import ar.edu.unsam.phm.security.JwtUtils
-import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-data class Session(val userId: Long?)
+data class Session(val userId: Int?)
 
 @Service
-class AuthService (
-    private val usuarioRepository: UsuarioRepository,
-    private val passwordEncoder: PasswordEncoder,
-    private val jwtUtils: JwtUtils
-) {
-    fun login(userDto: LoginUserDTO): String {
-        val usuario = usuarioRepository.findByEmail(userDto.email)
-            ?: throw UserNotFoundException("Credenciales incorrectas")
+class AuthService (private val usuarioRepository: UsuarioRepository) {
+    fun register(userDto: RegisterUserDTO) {
+        var userConflicts = ""
 
-        // Validar la password hasheada
-        if (!passwordEncoder.matches(userDto.password, usuario.password)) {
-            throw PasswordDoesntMatchException("Credenciales incorrectas")
+        if (usuarioRepository.searchByExactUsername(userDto.nombre) != null) {
+            userConflicts += "USERNAME_ALREADY_EXISTS,"
         }
 
-        // Crear token
-        return jwtUtils.createToken(usuario.email, usuario.tipoUsuario.name, usuario.id!!)
+        if (usuarioRepository.searchByExactEmail(userDto.email) != null) {
+            userConflicts += "EMAIL_ALREADY_EXISTS,"
+        }
+
+        if (userConflicts != "") {
+            throw UserConflictError("Hubieron conflictos con usuarios existentes", userConflicts)
+        }
+
+        usuarioRepository.save(
+            Usuario(
+            userDto.nombre,
+            "",
+            userDto.email,
+            "12345",
+            "",
+            TipoUsuario.LECTOR_PUBLICADOR,
+            0,
+            null,
+            password = userDto.password)
+        )
     }
 
-    fun register(userDto: RegisterUserDTO) {
-        if (usuarioRepository.existsByEmail(userDto.email)) {
-            throw UserConflictError("El email ya está registrado")
+    fun login(userDto: LoginUserDTO): String {
+        var usuario = usuarioRepository.searchByExactEmail(userDto.email)
+
+        if (userDto.email == "" || userDto.password == "") {
+            throw MissingCredentialsException("Falta o el email o la contraseña.")
         }
 
-        val nuevoUsuario = Usuario(
-            nombre = userDto.nombre,
-            email = userDto.email,
-            // HASHEAR antes de guardar
-            password = passwordEncoder.encode(userDto.password),
-            tipoUsuario = TipoUsuario.LECTOR, // Por defecto
-            descripcion = "", celular = "", ciudad = "", biblioKarmas = 0, fotoPerfil = null
-        )
-        usuarioRepository.save(nuevoUsuario)
+        //Valida que el usuario exista
+        if (usuario == null) {
+            throw UserNotFoundException("El correo electronico o la contraseña son incorrectos.")
+        }
+
+        //Valida la password
+        if (usuario.password != userDto.password) {
+            throw PasswordDoesntMatchException("El correo electronico o la contraseña son incorrectos.")
+        }
+
+        return usuario.id.toString()
     }
 }
