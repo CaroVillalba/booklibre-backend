@@ -17,13 +17,13 @@ class DataInitializer(
     @PostConstruct
     fun init() {
 
-        // Solo inicializar si la base está vacía
+
         if (usuarioRepository.count() > 0) {
-            println("⚠️ Base de datos ya tiene datos, saltando inicialización")
+            println("Base de datos ya tiene datos, saltando inicialización")
             return
         }
 
-        println("📚 Inicializando base de datos con datos de prueba...")
+        println("Inicializando base de datos con datos de prueba...")
 
         // ----------------------- USUARIOS ------------------------------------
         val ana = usuarioRepository.save(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15)))
@@ -103,6 +103,6 @@ class DataInitializer(
         // Guardar las reservas con reseñas
         reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15))
 
-        println("✅ Base de datos inicializada correctamente")
+        println("Base de datos inicializada correctamente")
     }
 }
