@@ -1,7 +1,6 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.LibroRepository
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
@@ -10,6 +9,7 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.repository.LibroRepository
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest

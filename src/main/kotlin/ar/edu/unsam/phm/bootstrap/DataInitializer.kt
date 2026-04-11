@@ -1,6 +1,9 @@
 package ar.edu.unsam.phm.bootstrap
 
 import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 import java.time.LocalDate
