@@ -13,6 +13,10 @@ import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
+import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -53,59 +57,44 @@ class ReservaService(
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
-
-    //separar los prestamos
-    //manejar la paginación siempre en el back
     fun misPrestamos(
         usuarioId: Long,
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
         val usuario = usuarioRepository.findById(usuarioId)
-            .orElseThrow{ElementDoesNotExistException("Usuario $usuarioId no encontrado")}
+            .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
+
+
+        val sortField = when (filtros.sortBy.lowercase()) {
+            "titulolibro" -> "libro.titulo"
+            "fechadesde" -> "fechaDesde"
+            "fechahasta" -> "fechaHasta"
+            else -> "fechaDesde"
+        }
+
+        val sort = if (filtros.direction.lowercase() == "desc") Sort.by(sortField).descending()
+        else Sort.by(sortField).ascending()
+
+
+        val pageable = PageRequest.of(filtros.page, filtros.size, sort)
+
+
+        val paginaReservas = when (filtros.tipo.uppercase()) {
+            "PRESTADOS_A_MI" -> reservaRepository.findPrestadosAMi(usuarioId, filtros.busqueda, pageable)
+            "PRESTADOS_POR_MI" -> reservaRepository.findPrestadosPorMi(usuarioId, filtros.busqueda, pageable)
+            else -> Page.empty()
+        }
+
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
-        // Obtener reservas ordenadas del repositorio
-        val reservasOrdenadas = reservaRepository.prestamosPaginadosYOrdenados(
-            usuarioId = usuarioId,
-            tipo = filtros.tipo,
-            busqueda = filtros.busqueda,
-            sortBy = filtros.sortBy,
-            direction = filtros.direction
-        )
-
-        // Mapear a DTOs
-        val prestamosDTO = reservasOrdenadas.map { reserva: Reserva ->
-            PrestamoMapper.toDTO(reserva, usuario, esPrestadoAMi)
-        }
-
-        // Paginar
-        return paginarPrestamos(prestamosDTO, filtros.page, filtros.size)
-    }
-
-    private fun paginarPrestamos(
-        prestamos: List<PrestamoDTO>,
-        page: Int,
-        size: Int
-    ): PageDTO<PrestamoDTO> {
-        val totalElements = prestamos.size
-        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
-        val fromIndex = page * size
-
-        val content = if (fromIndex >= totalElements) {
-            emptyList()
-        } else {
-            val toIndex = minOf(fromIndex + size, totalElements)
-            prestamos.subList(fromIndex, toIndex)
-        }
-
         return PageDTO(
-            content = content,
-            page = page,
-            size = size,
-            totalElements = totalElements,
-            totalPages = totalPages
+            content = paginaReservas.content.map { PrestamoMapper.toDTO(it, usuario, esPrestadoAMi) },
+            page = paginaReservas.number,
+            size = paginaReservas.size,
+            totalElements = paginaReservas.totalElements.toInt(),
+            totalPages = paginaReservas.totalPages
         )
     }
 
@@ -133,13 +122,13 @@ class ReservaService(
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
 
-    //TODO: Solucionado por ahora, ya que la función anterior está comentada en el repo. Después hay que revisar.
-
-    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-        return !reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
-            libroId = libro.id!!,
-            hasta = hasta,
-            desde = desde
-        )
-    }
+//    //TODO: Solucionado por ahora, ya que la función anterior está comentada en el repo. Después hay que revisar.
+//
+//    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
+//        return !reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+//            libroId = libro.id!!,
+//            hasta = hasta,
+//            desde = desde
+//        )
+//    }
 }
