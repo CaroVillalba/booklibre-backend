@@ -47,53 +47,46 @@ class LibroService {
 
     //Ver Json view
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
-        //las validaciones podrían ir dentro del Filtro (no filtroDTO)
         val lector = usuarioService.getUsuarioPorId(userId)
 
-        /*
-        val librosOrdenados = libroRepository.searchLibrosPaginadosYOrdenados(
+        val sortField = when (filtros.sortBy.lowercase()) {
+            "duenionombre" -> "duenio.nombre"
+            "autor" -> "autor"
+            "titulo" -> "titulo"
+            else -> "titulo"
+        }
+
+        val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
+            Sort.by(Sort.Order.desc(sortField))
+        } else {
+            Sort.by(Sort.Order.asc(sortField))
+        }
+
+        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
+
+        val librosPage = libroRepository.searchPagedAndOrdered(
             filtros.titulo,
             filtros.generos,
             filtros.paginasMin,
             filtros.paginasMax,
             filtros.isbn,
             filtros.prestadoPorUsuario,
-            { libro -> reservaService.libroEstaDisponible(libro, filtros.desde, filtros.hasta) },
-            filtros.sortBy,
-            filtros.direction
+            filtros.desde,
+            filtros.hasta,
+            pageRequest
         )
-         */
 
-        val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
-            Sort.by(Sort.Order.desc(filtros.sortBy))
-        } else {
-            Sort.by(Sort.Order.asc(filtros.sortBy))
-        }
-
-        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
-
-        val count = libroRepository.count().toInt()
-        val librosOrdenadosPage = libroRepository.searchPagedAndOrdered(
-            filtros.titulo,
-            filtros.generos,
-            filtros.paginasMin,
-            filtros.paginasMax,
-            filtros.isbn,
-            pageRequest,
-        ).toList()
-
-        val librosOrdenadosList = librosOrdenadosPage.toList()
-
-        val librosDTO = librosOrdenadosList.map {
+        // Ya no necesitamos filtrar en memoria - la query ya trae solo los disponibles
+        val librosDTO = librosPage.content.map {
             LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
         }
 
         return PageDTO(
             content = librosDTO,
-            page = pageRequest.pageNumber,
-            size = pageRequest.pageSize,
-            totalElements = count,
-            totalPages = ceil((count / pageRequest.pageSize).toDouble()).toInt(),
+            page = librosPage.number,
+            size = librosPage.size,
+            totalElements = librosPage.totalElements.toInt(),
+            totalPages = librosPage.totalPages
         )
     }
 
