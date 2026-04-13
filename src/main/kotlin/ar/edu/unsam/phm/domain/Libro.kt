@@ -59,17 +59,34 @@ enum class Idioma {
 //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 abstract class Libro (
-    @Column(length=256) open var imgUrl: String = "",
-    @Column(length=128) open var titulo: String = "",
-    @Column(length=2048) open var descripcion: String = "",
+    @Column(length=256)
+    open var imgUrl: String = "",
+
+    @Column(length=128)
+    open var titulo: String = "",
+
+    @Column(length=2048)
+    open var descripcion: String = "",
+
     open var genero: Genero? = null,
-    @Column(length=128) open var autor: String = "",
+
+    @Column(length=128)
+    open var autor: String = "",
+
     open var cantidadPaginas: Int = 0,
-    @Column(length=13) open var isbn13: String = "",
+
+    @Column(length=13)
+    open var isbn13: String = "",
+
     open var idioma: Idioma? = null,
-    @Column(length=128) open var editorial: String = "",
+
+    @Column(length=128)
+    open var editorial: String = "",
+
     open var estado: EstadoLibro? = null,
+
     open var fechaPublicacion: LocalDate = LocalDate.now(),
+
     @ManyToOne(fetch = FetchType.LAZY)
     open var duenio: Usuario? = null, //Many to one
 ){

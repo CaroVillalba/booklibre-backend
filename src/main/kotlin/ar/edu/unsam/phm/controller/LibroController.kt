@@ -28,6 +28,11 @@ class LibroController {
     @Autowired
     private lateinit var objectMapper: ObjectMapper
 
+
+    /////////////////////////////////////HOME/////////////////////////////////////
+
+    //Búsqueda de Libros desde Home:
+
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
@@ -35,6 +40,12 @@ class LibroController {
     ): PageDTO<LibroDTO> {
         return libroService.buscarLibrosPaginados(filtros, userId)
     }
+
+
+
+    /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
+
+    //Búsqueda de Libro por ID desde detalle
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
@@ -48,11 +59,20 @@ class LibroController {
         return LibroMapper.toDTO(libro, lector, desde, hasta)
     }
 
+    //Obtención de reseñas para visualizar en el detalle del Libro
+
     @GetMapping("/{id}/reseñas")
     fun obtenerResenias(@PathVariable id: Long): ResponseEntity<List<ReseñaDTO>> {
         val libro = libroService.obtenerPorId(id)
         return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
     }
+
+
+
+
+    /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
+
+    //Obtención del Libro por ID para edición
 
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
@@ -64,6 +84,8 @@ class LibroController {
         return LibroMapper.toLibroAEditarDTO(libro)
     }
 
+    //Creación del Libro
+
     @PostMapping
     fun crearLibro(
         @RequestBody libro: Libro,
@@ -74,6 +96,8 @@ class LibroController {
         libroService.crearLibro(libro)
     }
 
+    //Actualización del Libro
+
     @PatchMapping("/{id}")
     fun actualizar(
         @PathVariable id: Long,
@@ -83,6 +107,11 @@ class LibroController {
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
     }
+
+
+    /////////////////////////////////////PERFIL DE USUARIO/////////////////////////////////////
+
+    //Eliminación del Libro
 
     @DeleteMapping("/{id}")
     fun eliminarLibro(@PathVariable id: Long) : ResponseEntity<Void>{
