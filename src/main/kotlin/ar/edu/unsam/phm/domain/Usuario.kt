@@ -52,7 +52,7 @@ class Usuario(
     val fechaRegistro: LocalDate = LocalDate.now(),
 
     @Column(nullable=false)
-    val password: String = "DIDNTPUTAPASSWORDMYBAD"
+    val password: String
 ){
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
