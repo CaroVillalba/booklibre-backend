@@ -22,7 +22,7 @@ object UsuarioMapper {
         )
     }
 
-    fun toPerfilUsuarioDTO(usuario: Usuario, librosLeidos : Int, librosPrestados : Int): PerfilUsuarioDTO {
+    fun toPerfilUsuarioDTO(usuario: Usuario, librosLeidos : Long, librosPrestados : Long): PerfilUsuarioDTO {
         return PerfilUsuarioDTO(
             id = usuario.id,
             nombre = usuario.nombre,
