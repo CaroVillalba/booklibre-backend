@@ -2,10 +2,10 @@ package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.exception.*
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import org.springframework.stereotype.Service
 
 import java.util.UUID

@@ -55,7 +55,7 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 @Entity
-@Table(name="Libro")
+@Table(name="libro")
 //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 abstract class Libro (
@@ -73,11 +73,13 @@ abstract class Libro (
     @ManyToOne(fetch = FetchType.LAZY)
     open var duenio: Usuario? = null, //Many to one
 ){
+
+
     @Id
     @GeneratedValue
     open var id: Long? = null
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
+    @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf() //One to many
 
     open var fechaAgregado: LocalDate = LocalDate.now()
@@ -101,17 +103,17 @@ abstract class Libro (
     }
 
     fun validar() {
-        if (titulo.isNullOrBlank()) throw BusinessException("El título es obligatorio")
-        if (autor.isNullOrBlank()) throw BusinessException("El autor es obligatorio")
-        if (isbn13 == null || isbn13?.length != 13 || !isbn13!!.all { it.isDigit() }) {
+        if (titulo.isBlank()) throw BusinessException("El título es obligatorio")
+        if (autor.isBlank()) throw BusinessException("El autor es obligatorio")
+        if (isbn13.length != 13 || !isbn13.all { it.isDigit() }) {
             throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
         }
-        if (cantidadPaginas == null || cantidadPaginas!! <= 0) {
+        if (cantidadPaginas <= 0) {
             throw BusinessException("La cantidad de páginas debe ser mayor a 0")
         }
-        if (imgUrl.isNullOrBlank()) throw BusinessException("La URL de la imagen es obligatoria")
-        if (editorial.isNullOrBlank()) throw BusinessException("La editorial es obligatoria")
-        if (fechaPublicacion!!.isAfter(LocalDate.now())) {
+        if (imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
+        if (editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
+        if (fechaPublicacion.isAfter(LocalDate.now())) {
             throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
         }
     }
@@ -135,7 +137,7 @@ class LibroComun(
 ): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
-        return cantidadPaginas!! * factor
+        return cantidadPaginas * factor
     }
 }
 
@@ -176,6 +178,6 @@ class LibroColeccionable(
 ): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
-        return quintaParte + cantidadPaginas!!
+        return quintaParte + cantidadPaginas
     }
 }
