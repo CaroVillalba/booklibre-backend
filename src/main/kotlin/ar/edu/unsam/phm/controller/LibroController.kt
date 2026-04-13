@@ -64,7 +64,7 @@ class LibroController {
     @GetMapping("/{id}/reseñas")
     fun obtenerResenias(@PathVariable id: Long): ResponseEntity<List<ReseñaDTO>> {
         val libro = libroService.obtenerPorId(id)
-        return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
+        return ResponseEntity.ok(libro.resenias().map { ReseñaMapper.toDTO(it) })
     }
 
 
@@ -91,9 +91,7 @@ class LibroController {
         @RequestBody libro: Libro,
         @RequestParam userId: Long
     ) {
-        val duenio = usuarioService.getUsuarioPorId(userId)
-        libro.duenio = duenio
-        libroService.crearLibro(libro)
+        libroService.crearLibro(libro, userId)
     }
 
     //Actualización del Libro

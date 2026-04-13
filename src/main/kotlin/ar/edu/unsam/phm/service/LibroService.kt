@@ -93,8 +93,12 @@ class LibroService {
     }
 
     @Transactional(rollbackOn = [Exception::class])
-    fun crearLibro(libro: Libro) {
+    fun crearLibro(libro: Libro, userId: Long) {
         libro.validar()
+
+        val duenio = usuarioService.getUsuarioPorId(userId)
+        libro.duenio = duenio
+
         libroRepository.save(libro)
     }
 
