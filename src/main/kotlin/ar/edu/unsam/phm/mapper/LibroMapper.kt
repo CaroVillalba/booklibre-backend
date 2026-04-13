@@ -29,11 +29,7 @@ object LibroMapper {
             libro.estado!!.name,
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
-            bibliokarma = if (desde != null && hasta != null) {
-                Reserva(lector, libro, desde, hasta).calcularBibliokarmas()
-            } else {
-                libro.calcularPlus(lector)
-            }
+            bibliokarma = Reserva(lector, libro, desde, hasta).calcularBibliokarmas()
         )
     }
 

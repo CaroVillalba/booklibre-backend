@@ -23,6 +23,7 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
 //        return libro.reservas
 //    }
 
+
     fun findByLectorId(lectorId: Long): List<Reserva>
 
 

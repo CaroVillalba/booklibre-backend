@@ -12,10 +12,14 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.time.LocalDate
+import java.util.Optional
 
 interface LibroRepository : JpaRepository<Libro, Long> {
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
+
+    @EntityGraph(attributePaths = ["reservas", "reservas.resenia"])
+    override fun findById(id: Long): Optional<Libro>
 
     @Query("""SELECT l
                     FROM Libro l
@@ -68,6 +72,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         WHERE NOT (res.fechaHasta < :desde OR res.fechaDesde > :hasta)
     )
 """)
+    @EntityGraph(attributePaths = ["reservas"])
     fun searchPagedAndOrdered(
         @Param("titulo") titulo: String?,
         @Param("generos") generos: List<Genero>?,
@@ -131,6 +136,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
                 AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
           )
     """)
+    @EntityGraph(attributePaths = ["reservas"])
     fun findDisponiblesByDuenioId(
         @Param("duenioId") duenioId: Long,
         @Param("hoy") hoy: LocalDate,
@@ -148,6 +154,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
                 AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
           )
     """)
+    @EntityGraph(attributePaths = ["reservas"])
     fun findPrestadosByDuenioId(
         @Param("duenioId") duenioId: Long,
         @Param("hoy") hoy: LocalDate,
@@ -175,6 +182,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         FROM Libro l
         WHERE l.duenio.id = :duenioId
     """)
+    @EntityGraph(attributePaths = ["reservas"])
     fun findTodosConDisponibilidadByDuenioId(
         @Param("duenioId") duenioId: Long,
         @Param("hoy") hoy: LocalDate,
