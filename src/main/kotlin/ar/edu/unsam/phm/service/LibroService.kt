@@ -12,10 +12,12 @@ import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.ceil
 
@@ -110,33 +112,119 @@ class LibroService {
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
-        val duenio = usuarioService.getUsuarioPorId(usuarioId)
+        usuarioService.getUsuarioPorId(usuarioId)
 
-        val librosOrdenados = libroRepository.librosDeDuenioFiltradosYOrdenados(
-            duenio,
-            estado = estado,
-            sortBy = sortBy,
-            direction = direction
-        )
+        val hoy = LocalDate.now()
 
-        val totalElements = librosOrdenados.size
-        val totalPages = if (totalElements == 0) 0 else (totalElements + size - 1) / size
-        val fromIndex = page * size
+        return when (estado.uppercase()) {
+            "DISPONIBLE" -> {
+                val pageable = PageRequest.of(page, size, buildSortParaLibro(sortBy, direction))
+                val librosPage = libroRepository.findDisponiblesByDuenioId(usuarioId, hoy, pageable)
 
-        val content = if (fromIndex >= totalElements) {
-            emptyList()
+                val content = librosPage.content.map { libro ->
+                    LibroUsuarioDTO(
+                        id = libro.id,
+                        titulo = libro.titulo,
+                        imgUrl = libro.imgUrl,
+                        autor = libro.autor,
+                        genero = libro.genero!!,
+                        disponible = true,
+                        fechaAgregado = libro.fechaAgregado,
+                    )
+                }
+
+                PageDTO(
+                    content = content,
+                    page = librosPage.number,
+                    size = librosPage.size,
+                    totalElements = librosPage.totalElements.toInt(),
+                    totalPages = librosPage.totalPages,
+                )
+            }
+
+            "PRESTADO" -> {
+                val pageable = PageRequest.of(page, size, buildSortParaLibro(sortBy, direction))
+                val librosPage = libroRepository.findPrestadosByDuenioId(usuarioId, hoy, pageable)
+
+                val content = librosPage.content.map { libro ->
+                    LibroUsuarioDTO(
+                        id = libro.id,
+                        titulo = libro.titulo,
+                        imgUrl = libro.imgUrl,
+                        autor = libro.autor,
+                        genero = libro.genero!!,
+                        disponible = false,
+                        fechaAgregado = libro.fechaAgregado,
+                    )
+                }
+
+                PageDTO(
+                    content = content,
+                    page = librosPage.number,
+                    size = librosPage.size,
+                    totalElements = librosPage.totalElements.toInt(),
+                    totalPages = librosPage.totalPages,
+                )
+            }
+
+            else -> {
+                val pageable = PageRequest.of(page, size, buildSortParaProjection(sortBy, direction))
+                val librosPage = libroRepository.findTodosConDisponibilidadByDuenioId(usuarioId, hoy, pageable)
+
+                val content = librosPage.content.map { row ->
+                    LibroUsuarioDTO(
+                        id = row.id,
+                        titulo = row.titulo,
+                        imgUrl = row.imgUrl,
+                        autor = row.autor,
+                        genero = row.genero,
+                        disponible = row.disponible,
+                        fechaAgregado = row.fechaAgregado,
+                    )
+                }
+
+                PageDTO(
+                    content = content,
+                    page = librosPage.number,
+                    size = librosPage.size,
+                    totalElements = librosPage.totalElements.toInt(),
+                    totalPages = librosPage.totalPages,
+                )
+            }
+        }
+    }
+
+    private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
+        val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
+            Sort.Direction.DESC
         } else {
-            val toIndex = minOf(fromIndex + size, totalElements)
-            librosOrdenados.subList(fromIndex, toIndex)
+            Sort.Direction.ASC
         }
 
-        return PageDTO(
-            content = content,
-            page = page,
-            size = size,
-            totalElements = totalElements,
-            totalPages = totalPages,
-        )
+        val property = when (sortBy.lowercase()) {
+            "titulo" -> "titulo"
+            "fechaagregado" -> "fechaAgregado"
+            else -> "fechaAgregado"
+        }
+
+        return Sort.by(sortDirection, property)
+    }
+
+    private fun buildSortParaProjection(sortBy: String, direction: String): Sort {
+        val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
+            Sort.Direction.DESC
+        } else {
+            Sort.Direction.ASC
+        }
+
+        val property = when (sortBy.lowercase()) {
+            "titulo" -> "titulo"
+            "fechaagregado" -> "fechaAgregado"
+            "disponibilidad" -> "disponible"
+            else -> "fechaAgregado"
+        }
+
+        return Sort.by(sortDirection, property)
     }
 
     @Transactional(rollbackOn = [Exception::class])

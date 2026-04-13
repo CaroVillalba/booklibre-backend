@@ -77,7 +77,7 @@ abstract class Libro (
     @GeneratedValue
     open var id: Long? = null
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
+    @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf() //One to many
 
     open var fechaAgregado: LocalDate = LocalDate.now()

@@ -4,8 +4,10 @@ import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
+import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -118,62 +120,66 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     }
     */
 
-    fun librosDeDuenioFiltradosYOrdenados(
-        duenio: Usuario,
-        estado: String,
-        sortBy: String,
-        direction: String
-    ): List<LibroUsuarioDTO> {
-        val librosDelDuenio = findByDuenio(duenio)
-            .map { libro ->
-                LibroUsuarioDTO(
-                    id = libro.id,
-                    titulo = libro.titulo,
-                    imgUrl = libro.imgUrl,
-                    autor = libro.autor,
-                    genero = libro.genero!!,
-                    disponible = libro.estaDisponibleHoy(),
-                    fechaAgregado = libro.fechaAgregado,
+    @Query("""
+        SELECT l
+        FROM Libro l
+        WHERE l.duenio.id = :duenioId
+          AND NOT EXISTS (
+              SELECT r
+              FROM Reserva r
+              WHERE r.libro = l
+                AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
+          )
+    """)
+    fun findDisponiblesByDuenioId(
+        @Param("duenioId") duenioId: Long,
+        @Param("hoy") hoy: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
+
+    @Query("""
+        SELECT l
+        FROM Libro l
+        WHERE l.duenio.id = :duenioId
+          AND EXISTS (
+              SELECT r
+              FROM Reserva r
+              WHERE r.libro = l
+                AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
+          )
+    """)
+    fun findPrestadosByDuenioId(
+        @Param("duenioId") duenioId: Long,
+        @Param("hoy") hoy: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
+
+    @Query("""
+        SELECT
+            l.id as id,
+            l.titulo as titulo,
+            l.imgUrl as imgUrl,
+            l.autor as autor,
+            l.genero as genero,
+            CASE
+                WHEN EXISTS (
+                    SELECT r
+                    FROM Reserva r
+                    WHERE r.libro = l
+                      AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
                 )
-            }
-
-        val librosFiltrados = when (estado.uppercase()) {
-            "DISPONIBLE" -> librosDelDuenio.filter { it.disponible }
-            "PRESTADO" -> librosDelDuenio.filter { !it.disponible }
-            else -> librosDelDuenio
-        }
-
-        return when (sortBy.lowercase()) {
-            "titulo" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.titulo.lowercase() }
-                } else {
-                    librosFiltrados.sortedBy { it.titulo.lowercase() }
-                }
-            }
-            "disponibilidad" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.disponible }
-                } else {
-                    librosFiltrados.sortedBy { it.disponible }
-                }
-            }
-            "fechaagregado" -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.fechaAgregado }
-                } else {
-                    librosFiltrados.sortedBy { it.fechaAgregado }
-                }
-            }
-            else -> {
-                if (direction.equals("desc", ignoreCase = true)) {
-                    librosFiltrados.sortedByDescending { it.fechaAgregado }
-                } else {
-                    librosFiltrados.sortedBy { it.fechaAgregado }
-                }
-            }
-        }.toList()
-    }
+                THEN false
+                ELSE true
+            END as disponible,
+            l.fechaAgregado as fechaAgregado
+        FROM Libro l
+        WHERE l.duenio.id = :duenioId
+    """)
+    fun findTodosConDisponibilidadByDuenioId(
+        @Param("duenioId") duenioId: Long,
+        @Param("hoy") hoy: LocalDate,
+        pageable: Pageable
+    ): Page<LibroUsuarioProjection>
 
     fun tieneLibrosDeDuenio(duenio: Usuario): Boolean{
         return findByDuenio(duenio).isNotEmpty()
