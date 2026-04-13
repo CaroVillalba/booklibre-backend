@@ -73,8 +73,6 @@ abstract class Libro (
     @ManyToOne(fetch = FetchType.LAZY)
     open var duenio: Usuario? = null, //Many to one
 ){
-
-
     @Id
     @GeneratedValue
     open var id: Long? = null
@@ -95,10 +93,10 @@ abstract class Libro (
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
-    fun reseñas(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
+    fun resenias(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
 
     fun ratingPromedio(): Double? {
-        val ratings = reseñas().map { it.rating }
+        val ratings = resenias().map { it.rating }
         return if (ratings.isEmpty()) null else ratings.average()
     }
 
