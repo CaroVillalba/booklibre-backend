@@ -39,21 +39,6 @@ object UsuarioMapper {
         )
     }
 
-    fun toEntity(dto: UsuarioDTO): Usuario {
-        validate(dto)
-        return Usuario(
-            nombre = dto.nombre,
-            descripcion = dto.descripcion,
-            email = dto.email,
-            celular = dto.celular,
-            ciudad = dto.ciudad,
-            tipoUsuario = dto.tipoUsuario,
-            biblioKarmas = dto.biblioKarmas,
-            fotoPerfil = dto.fotoPerfil,
-            fechaRegistro = dto.fechaRegistro,
-        )
-    }
-
     fun toUpdateEntity(usuario: Usuario, dto: UsuarioActualizacionDTO): Usuario {
         validarActualizacion(dto)
         usuario.descripcion = dto.descripcion
