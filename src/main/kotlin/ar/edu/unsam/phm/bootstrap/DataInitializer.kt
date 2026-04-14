@@ -103,6 +103,16 @@ class DataInitializer(
         // Guardar las reservas con reseñas
         reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15))
 
+        println("Sincronizando bibliokarmas de usuarios...")
+        usuarioRepository.findAll().forEach { usuario ->
+            val reservasDelUsuario = reservaRepository.findByLectorId(usuario.id!!)
+
+            val totalPuntos = reservasDelUsuario.sumOf { it.calcularBibliokarmas() }
+
+            usuario.biblioKarmas = totalPuntos
+            usuarioRepository.save(usuario)
+        }
+
         println("Base de datos inicializada correctamente")
     }
 }
