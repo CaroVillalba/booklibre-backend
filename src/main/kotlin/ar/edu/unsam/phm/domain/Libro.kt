@@ -59,25 +59,25 @@ enum class Idioma {
 //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 abstract class Libro (
-    @Column(length=256) open var imgUrl: String = "",
-    @Column(length=128) open var titulo: String = "",
-    @Column(length=2048) open var descripcion: String = "",
-    open var genero: Genero? = null,
-    @Column(length=128) open var autor: String = "",
-    open var cantidadPaginas: Int = 0,
-    @Column(length=13) open var isbn13: String = "",
-    open var idioma: Idioma? = null,
-    @Column(length=128) open var editorial: String = "",
-    open var estado: EstadoLibro? = null,
-    open var fechaPublicacion: LocalDate = LocalDate.now(),
-    @ManyToOne(fetch = FetchType.LAZY)
-    open var duenio: Usuario? = null, //Many to one
+
 ){
-
-
     @Id
     @GeneratedValue
     open var id: Long? = null
+
+    @Column(length=256) lateinit open var imgUrl: String
+    @Column(length=128) lateinit open var titulo: String
+    @Column(length=2048) lateinit open var descripcion: String
+    lateinit var genero: Genero
+    @Column(length=128) lateinit open var autor: String
+    open var cantidadPaginas: Int = 0
+    @Column(length=13) lateinit open var isbn13: String
+    lateinit open var idioma: Idioma
+    @Column(length=128) lateinit open var editorial: String
+    lateinit open var estado: EstadoLibro
+    lateinit open var fechaPublicacion: LocalDate
+    @ManyToOne(fetch = FetchType.LAZY)
+    lateinit open var duenio: Usuario //Many to one
 
     @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf() //One to many
@@ -121,20 +121,7 @@ abstract class Libro (
 
 /////////////////////////////////TEMPLATE/////////////////////////////////
 @Entity
-class LibroComun(
-    imgUrl: String = "",
-    titulo: String = "",
-    descripcion: String = "",
-    genero: Genero? = null,
-    autor: String = "",
-    cantidadPaginas: Int = 0,
-    isbn13: String = "",
-    idioma: Idioma? = null,
-    editorial: String = "",
-    fechaPublicacion: LocalDate = LocalDate.now(),
-    estado: EstadoLibro? = null,
-    duenio: Usuario? = null, //Many to one
-): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
+class LibroComun : Libro() {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
         return cantidadPaginas * factor
@@ -142,42 +129,62 @@ class LibroComun(
 }
 
 @Entity
-class LibroConDedicatoria(
-    imgUrl: String = "",
-    titulo: String = "",
-    descripcion: String = "",
-    genero: Genero? = null,
-    autor: String = "",
-    cantidadPaginas: Int = 0,
-    isbn13: String = "",
-    idioma: Idioma? = null,
-    editorial: String = "",
-    fechaPublicacion: LocalDate = LocalDate.now(),
-    estado: EstadoLibro? = null,
-    duenio: Usuario? = null, //Many to one
-): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
+class LibroConDedicatoria : Libro() {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
     }
 }
 
 @Entity
-class LibroColeccionable(
-    imgUrl: String = "",
-    titulo: String = "",
-    descripcion: String = "",
-    genero: Genero? = null,
-    autor: String = "",
-    cantidadPaginas: Int = 0,
-    isbn13: String = "",
-    idioma: Idioma? = null,
-    editorial: String = "",
-    fechaPublicacion: LocalDate = LocalDate.now(),
-    estado: EstadoLibro? = null,
-    duenio: Usuario? = null, //Many to one
-): Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma, editorial, estado, fechaPublicacion, duenio) {
+class LibroColeccionable : Libro() {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
         return quintaParte + cantidadPaginas
     }
+}
+
+class LibroBuilder {
+    var libro: Libro = LibroComun()
+
+    fun libroComun(): LibroBuilder {
+        libro = LibroComun()
+        return this
+    }
+    fun libroColeccionable(): LibroBuilder {
+        libro = LibroColeccionable()
+        return this
+    }
+    fun libroConDedicatoria(): LibroBuilder {
+        libro = LibroConDedicatoria()
+        return this
+    }
+    fun propiedades(_imgUrl: String,
+        _titulo: String,
+        _descripcion: String,
+        _genero: Genero,
+        _autor: String,
+        _cantidadPaginas: Int,
+        _isbn13: String,
+        _idioma: Idioma,
+        _editorial: String,
+        _fechaPublicacion: LocalDate,
+        _estado: EstadoLibro,
+
+        _duenio: Usuario
+    ): LibroBuilder {
+        libro.imgUrl = _imgUrl
+        libro.titulo = _titulo
+        libro.descripcion = _descripcion
+        libro.genero = _genero
+        libro.autor = _autor
+        libro.cantidadPaginas = _cantidadPaginas
+        libro.isbn13 = _isbn13
+        libro.idioma = _idioma
+        libro.editorial = _editorial
+        libro.fechaPublicacion = _fechaPublicacion
+        libro.estado = _estado
+        libro.duenio = _duenio
+        return this
+    }
+    fun build() = libro
 }
