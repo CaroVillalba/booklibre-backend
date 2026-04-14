@@ -15,11 +15,31 @@ import java.time.LocalDate
 import java.util.Optional
 
 interface LibroRepository : JpaRepository<Libro, Long> {
+
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
     fun findByDuenio(duenio: Usuario): List<Libro>
 
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     @EntityGraph(attributePaths = ["reservas", "reservas.resenia"])
     override fun findById(id: Long): Optional<Libro>
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    @Query("""
+        SELECT AVG(r.resenia.rating)
+        FROM Reserva r
+        WHERE r.libro.id = :libroId
+          AND r.resenia IS NOT NULL
+    """)
+    fun findRatingPromedioByLibroId(
+        @Param("libroId") libroId: Long
+    ): Double?
+
 
     @Query("""SELECT l
                     FROM Libro l
