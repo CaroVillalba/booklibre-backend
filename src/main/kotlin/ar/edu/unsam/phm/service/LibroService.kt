@@ -26,15 +26,24 @@ class LibroService {
     @Autowired
     private lateinit var libroRepository: LibroRepository
     @Autowired
-    private lateinit var reservaService: ReservaService
+    private lateinit var reservaService: ReservaService //TODO: Ver que NO SE USA
     @Autowired
     private lateinit var usuarioService: UsuarioService
 
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
     fun obtenerPorId(id: Long): Libro {
+
         val libro = libroRepository.findById(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+
         return libro
+
     }
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
         val libro: Libro = obtenerPorId(id)
@@ -46,6 +55,8 @@ class LibroService {
 
         return libro
     }
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     //Ver Json view
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
@@ -92,6 +103,8 @@ class LibroService {
         )
     }
 
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     @Transactional(rollbackOn = [Exception::class])
     fun crearLibro(libro: Libro, userId: Long) {
         libro.validar()
@@ -107,6 +120,8 @@ class LibroService {
         libro.validar()
         libroRepository.save(libro)
     }
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun getLibrosDeDuenioPaginados(
         usuarioId: Long,
@@ -198,6 +213,8 @@ class LibroService {
         }
     }
 
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
             Sort.Direction.DESC
@@ -231,6 +248,9 @@ class LibroService {
         return Sort.by(sortDirection, property)
     }
 
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     @Transactional(rollbackOn = [Exception::class])
     fun eliminarLibro(idLibro : Long) {
         val libro = obtenerPorId(idLibro)
@@ -245,4 +265,6 @@ class LibroService {
 
         libroRepository.delete(libro)
     }
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
