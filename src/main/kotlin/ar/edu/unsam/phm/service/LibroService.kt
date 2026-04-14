@@ -43,6 +43,10 @@ class LibroService {
 
     }
 
+    fun obtenerRatingPromedio(libroId: Long): Double? {
+        return libroRepository.findRatingPromedioByLibroId(libroId)
+    }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
@@ -61,22 +65,18 @@ class LibroService {
     //Ver Json view
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
-
         val sortField = when (filtros.sortBy.lowercase()) {
             "duenionombre" -> "duenio.nombre"
             "autor" -> "autor"
             "titulo" -> "titulo"
             else -> "titulo"
         }
-
         val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
             Sort.by(Sort.Order.desc(sortField))
         } else {
             Sort.by(Sort.Order.asc(sortField))
         }
-
         val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
-
         val librosPage = libroRepository.searchPagedAndOrdered(
             filtros.titulo,
             filtros.generos,
@@ -88,12 +88,18 @@ class LibroService {
             filtros.hasta,
             pageRequest
         )
-
-        // Ya no necesitamos filtrar en memoria - la query ya trae solo los disponibles
-        val librosDTO = librosPage.content.map {
-            LibroMapper.toDTO(it, lector, filtros.desde, filtros.hasta)
+        val librosDTO = librosPage.content.map { libro ->
+            val libroId = libro.id
+                ?: throw ElementDoesNotExistException("Libro sin id")
+            val ratingPromedio = libroRepository.findRatingPromedioByLibroId(libroId)
+            LibroMapper.toDTO(
+                libro = libro,
+                lector = lector,
+                desde = filtros.desde,
+                hasta = filtros.hasta,
+                ratingPromedio = ratingPromedio
+            )
         }
-
         return PageDTO(
             content = librosDTO,
             page = librosPage.number,
@@ -102,6 +108,7 @@ class LibroService {
             totalPages = librosPage.totalPages
         )
     }
+
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
