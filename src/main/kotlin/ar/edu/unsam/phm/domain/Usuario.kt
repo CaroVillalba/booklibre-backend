@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Entity
+import jakarta.validation.constraints.NotNull
 import java.time.LocalDate
 
 /////////////////////////////////ENUMS¿/////////////////////////////////
@@ -42,8 +43,9 @@ class Usuario(
     @Column(nullable=false)
     var tipoUsuario: TipoUsuario,
 
+    @field:NotNull
     @Column(nullable=false)
-    var biblioKarmas: Int,
+    var biblioKarmas: Int = 0, // Valor inicial para evitar nulos al crear el objeto
 
     @Column
     var fotoPerfil: String?,
@@ -52,7 +54,7 @@ class Usuario(
     val fechaRegistro: LocalDate = LocalDate.now(),
 
     @Column(nullable=false)
-    val password: String = "DIDNTPUTAPASSWORDMYBAD"
+    val password: String
 ){
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -14,6 +14,6 @@ data class PerfilUsuarioDTO(
     var biblioKarmas : Int,
     var fotoPerfil : String?,
     var fechaRegistro: LocalDate,
-    val librosPrestados: Int,
-    val librosLeidos: Int
+    val librosPrestados: Long,
+    val librosLeidos: Long
 )

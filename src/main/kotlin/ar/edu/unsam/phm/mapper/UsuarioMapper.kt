@@ -22,7 +22,7 @@ object UsuarioMapper {
         )
     }
 
-    fun toPerfilUsuarioDTO(usuario: Usuario, librosLeidos : Int, librosPrestados : Int): PerfilUsuarioDTO {
+    fun toPerfilUsuarioDTO(usuario: Usuario, librosLeidos : Long, librosPrestados : Long): PerfilUsuarioDTO {
         return PerfilUsuarioDTO(
             id = usuario.id,
             nombre = usuario.nombre,
@@ -36,21 +36,6 @@ object UsuarioMapper {
             fechaRegistro = usuario.fechaRegistro,
             librosPrestados = librosPrestados,
             librosLeidos = librosLeidos
-        )
-    }
-
-    fun toEntity(dto: UsuarioDTO): Usuario {
-        validate(dto)
-        return Usuario(
-            nombre = dto.nombre,
-            descripcion = dto.descripcion,
-            email = dto.email,
-            celular = dto.celular,
-            ciudad = dto.ciudad,
-            tipoUsuario = dto.tipoUsuario,
-            biblioKarmas = dto.biblioKarmas,
-            fotoPerfil = dto.fotoPerfil,
-            fechaRegistro = dto.fechaRegistro,
         )
     }
 

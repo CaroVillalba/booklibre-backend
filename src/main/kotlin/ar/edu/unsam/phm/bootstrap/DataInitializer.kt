@@ -26,12 +26,12 @@ class DataInitializer(
         println("Inicializando base de datos con datos de prueba...")
 
         // ----------------------- USUARIOS ------------------------------------
-        val ana = usuarioRepository.save(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15)))
-        val carlos = usuarioRepository.save(Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=17", fechaRegistro = LocalDate.of(2022, 7, 29)))
-        val laura = usuarioRepository.save(Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=21", fechaRegistro = LocalDate.of(2019, 11, 9)))
-        val marcos = usuarioRepository.save(Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=12", fechaRegistro = LocalDate.of(2024, 2, 21)))
-        val sofia = usuarioRepository.save(Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24"))
-        val pablo = usuarioRepository.save(Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null))
+        val ana = usuarioRepository.save(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15), password = "password123"))
+        val carlos = usuarioRepository.save(Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=17", fechaRegistro = LocalDate.of(2022, 7, 29), password = "password123"))
+        val laura = usuarioRepository.save(Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=21", fechaRegistro = LocalDate.of(2019, 11, 9), password = "password123"))
+        val marcos = usuarioRepository.save(Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=12", fechaRegistro = LocalDate.of(2024, 2, 21), password = "password123"))
+        val sofia = usuarioRepository.save(Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24", password = "password123"))
+        val pablo = usuarioRepository.save(Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null, password = "password123"))
 
         // ----------------------- LIBROS COMUNES -----------------------------
         val libro1 = libroRepository.save(LibroBuilder().libroComun().propiedades("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg", "Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana).build())
@@ -102,6 +102,16 @@ class DataInitializer(
 
         // Guardar las reservas con reseñas
         reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15))
+
+        println("Sincronizando bibliokarmas de usuarios...")
+        usuarioRepository.findAll().forEach { usuario ->
+            val reservasDelUsuario = reservaRepository.findByLectorId(usuario.id!!)
+
+            val totalPuntos = reservasDelUsuario.sumOf { it.calcularBibliokarmas() }
+
+            usuario.biblioKarmas = totalPuntos
+            usuarioRepository.save(usuario)
+        }
 
         println("Base de datos inicializada correctamente")
     }

@@ -61,36 +61,27 @@ class ReservaService(
         usuarioId: Long,
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
-
-        val usuario = usuarioRepository.findById(usuarioId)
+        usuarioRepository.findById(usuarioId)
             .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
-
-
-        val sortField = when (filtros.sortBy.lowercase()) {
-            "titulolibro" -> "libro.titulo"
-            "fechadesde" -> "fechaDesde"
-            "fechahasta" -> "fechaHasta"
-            else -> "fechaDesde"
-        }
-
-        val sort = if (filtros.direction.lowercase() == "desc") Sort.by(sortField).descending()
-        else Sort.by(sortField).ascending()
-
-
-        val pageable = PageRequest.of(filtros.page, filtros.size, sort)
-
-
+        val pageable = PageRequest.of(filtros.page, filtros.size)
         val paginaReservas = when (filtros.tipo.uppercase()) {
             "PRESTADOS_A_MI" -> reservaRepository.findPrestadosAMi(usuarioId, filtros.busqueda, pageable)
             "PRESTADOS_POR_MI" -> reservaRepository.findPrestadosPorMi(usuarioId, filtros.busqueda, pageable)
             else -> Page.empty()
         }
-
-
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
-
+        val prestamosDTO = paginaReservas.content.map { reserva ->
+            val libroId = reserva.libro.id
+                ?: throw ElementDoesNotExistException("Libro sin id en reserva ${reserva.id}")
+            val ratingPromedioLibro = libroRepository.findRatingPromedioByLibroId(libroId)
+            PrestamoMapper.toDTO(
+                reserva = reserva,
+                esPrestadoAMi = esPrestadoAMi,
+                ratingPromedioLibro = ratingPromedioLibro
+            )
+        }
         return PageDTO(
-            content = paginaReservas.content.map { PrestamoMapper.toDTO(it, usuario, esPrestadoAMi) },
+            content = prestamosDTO,
             page = paginaReservas.number,
             size = paginaReservas.size,
             totalElements = paginaReservas.totalElements.toInt(),

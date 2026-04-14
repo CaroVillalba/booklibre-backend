@@ -58,9 +58,7 @@ enum class Idioma {
 @Table(name="libro")
 //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-abstract class Libro (
-
-){
+abstract class Libro {
     @Id
     @GeneratedValue
     open var id: Long? = null
@@ -95,10 +93,10 @@ abstract class Libro (
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
-    fun reseñas(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
+    fun resenias(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
 
     fun ratingPromedio(): Double? {
-        val ratings = reseñas().map { it.rating }
+        val ratings = resenias().map { it.rating }
         return if (ratings.isEmpty()) null else ratings.average()
     }
 

@@ -28,6 +28,11 @@ class LibroController {
     @Autowired
     private lateinit var objectMapper: ObjectMapper
 
+
+    /////////////////////////////////////HOME/////////////////////////////////////
+
+    //Búsqueda de Libros desde Home:
+
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
@@ -35,6 +40,12 @@ class LibroController {
     ): PageDTO<LibroDTO> {
         return libroService.buscarLibrosPaginados(filtros, userId)
     }
+
+
+
+    /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
+
+    //Búsqueda de Libro por ID desde detalle
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
@@ -45,14 +56,24 @@ class LibroController {
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
-        return LibroMapper.toDTO(libro, lector, desde, hasta)
+        val ratingPromedio = libroService.obtenerRatingPromedio(id)
+        return LibroMapper.toDTO(libro, lector, desde, hasta, ratingPromedio)
     }
+
+    //Obtención de reseñas para visualizar en el detalle del Libro
 
     @GetMapping("/{id}/reseñas")
     fun obtenerResenias(@PathVariable id: Long): ResponseEntity<List<ReseñaDTO>> {
         val libro = libroService.obtenerPorId(id)
-        return ResponseEntity.ok(libro.reseñas().map { ReseñaMapper.toDTO(it) })
+        return ResponseEntity.ok(libro.resenias().map { ReseñaMapper.toDTO(it) })
     }
+
+
+
+
+    /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
+
+    //Obtención del Libro por ID para edición
 
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
@@ -64,15 +85,17 @@ class LibroController {
         return LibroMapper.toLibroAEditarDTO(libro)
     }
 
+    //Creación del Libro
+
     @PostMapping
     fun crearLibro(
         @RequestBody libro: Libro,
         @RequestParam userId: Long
     ) {
-        val duenio = usuarioService.getUsuarioPorId(userId)
-        libro.duenio = duenio
-        libroService.crearLibro(libro)
+        libroService.crearLibro(libro, userId)
     }
+
+    //Actualización del Libro
 
     @PatchMapping("/{id}")
     fun actualizar(
@@ -83,6 +106,11 @@ class LibroController {
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
     }
+
+
+    /////////////////////////////////////PERFIL DE USUARIO/////////////////////////////////////
+
+    //Eliminación del Libro
 
     @DeleteMapping("/{id}")
     fun eliminarLibro(@PathVariable id: Long) : ResponseEntity<Void>{
