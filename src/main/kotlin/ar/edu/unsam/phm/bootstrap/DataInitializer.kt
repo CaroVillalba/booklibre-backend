@@ -91,6 +91,15 @@ class DataInitializer(
         val reserva22 = reservaRepository.save(Reserva(pablo, libro15, LocalDate.now().minusDays(2), LocalDate.now().plusDays(1)))
         val reserva23 = reservaRepository.save(Reserva(ana, libro6, LocalDate.now().minusDays(14), LocalDate.now().minusDays(10)))
 
+
+        val reserva24 = reservaRepository.save(Reserva(pablo, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva25 = reservaRepository.save(Reserva(carlos, libro2, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
+        val reserva26 = reservaRepository.save(Reserva(pablo, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva27 = reservaRepository.save(Reserva(carlos, libro2, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
+        val reserva28 = reservaRepository.save(Reserva(pablo, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva29 = reservaRepository.save(Reserva(carlos, libro2, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
+
+
         // ----------------------- RESEÑAS -----------------------
         reserva13.agregarResenia(Resenia(5.0, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos))
         reserva3.agregarResenia(Resenia(5.0, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura))
@@ -100,8 +109,16 @@ class DataInitializer(
         reserva16.agregarResenia(Resenia(5.0, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), pablo))
         reserva15.agregarResenia(Resenia(4.0, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), carlos))
 
+        reserva24.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), pablo))
+        reserva25.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), carlos))
+        reserva26.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), pablo))
+        reserva27.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), carlos))
+        reserva28.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), pablo))
+        reserva29.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), carlos))
+
+
         // Guardar las reservas con reseñas
-        reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15))
+        reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15, reserva24, reserva25,reserva26, reserva27, reserva28, reserva29))
 
         println("Sincronizando bibliokarmas de usuarios...")
         usuarioRepository.findAll().forEach { usuario ->

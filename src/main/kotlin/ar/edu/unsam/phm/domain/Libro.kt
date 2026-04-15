@@ -54,15 +54,12 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroConDedicatoria::class, name = "DEDICATORIA"),
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
+
 @Entity
 @Table(name="libro")
-//Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE) //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 abstract class Libro {
-    @Id
-    @GeneratedValue
-    open var id: Long? = null
-
+    @Id @GeneratedValue open var id: Long? = null
     @Column(length=256) lateinit open var imgUrl: String
     @Column(length=128) lateinit open var titulo: String
     @Column(length=2048) lateinit open var descripcion: String
@@ -74,7 +71,7 @@ abstract class Libro {
     @Column(length=128) lateinit open var editorial: String
     lateinit open var estado: EstadoLibro
     lateinit open var fechaPublicacion: LocalDate
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER) //El dueño siempre se muestra
     lateinit open var duenio: Usuario //Many to one
 
     @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
@@ -167,7 +164,6 @@ class LibroBuilder {
         _editorial: String,
         _fechaPublicacion: LocalDate,
         _estado: EstadoLibro,
-
         _duenio: Usuario
     ): LibroBuilder {
         libro.imgUrl = _imgUrl
@@ -184,5 +180,5 @@ class LibroBuilder {
         libro.duenio = _duenio
         return this
     }
-    fun build() = libro
+    fun build(): Libro = libro
 }

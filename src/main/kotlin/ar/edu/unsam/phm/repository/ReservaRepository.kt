@@ -1,5 +1,8 @@
 package ar.edu.unsam.phm.repository
+import ar.edu.unsam.phm.domain.Resenia
 import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.dto.ReseñaDTO
+import ar.edu.unsam.phm.repository.projections.ReseñaProjection
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
@@ -13,7 +16,16 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     @EntityGraph(attributePaths = ["libro", "lector"])
     fun findByLibroTituloContainingIgnoreCase(titulo: String): List<Reserva>
     fun findByLibroId(libroId: Long): List<Reserva>
+
+    //TODO el query deberia traerte el "DTO" de la reseña, y no por ejemplo el usuario
+    @Query("""SELECT r.resenia
+                     FROM Reserva r 
+                     WHERE r.libro.id = :id""")
+    fun findReseniaByLibroId(@Param("id") libroId: Long, pageable: Pageable): Page<Resenia>
+
+    @EntityGraph(attributePaths = ["libro", "libro.reservas"])
     fun findByLectorId(lectorId: Long): List<Reserva>
+
     fun findByLibroDuenioId(duenioId: Long): List<Reserva>
     fun countByLectorId(lectorId: Long): Long
     fun countByLibroDuenioId(duenioId: Long): Long
@@ -23,6 +35,8 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         hasta: LocalDate,
         desde: LocalDate
     ): Boolean
+
+
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
@@ -37,6 +51,8 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
+
+
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 

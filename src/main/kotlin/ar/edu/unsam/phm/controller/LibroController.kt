@@ -5,10 +5,11 @@ import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
-import ar.edu.unsam.phm.dto.ReseñaDTO
+import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.factory.annotation.Autowired
@@ -21,6 +22,9 @@ import java.time.LocalDate
 @RequestMapping("/v1/libros")
 @CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController {
+    @Autowired
+    private lateinit var reservaService: ReservaService
+
     @Autowired
     private lateinit var libroService: LibroService
     @Autowired
@@ -62,14 +66,18 @@ class LibroController {
 
     //Obtención de reseñas para visualizar en el detalle del Libro
 
-    @GetMapping("/{id}/reseñas")
-    fun obtenerResenias(@PathVariable id: Long): ResponseEntity<List<ReseñaDTO>> {
-        val libro = libroService.obtenerPorId(id)
-        return ResponseEntity.ok(libro.resenias().map { ReseñaMapper.toDTO(it) })
+    @GetMapping("/{id}/reseñas/{pageNumber}")
+    fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
+        val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
+        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
     }
 
-
-
+    //Este es para las dos reseñas de la pagina de detalles
+    @GetMapping("/{id}/reseñasViewDetalles")
+    fun obtenerReseniasViewDetalles(@PathVariable id: Long): ResponseEntity<ReseniaPageDTO> {
+        val resenias = reservaService.obtenerReseñasPaginadasPorId(id, 0, 2)
+        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
+    }
 
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
 

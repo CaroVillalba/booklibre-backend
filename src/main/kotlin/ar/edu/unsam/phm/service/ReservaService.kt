@@ -5,6 +5,7 @@ import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
+import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.PrestamoMapper
@@ -26,6 +27,7 @@ class ReservaService(
     private val usuarioRepository: UsuarioRepository,
     private val libroRepository: LibroRepository,
 ) {
+
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
         val lector = usuarioRepository.findById(dto.idLector)
@@ -109,6 +111,12 @@ class ReservaService(
         ))
 
         reservaRepository.save(reserva)
+    }
+
+    fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {
+        val page = PageRequest.of(pageNumber, pageSize)
+        val pageResenia = reservaRepository.findReseniaByLibroId(id, page)
+        return pageResenia
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
