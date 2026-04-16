@@ -122,11 +122,19 @@ class DataInitializer(
 
         println("Sincronizando bibliokarmas de usuarios...")
         usuarioRepository.findAll().forEach { usuario ->
-            val reservasDelUsuario = reservaRepository.findByLectorId(usuario.id!!)
+            usuario.biblioKarmas = 0
 
-            val totalPuntos = reservasDelUsuario.sumOf { it.calcularBibliokarmas() }
+            val reservasOrdenadas = reservaRepository
+                .findByLectorId(usuario.id!!)
+                .sortedBy { it.fechaDesde }
 
-            usuario.biblioKarmas = totalPuntos
+            reservasOrdenadas.forEach { reserva ->
+                val puntos = reserva.calcularBibliokarmas()
+
+                reserva.bibliokarmasCalculados = puntos
+                usuario.sumarBibliokarmas(puntos)
+            }
+            reservaRepository.saveAll(reservasOrdenadas)
             usuarioRepository.save(usuario)
         }
 
