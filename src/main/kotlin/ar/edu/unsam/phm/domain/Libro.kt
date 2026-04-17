@@ -10,6 +10,7 @@ import kotlin.math.ceil
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Inheritance
 import jakarta.persistence.InheritanceType
@@ -56,21 +57,30 @@ enum class Idioma {
 )
 
 @Entity
-@Table(name="libro")
+@Table(name = "libro")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE) //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
 abstract class Libro {
-    @Id @GeneratedValue open var id: Long? = null
-    @Column(length=256) lateinit open var imgUrl: String
-    @Column(length=128) lateinit open var titulo: String
-    @Column(length=2048) lateinit open var descripcion: String
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    open var id: Long? = null
+    @Column(length = 256)
+    lateinit open var imgUrl: String
+    @Column(length = 128)
+    lateinit open var titulo: String
+    @Column(length = 2048)
+    lateinit open var descripcion: String
     lateinit var genero: Genero
-    @Column(length=128) lateinit open var autor: String
+    @Column(length = 128)
+    lateinit open var autor: String
     open var cantidadPaginas: Int = 0
-    @Column(length=13) lateinit open var isbn13: String
+    @Column(length = 13)
+    lateinit open var isbn13: String
     lateinit open var idioma: Idioma
-    @Column(length=128) lateinit open var editorial: String
+    @Column(length = 128)
+    lateinit open var editorial: String
     lateinit open var estado: EstadoLibro
     lateinit open var fechaPublicacion: LocalDate
+
     @ManyToOne(fetch = FetchType.EAGER) //El dueño siempre se muestra
     lateinit open var duenio: Usuario //Many to one
 
@@ -81,12 +91,12 @@ abstract class Libro {
 
     fun agregarReserva(reserva: Reserva) = reservas.add(reserva)
 
-    fun estaDisponibleHoy() : Boolean {
+    fun estaDisponibleHoy(): Boolean {
         val hoy = LocalDate.now()
-        return reservas.none {it.seSuperponeConRango(hoy,hoy)}
+        return reservas.none { it.seSuperponeConRango(hoy, hoy) }
     }
 
-    fun tieneReservasFuturas(): Boolean = reservas.any {it.esFutura()}
+    fun tieneReservasFuturas(): Boolean = reservas.any { it.esFutura() }
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
@@ -145,15 +155,19 @@ class LibroBuilder {
         libro = LibroComun()
         return this
     }
+
     fun libroColeccionable(): LibroBuilder {
         libro = LibroColeccionable()
         return this
     }
+
     fun libroConDedicatoria(): LibroBuilder {
         libro = LibroConDedicatoria()
         return this
     }
-    fun propiedades(_imgUrl: String,
+
+    fun propiedades(
+        _imgUrl: String,
         _titulo: String,
         _descripcion: String,
         _genero: Genero,
@@ -180,5 +194,6 @@ class LibroBuilder {
         libro.duenio = _duenio
         return this
     }
+
     fun build(): Libro = libro
 }
