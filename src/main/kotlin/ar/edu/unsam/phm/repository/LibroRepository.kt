@@ -41,41 +41,6 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     ): Double?
 
 
-    @Query("""SELECT l
-                    FROM Libro l
-                    WHERE l.titulo LIKE :titulo AND
-                          l.genero IN (:generos) AND
-                          l.cantidadPaginas >= :paginasMin AND
-                          l.cantidadPaginas <= :paginasMax AND
-                          l.isbn13 LIKE :isbn13""")
-    fun searchFiltered(@Param("titulo") titulo: String?,
-                       @Param("generos") generos: List<Genero>?,
-                       @Param("paginasMin") paginasMin: Int?,
-                       @Param("paginasMax") paginasMax: Int?,
-                       @Param("isbn13") isbn13: String?): MutableList<Libro>
-
-    /*
-    fun searchConFiltros(
-        titulo: String?,
-        generos: List<Genero>?,
-        paginasMin: Int?,
-        paginasMax: Int?,
-        isbn: String?,
-        prestadoPorUsuario: String?,
-        estaDisponible: (Libro) -> Boolean
-    ): List<Libro> {
-        return findAll().filter { libro ->
-            (titulo.isNullOrBlank() || libro.titulo.contains(titulo, ignoreCase = true) || libro.autor.contains(titulo, ignoreCase = true)) &&
-                    (generos.isNullOrEmpty() || libro.genero in generos) &&
-                    (paginasMin == null || libro.cantidadPaginas  >= paginasMin) &&
-                    (paginasMax == null || libro.cantidadPaginas <= paginasMax) &&
-                    (isbn.isNullOrBlank() || libro.isbn13.contains(isbn, ignoreCase = true)) &&
-                    (prestadoPorUsuario.isNullOrBlank() || libro.duenio?.nombre?.contains(prestadoPorUsuario, ignoreCase = true) ?: false) &&
-                    estaDisponible(libro)
-        }
-    }
-    */
-
 
     @Query("""
     SELECT DISTINCT l FROM Libro l
@@ -104,46 +69,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         @Param("hasta") hasta: LocalDate,
         pageable: Pageable
     ): Page<Libro>
-    //Pageable tambien maneja el ordenamiento aparte de la paginacion
 
-    /*
-    fun searchLibrosPaginadosYOrdenados(
-        titulo: String?,
-        generos: List<Genero>?,
-        paginasMin: Int?,
-        paginasMax: Int?,
-        isbn: String?,
-        prestadoPorUsuario: String?,
-        estaDisponible: (Libro) -> Boolean,
-        sortBy: String,
-        direction: String
-    ): List<Libro> {
-
-        val librosFiltrados = searchFiltered(
-            titulo,
-            generos,
-            paginasMin,
-            paginasMax,
-            isbn
-            //TODO terminar estas dos
-            //prestadoPorUsuario,
-            //estaDisponible
-        )
-
-        val comparator: Comparator<Libro> = when (sortBy.lowercase()) {
-            "titulo" -> compareBy { it.titulo?.lowercase() }
-            "autor" -> compareBy { it.autor?.lowercase() }
-            "duenionombre" -> compareBy { it.duenio?.nombre?.lowercase() ?: "" }
-            else -> compareBy { it.titulo?.lowercase() }
-        }
-
-        return if (direction.equals("desc", ignoreCase = true)) {
-            librosFiltrados.sortedWith(comparator.reversed())
-        } else {
-            librosFiltrados.sortedWith(comparator)
-        }
-    }
-    */
 
     @Query("""
         SELECT l
