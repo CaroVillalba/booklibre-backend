@@ -17,7 +17,6 @@ class DataInitializer(
     @PostConstruct
     fun init() {
 
-
         if (usuarioRepository.count() > 0) {
             println("Base de datos ya tiene datos, saltando inicialización")
             return
