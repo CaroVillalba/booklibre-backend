@@ -24,7 +24,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @EntityGraph(attributePaths = ["reservas", "reservas.resenia"])
+    @EntityGraph(attributePaths = ["reservas", "reservas.lector", "reservas.resenia", "reservas.resenia.autor", "duenio"])
     override fun findById(id: Long): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -45,7 +45,10 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     @Query("""
     SELECT DISTINCT l FROM Libro l
     LEFT JOIN FETCH l.duenio
-    LEFT JOIN FETCH l.reservas
+    LEFT JOIN FETCH l.reservas r
+    LEFT JOIN FETCH r.lector
+    LEFT JOIN FETCH r.resenia res
+    LEFT JOIN FETCH res.autor
     WHERE (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
     AND (COALESCE(:generos, NULL) IS NULL OR l.genero IN :generos)
     AND (:paginasMin IS NULL OR l.cantidadPaginas >= :paginasMin)
@@ -57,7 +60,6 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         WHERE NOT (res.fechaHasta < :desde OR res.fechaDesde > :hasta)
     )
 """)
-    @EntityGraph(attributePaths = ["reservas"])
     fun searchPagedAndOrdered(
         @Param("titulo") titulo: String?,
         @Param("generos") generos: List<Genero>?,

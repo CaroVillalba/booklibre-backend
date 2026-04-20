@@ -81,7 +81,7 @@ abstract class Libro {
     lateinit open var estado: EstadoLibro
     lateinit open var fechaPublicacion: LocalDate
 
-    @ManyToOne(fetch = FetchType.EAGER) //El dueño siempre se muestra
+    @ManyToOne(fetch = FetchType.EAGER) //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia
     lateinit open var duenio: Usuario //Many to one
 
     @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
