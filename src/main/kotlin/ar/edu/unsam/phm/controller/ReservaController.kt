@@ -54,7 +54,7 @@ class ReservaController(private val reservaService: ReservaService) {
     }
 
     @PostMapping("/{id}/reseña")
-    fun agregarReseña(
+    fun agregarResenia(
         @PathVariable id: Long,
         @RequestBody dto: ReseñaDTO,
         @RequestParam autorId: Long
