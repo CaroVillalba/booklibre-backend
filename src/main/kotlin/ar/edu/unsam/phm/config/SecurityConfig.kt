@@ -21,21 +21,20 @@ class SecurityConfig {
         return httpSecurity
             .cors(Customizer.withDefaults())
             .csrf { it.disable() }
-            .authorizeHttpRequests { auth ->
+            .authorizeHttpRequests {
                 // públicos
-                auth.requestMatchers("/login").permitAll()
-                auth.requestMatchers("/register").permitAll()
-                auth.requestMatchers("/error").permitAll()
-                auth.requestMatchers(HttpMethod.OPTIONS).permitAll()
+                it.requestMatchers("/login").permitAll()
+                it.requestMatchers("/register").permitAll()
+                it.requestMatchers("/error").permitAll()
+                it.requestMatchers(HttpMethod.OPTIONS).permitAll()
 
                 // roles
-                auth.requestMatchers(HttpMethod.POST, "/v1/libros").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                auth.requestMatchers(HttpMethod.PATCH, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                auth.requestMatchers(HttpMethod.DELETE, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                auth.requestMatchers(HttpMethod.POST, "/v1/reservas").hasAnyAuthority("LECTOR", "LECTOR_PUBLICADOR")
-
-                // todo lo demás requiere auth
-                auth.anyRequest().authenticated()
+                it.requestMatchers(HttpMethod.POST, "/v1/libros").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                it.requestMatchers(HttpMethod.POST, "/v1/reservas").hasAnyAuthority("LECTOR", "LECTOR_PUBLICADOR")
+                    // todo lo demás requiere auth
+                    .anyRequest().authenticated()
             }
             .sessionManagement {
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
