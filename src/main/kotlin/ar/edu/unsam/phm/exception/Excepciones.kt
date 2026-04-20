@@ -26,4 +26,4 @@ class PasswordDoesntMatchException(message: String) : RuntimeException(message)
 
 // 409 - Conflict
 @ResponseStatus(HttpStatus.CONFLICT)
-class UserConflictError(message: String, val errors: String) : Exception(message)
+class UserConflictError(message: String) : Exception(message)

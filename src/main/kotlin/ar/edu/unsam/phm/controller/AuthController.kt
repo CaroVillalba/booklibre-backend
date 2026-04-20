@@ -27,7 +27,7 @@ class AuthController(val authService: AuthService) {
             authService.register(userDto)
         }
         catch (e: UserConflictError) {
-            return ResponseEntity.badRequest().body(e.errors)
+            return ResponseEntity.badRequest().body(e.message)
         }
 
         return ResponseEntity.ok("")
