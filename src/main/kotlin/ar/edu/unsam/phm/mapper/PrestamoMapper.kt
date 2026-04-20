@@ -5,8 +5,7 @@ import ar.edu.unsam.phm.dto.PrestamoDTO
 object PrestamoMapper {
     fun toDTO(
         reserva: Reserva,
-        esPrestadoAMi: Boolean,
-        ratingPromedioLibro: Double?
+        esPrestadoAMi: Boolean
     ): PrestamoDTO {
         val bibliokarma = reserva.bibliokarmasCalculados
         val otroUsuario =
@@ -18,7 +17,7 @@ object PrestamoMapper {
             tituloLibro = reserva.libro.titulo,
             autorLibro = reserva.libro.autor,
             imgUrlLibro = reserva.libro.imgUrl,
-            ratingLibro = ratingPromedioLibro,
+            ratingLibro = reserva.libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
             bibliokarma = bibliokarma,
             otroUsuario = otroUsuario,
             fechaDesde = reserva.fechaDesde,

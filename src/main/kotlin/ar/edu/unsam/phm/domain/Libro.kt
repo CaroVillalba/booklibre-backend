@@ -89,6 +89,10 @@ abstract class Libro {
 
     open var fechaAgregado: LocalDate = LocalDate.now()
 
+    // NUEVA COLUMNA: Rating promedio persistido en la base de datos
+    @Column(nullable = true)
+    open var ratingPromedio: Double? = null
+
     fun agregarReserva(reserva: Reserva) = reservas.add(reserva)
 
     fun estaDisponibleHoy(): Boolean {
@@ -102,9 +106,10 @@ abstract class Libro {
 
     fun resenias(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
 
-    fun ratingPromedio(): Double? {
+    // Método para recalcular el rating promedio basado en las reseñas
+    fun recalcularRatingPromedio() {
         val ratings = resenias().map { it.rating }
-        return if (ratings.isEmpty()) null else ratings.average()
+        ratingPromedio = if (ratings.isEmpty()) null else ratings.average()
     }
 
     fun validar() {

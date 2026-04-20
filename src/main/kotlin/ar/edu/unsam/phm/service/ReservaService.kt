@@ -72,14 +72,12 @@ class ReservaService(
             else -> Page.empty()
         }
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
+
+        // REFACTOR: Ya no necesitamos buscar el rating por separado
         val prestamosDTO = paginaReservas.content.map { reserva ->
-            val libroId = reserva.libro.id
-                ?: throw ElementDoesNotExistException("Libro sin id en reserva ${reserva.id}")
-            val ratingPromedioLibro = libroRepository.findRatingPromedioByLibroId(libroId)
             PrestamoMapper.toDTO(
                 reserva = reserva,
-                esPrestadoAMi = esPrestadoAMi,
-                ratingPromedioLibro = ratingPromedioLibro
+                esPrestadoAMi = esPrestadoAMi
             )
         }
         return PageDTO(
@@ -110,7 +108,12 @@ class ReservaService(
             autor = autor
         ))
 
+        // IMPORTANTE: Recalcular el rating promedio del libro después de agregar la reseña
+        val libro = reserva.libro
+        libro.recalcularRatingPromedio()
+
         reservaRepository.save(reserva)
+        libroRepository.save(libro)
     }
 
     fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {

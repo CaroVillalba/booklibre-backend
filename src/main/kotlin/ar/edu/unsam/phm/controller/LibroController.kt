@@ -60,8 +60,8 @@ class LibroController {
     ): LibroDTO {
         val libro = libroService.obtenerPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
-        val ratingPromedio = libroService.obtenerRatingPromedio(id)
-        return LibroMapper.toDTO(libro, lector, desde, hasta, ratingPromedio)
+        /*val ratingPromedio = libroService.obtenerRatingPromedio(id)*/
+        return LibroMapper.toDTO(libro, lector, desde, hasta)
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro

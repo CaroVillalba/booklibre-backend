@@ -9,8 +9,7 @@ object LibroMapper {
         libro: Libro,
         lector: Usuario,
         desde: LocalDate,
-        hasta: LocalDate,
-        ratingPromedio: Double?
+        hasta: LocalDate
     ): LibroDTO {
         return LibroDTO(
             libro.id,
@@ -19,7 +18,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero!!.name,
-            ratingPromedio,
+            libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,

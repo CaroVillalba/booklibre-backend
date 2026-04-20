@@ -43,10 +43,6 @@ class LibroService {
 
     }
 
-    fun obtenerRatingPromedio(libroId: Long): Double? {
-        return libroRepository.findRatingPromedioByLibroId(libroId)
-    }
-
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
@@ -88,16 +84,14 @@ class LibroService {
             filtros.hasta,
             pageRequest
         )
+
+        // REFACTOR: Ya no necesitamos buscar el rating por separado
         val librosDTO = librosPage.content.map { libro ->
-            val libroId = libro.id
-                ?: throw ElementDoesNotExistException("Libro sin id")
-            val ratingPromedio = libroRepository.findRatingPromedioByLibroId(libroId)
             LibroMapper.toDTO(
                 libro = libro,
                 lector = lector,
                 desde = filtros.desde,
-                hasta = filtros.hasta,
-                ratingPromedio = ratingPromedio
+                hasta = filtros.hasta
             )
         }
         return PageDTO(

@@ -100,6 +100,8 @@ class DataInitializer(
 
 
         // ----------------------- RESEÑAS -----------------------
+        println("Agregando reseñas y recalculando ratings...")
+
         reserva13.agregarResenia(Resenia(5.0, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), carlos))
         reserva3.agregarResenia(Resenia(5.0, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura))
         reserva7.agregarResenia(Resenia(5.0, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), marcos))
@@ -115,9 +117,19 @@ class DataInitializer(
         reserva28.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), pablo))
         reserva29.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), carlos))
 
-
         // Guardar las reservas con reseñas
-        reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15, reserva24, reserva25,reserva26, reserva27, reserva28, reserva29))
+        reservaRepository.saveAll(listOf(reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15, reserva24, reserva25, reserva26, reserva27, reserva28, reserva29))
+
+        // IMPORTANTE: Recalcular ratings DESPUÉS de que las reservas están persistidas
+        // Para cada libro, necesitamos cargar sus reservas desde la BD y luego calcular
+        println("Recalculando ratings de libros con reseñas...")
+        val librosConResenia = setOf(libro1, libro2, libro6, libro10, libro14, libro20, libro27)
+        librosConResenia.forEach { libro ->
+            // Recargar el libro con sus reservas desde la BD
+            val libroConReservas = libroRepository.findById(libro.id!!).orElseThrow()
+            libroConReservas.recalcularRatingPromedio()
+            libroRepository.save(libroConReservas)
+        }
 
         println("Sincronizando bibliokarmas de usuarios...")
         usuarioRepository.findAll().forEach { usuario ->
