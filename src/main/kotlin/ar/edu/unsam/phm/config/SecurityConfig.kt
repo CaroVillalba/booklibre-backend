@@ -28,6 +28,8 @@ class SecurityConfig {
                 it.requestMatchers("/error").permitAll()
                 it.requestMatchers(HttpMethod.OPTIONS).permitAll()
 
+                // temporal para poder loguear y registrar sin jwt
+                it.requestMatchers("/v1/auth/**").permitAll()
                 // roles
                 it.requestMatchers(HttpMethod.POST, "/v1/libros").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
                 it.requestMatchers(HttpMethod.PATCH, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
