@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/v1/reservas")
 @CrossOrigin(origins = ["http://localhost:5173"])
 class ReservaController(private val reservaService: ReservaService) {
-
     @GetMapping
     fun obtenerTodas(): List<ReservaDTO> {
         return reservaService.obtenerTodas()
@@ -29,10 +28,7 @@ class ReservaController(private val reservaService: ReservaService) {
         return reservaService.buscar(value)
     }
 
-
-
     /////////////////////////////////////////////PRESTAMOS////////////////////////////////////////////////////
-
 
     @GetMapping("/mis-prestamos")
     fun misPrestamos(
@@ -57,10 +53,8 @@ class ReservaController(private val reservaService: ReservaService) {
         return reservaService.misPrestamos(usuarioId, filtros)
     }
 
-
-
     @PostMapping("/{id}/reseña")
-    fun agregarReseña(
+    fun agregarResenia(
         @PathVariable id: Long,
         @RequestBody dto: ReseñaDTO,
         @RequestParam autorId: Long

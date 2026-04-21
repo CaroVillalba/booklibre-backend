@@ -30,6 +30,7 @@ class AuthService {
     @Autowired
     private lateinit var refreshTokenRepository: RefreshTokenRepository
 
+
     fun register(userDto: RegisterUserDTO) {
         if (userDto.email.isBlank() || userDto.password.isBlank() || userDto.nombre.isBlank())
             throw InvalidCredentialsException("Ninguna de las credenciales pueden ser vacias.")
@@ -42,15 +43,15 @@ class AuthService {
 
         usuarioRepository.save(
             Usuario(
-            userDto.nombre,
-            "",
-            userDto.email,
-            "12345",
-            "",
-            TipoUsuario.LECTOR_PUBLICADOR,
-            0,
-            null,
-            password = userDto.password)
+                userDto.nombre,
+                "",
+                email = userDto.email,
+                "",
+                "",
+                TipoUsuario.LECTOR_PUBLICADOR,
+                fotoPerfil = null,
+                password = passwordEncoder.encode(userDto.password)
+            )
         )
     }
 
@@ -62,8 +63,9 @@ class AuthService {
         var usuario = usuarioRepository.searchByExactEmail(userDtoEmail)
 
         //Valida que el usuario exista
+
         if (usuario == null)
-            throw UserNotFoundException("El correo electronico o la contraseña son incorrectos.")
+            throw UserNotFoundException("El correo electrónico o la contraseña son incorrectos.")
 
         return usuario
     }

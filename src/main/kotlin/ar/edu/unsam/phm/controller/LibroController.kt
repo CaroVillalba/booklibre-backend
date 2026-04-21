@@ -32,7 +32,6 @@ class LibroController {
     @Autowired
     private lateinit var objectMapper: ObjectMapper
 
-
     /////////////////////////////////////HOME/////////////////////////////////////
 
     //Búsqueda de Libros desde Home:
@@ -44,8 +43,6 @@ class LibroController {
     ): PageDTO<LibroDTO> {
         return libroService.buscarLibrosPaginados(filtros, userId)
     }
-
-
 
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
 
@@ -114,7 +111,6 @@ class LibroController {
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
     }
-
 
     /////////////////////////////////////PERFIL DE USUARIO/////////////////////////////////////
 
