@@ -71,10 +71,10 @@ class Usuario(
 
 
     init {
-        setPassword(this._password)
+        changePassword(this._password)
     }
 
-    fun setPassword(_password: String) {
+    fun changePassword(_password: String) {
         this.password = passwordEncoder.encode(_password)
     }
 
