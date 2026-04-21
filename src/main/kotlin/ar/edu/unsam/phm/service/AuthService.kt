@@ -28,7 +28,7 @@ class AuthService (
                 email = userDto.email,
                 "",
                 "",
-                TipoUsuario.LECTOR_PUBLICADOR,
+                userDto.tipoUsuario,
                 fotoPerfil = null,
                 password = passwordEncoder.encode(userDto.password)
             )

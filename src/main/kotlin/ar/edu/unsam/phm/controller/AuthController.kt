@@ -25,13 +25,12 @@ class AuthController(val authService: AuthService) {
         return ResponseEntity.ok("")
     }
 
-    @GetMapping("/login")
+    @PostMapping("/login")
     fun login(
-        @RequestParam email: String,
-        @RequestParam pw: String,
-        @RequestParam rememberMe: Boolean
+        @RequestBody loginDto: LoginUserDTO
     ): ResponseEntity<String> {
-        val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
+        println(loginDto)
+        val userId = authService.login(loginDto)
 
         return ResponseEntity.ok(userId)
     }
