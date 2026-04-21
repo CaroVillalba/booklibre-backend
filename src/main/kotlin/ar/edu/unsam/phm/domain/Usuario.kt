@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.domain
 
+import ar.edu.unsam.phm.exception.InvalidCredentialsException
 import jakarta.persistence.Column
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -9,6 +10,9 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Entity
 import jakarta.validation.constraints.NotNull
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.security.crypto.password.PasswordEncoder
 import java.time.LocalDate
 
 /////////////////////////////////ENUMS¿/////////////////////////////////
@@ -53,12 +57,31 @@ class Usuario(
     @Column(nullable=false)
     val fechaRegistro: LocalDate = LocalDate.now(),
 
-    @Column(nullable=false)
-    val password: String
+    @Transient var _password: String
 ){
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    @Column(nullable=false)
+    lateinit var password: String
+
+    @Transient
+    var passwordEncoder = BCryptPasswordEncoder()
+
+
+    init {
+        setPassword(this._password)
+    }
+
+    fun setPassword(_password: String) {
+        this.password = passwordEncoder.encode(_password)
+    }
+
+    fun validarCredenciales(_newPass: String) {
+        if (this.password != passwordEncoder.encode(_newPass))
+            throw InvalidCredentialsException("Credenciales Invalidas")
+    }
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
         val nuevaReserva = Reserva(this, libro, desde, hasta)

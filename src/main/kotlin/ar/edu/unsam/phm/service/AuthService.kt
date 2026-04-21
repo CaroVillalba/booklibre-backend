@@ -16,8 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
-data class Session(val userId: Int?)
-
 @Service
 class AuthService {
 
@@ -50,7 +48,7 @@ class AuthService {
                 "",
                 TipoUsuario.LECTOR_PUBLICADOR,
                 fotoPerfil = null,
-                password = passwordEncoder.encode(userDto.password)
+                _password = userDto.password
             )
         )
     }
@@ -77,11 +75,11 @@ class AuthService {
         usuario.validarCredenciales(userDto.password)
 
         //return usuario.id.toString()
-        return issueToken(userDto.email, usuario.roles.map {it.name})
+        return issueToken(userDto.email, usuario.tipoUsuario.toString())
     }
 
     @Transactional
-    fun issueToken(username: String, roles: List<String>): TokenResponseDTO {
+    fun issueToken(username: String, roles: String): TokenResponseDTO {
         val accessToken = tokenUtils.createToken(username, roles)
             ?: throw InvalidCredentialsException("Error generando access token")
         val refreshToken = createRefreshToken(username)
@@ -104,7 +102,7 @@ class AuthService {
 
         // Generamos el nuevo refresh token
         val usuario = validarUsuario(refreshToken.username)
-        return issueToken(refreshToken.username, usuario.roles.map { it.name })
+        return issueToken(refreshToken.username, usuario.tipoUsuario.toString())
     }
 
     private fun createRefreshToken(username: String): String {
