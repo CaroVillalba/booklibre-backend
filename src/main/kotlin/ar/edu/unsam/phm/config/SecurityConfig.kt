@@ -1,5 +1,7 @@
 package ar.edu.unsam.phm.config
 
+import ar.edu.unsam.phm.exception.UserNotFoundException
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -12,6 +14,8 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.springframework.security.config.Customizer
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.userdetails.UserDetailsService
 
 @Configuration
 @EnableWebSecurity
@@ -45,6 +49,20 @@ class SecurityConfig {
             .formLogin { it.disable() }
             .logout { it.disable() }
             .build()
+    }
+
+    @Bean
+    fun userDetailsService(usuarioRepository: UsuarioRepository): UserDetailsService {
+        return UserDetailsService { email ->
+            val usuario = usuarioRepository.searchByExactEmail(email)
+                ?: throw UserNotFoundException("Usuario no encontrado")
+
+            org.springframework.security.core.userdetails.User(
+                usuario.email,
+                usuario.password,
+                listOf(SimpleGrantedAuthority(usuario.tipoUsuario.name))
+            )
+        }
     }
 
     @Bean
