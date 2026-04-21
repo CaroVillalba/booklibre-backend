@@ -28,3 +28,8 @@ spring:
 logging:
   level:
     root: INFO
+
+security:
+  secret-key: ${JWT_SECRET_KEY}
+  access-token-minutes: 30
+  refresh-token-days: 7

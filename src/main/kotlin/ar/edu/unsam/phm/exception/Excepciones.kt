@@ -24,6 +24,9 @@ class UserNotFoundException(message: String) : RuntimeException(message)
 @ResponseStatus(HttpStatus.UNAUTHORIZED)
 class PasswordDoesntMatchException(message: String) : RuntimeException(message)
 
+@ResponseStatus(HttpStatus.UNAUTHORIZED)
+class TokenExpiredException(message: String) : RuntimeException(message)
+
 // 409 - Conflict
 @ResponseStatus(HttpStatus.CONFLICT)
 class UserConflictError(message: String) : Exception(message)

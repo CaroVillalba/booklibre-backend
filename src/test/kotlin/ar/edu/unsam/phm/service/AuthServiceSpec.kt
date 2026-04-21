@@ -20,7 +20,7 @@ import io.mockk.verify
 class AuthServiceSpec : DescribeSpec({
 
     val usuarioRepo = mockk<UsuarioRepository>()
-    val authService = AuthService(usuarioRepo)
+    val authService = AuthService(usuarioRepo, tokenUtils)
 
     beforeTest {
         clearMocks(usuarioRepo)
