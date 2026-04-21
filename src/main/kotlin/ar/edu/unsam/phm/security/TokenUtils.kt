@@ -1,6 +1,6 @@
 package ar.edu.unsam.phm.security
 
-import ar.edu.unsam.phm.exception.PasswordDoesntMatchException
+import ar.edu.unsam.phm.exception.InvalidCredentialsException
 import ar.edu.unsam.phm.exception.TokenExpiredException
 import io.jsonwebtoken.ExpiredJwtException
 import io.jsonwebtoken.Jwts
@@ -70,7 +70,7 @@ class TokenUtils {
 
             // Token no tiene usuario
             if (claims.subject == null || claims.subject.isBlank()) {
-                throw PasswordDoesntMatchException("Las credenciales ingresadas son invalidas")
+                throw InvalidCredentialsException("Las credenciales ingresadas son invalidas")
             }
 
             logger.info("Token decoded, user: " + claims.subject + " - roles: " + claims["roles"])

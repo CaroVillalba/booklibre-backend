@@ -22,7 +22,7 @@ class UserNotFoundException(message: String) : RuntimeException(message)
 
 // 401 - Unauthorized
 @ResponseStatus(HttpStatus.UNAUTHORIZED)
-class PasswordDoesntMatchException(message: String) : RuntimeException(message)
+class InvalidCredentialsException(message: String) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.UNAUTHORIZED)
 class TokenExpiredException(message: String) : RuntimeException(message)

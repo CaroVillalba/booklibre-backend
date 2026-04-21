@@ -1,7 +1,6 @@
 package ar.edu.unsam.phm.controller
 
-import ar.edu.unsam.phm.dto.LoginUserDTO
-import ar.edu.unsam.phm.exception.PasswordDoesntMatchException
+import ar.edu.unsam.phm.exception.InvalidCredentialsException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.service.AuthService
 import io.kotest.assertions.throwables.shouldThrow
@@ -38,9 +37,9 @@ class AuthControllerSpec : DescribeSpec({
             }
 
             it("Debe devolver 401 si la contraseña es incorrecta") {
-                every { authService.login(any()) } throws PasswordDoesntMatchException("Error")
+                every { authService.login(any()) } throws InvalidCredentialsException("Error")
 
-                shouldThrow <PasswordDoesntMatchException> {
+                shouldThrow <InvalidCredentialsException> {
                     val response = controller.login("test@test.com", "wrong", false)
                 }
 

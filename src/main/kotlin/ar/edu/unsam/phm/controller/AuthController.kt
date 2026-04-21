@@ -2,7 +2,9 @@ package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.LoginUserDTO
+import ar.edu.unsam.phm.dto.RefreshTokenRequestDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
+import ar.edu.unsam.phm.dto.TokenResponseDTO
 import ar.edu.unsam.phm.exception.*
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.service.AuthService
@@ -34,14 +36,13 @@ class AuthController(val authService: AuthService) {
     }
 
 
-    @GetMapping("/login")
-    fun login(
-        @RequestParam email: String,
-        @RequestParam pw: String,
-        @RequestParam rememberMe: Boolean
-    ): ResponseEntity<String> {
-        val userId = authService.login(LoginUserDTO(email, pw, rememberMe))
+    @PostMapping("/login")
+    fun login(loginUserDTO: LoginUserDTO): TokenResponseDTO {
+        return authService.login(loginUserDTO)
+    }
 
-        return ResponseEntity.ok(userId)
+    @PostMapping("/refresh")
+    fun refresh(@RequestBody body: RefreshTokenRequestDTO): TokenResponseDTO {
+        return authService.refreshAccessToken(body.refreshToken)
     }
 }
