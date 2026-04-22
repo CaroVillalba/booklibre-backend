@@ -12,6 +12,51 @@ RETURNS SETOF libro AS $$
   END;
 $$ LANGUAGE plpgsql;
 
+
+--- Punto 2
+
+-- Tabla de auditoría
+CREATE TABLE IF NOT EXISTS auditoria_rating_libro (
+    id_auditoria SERIAL PRIMARY KEY,
+    id_libro BIGINT NOT NULL,
+    fecha_actualizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    rating_anterior DOUBLE PRECISION,
+    rating_nuevo DOUBLE PRECISION,
+    FOREIGN KEY (id_libro) REFERENCES libro(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_auditoria_rating_libro ON auditoria_rating_libro(id_libro);
+
+-- Función del trigger
+CREATE OR REPLACE FUNCTION registrar_cambio_rating()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.rating_promedio IS DISTINCT FROM NEW.rating_promedio THEN
+        INSERT INTO auditoria_rating_libro (
+            id_libro,
+            fecha_actualizacion,
+            rating_anterior,
+            rating_nuevo
+        ) VALUES (
+            NEW.id,
+            CURRENT_TIMESTAMP,
+            OLD.rating_promedio,
+            NEW.rating_promedio
+        );
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Trigger
+DROP TRIGGER IF EXISTS trigger_auditoria_rating ON libro;
+CREATE TRIGGER trigger_auditoria_rating
+AFTER UPDATE ON libro
+FOR EACH ROW
+EXECUTE FUNCTION registrar_cambio_rating();
+
+
 --Punto3
 CREATE FUNCTION usuariosConMuchasReservas(n_limite INT)
     RETURNS SETOF usuarios as $$
