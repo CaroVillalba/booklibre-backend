@@ -75,8 +75,8 @@ class TokenUtils {
 
             logger.info("Token decoded, user: " + claims.subject + " - roles: " + claims["roles"])
 
-            val roles = (claims["roles"] as List<*>).map { SimpleGrantedAuthority(it.toString()) }
-            return UsernamePasswordAuthenticationToken(claims.subject, null, roles)
+            val rol = (claims["roles"] as List<*>).map { SimpleGrantedAuthority(it.toString()) }
+            return UsernamePasswordAuthenticationToken(claims.subject, null, rol)
         } catch (expiredJwtException: ExpiredJwtException) {
             throw TokenExpiredException("Sesión vencida")
         }

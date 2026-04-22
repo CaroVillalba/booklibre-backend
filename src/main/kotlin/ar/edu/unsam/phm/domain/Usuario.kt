@@ -11,9 +11,13 @@ import jakarta.persistence.Table
 import jakarta.persistence.Entity
 import jakarta.validation.constraints.NotNull
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import java.time.LocalDate
+import org.springframework.security.core.userdetails.User
 
 /////////////////////////////////ENUMS¿/////////////////////////////////
 
@@ -66,20 +70,22 @@ class Usuario(
     @Column(nullable=false)
     lateinit var password: String
 
-    @Transient
-    var passwordEncoder = BCryptPasswordEncoder()
-
-
     init {
         changePassword(this._password)
     }
 
     fun changePassword(_password: String) {
-        this.password = passwordEncoder.encode(_password)
+        this.password = getDefaultEncoder().encode(_password)
+    }
+
+    private fun getDefaultEncoder(): PasswordEncoder {
+        return BCryptPasswordEncoder()
     }
 
     fun validarCredenciales(_newPass: String) {
-        if (this.password != passwordEncoder.encode(_newPass))
+        val contraseniaIngresada = getDefaultEncoder().encode(_newPass)
+
+        if (!getDefaultEncoder().matches(_newPass, this.password))
             throw InvalidCredentialsException("Credenciales Invalidas")
     }
 
@@ -100,6 +106,7 @@ class Usuario(
         biblioKarmas += puntos
     }
 
-    fun buildUser() = Usuario(nombre, descripcion, email, celular, ciudad, tipoUsuario, biblioKarmas, fotoPerfil, fechaRegistro, _password)
+    //!! ATENCION User NO ES EL USUARIO !! ES UNA CLASE DE SPRING SECURITY !!
+    fun buildUser(): User = User(email, password, mutableListOf(SimpleGrantedAuthority(tipoUsuario.toString())))
 }
 

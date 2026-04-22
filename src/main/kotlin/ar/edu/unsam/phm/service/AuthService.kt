@@ -122,7 +122,6 @@ class AuthService : UserDetailsService {
         return tokenString
     }
 
-
     override fun loadUserByUsername(username: String?): UserDetails {
         if (username == null) throw InvalidCredentialsException("Las credenciales no pueden estar vacias!")
         val user = validarUsuario(username)
