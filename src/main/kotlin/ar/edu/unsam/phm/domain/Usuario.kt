@@ -99,5 +99,7 @@ class Usuario(
     fun sumarBibliokarmas(puntos: Int) {
         biblioKarmas += puntos
     }
+
+    fun buildUser() = Usuario(nombre, descripcion, email, celular, ciudad, tipoUsuario, biblioKarmas, fotoPerfil, fechaRegistro, _password)
 }
 

@@ -13,11 +13,14 @@ import ar.edu.unsam.phm.security.TokenUtils
 import jakarta.transaction.Transactional
 import org.antlr.v4.runtime.Token
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
+@Transactional
 @Service
-class AuthService {
+class AuthService : UserDetailsService {
 
     @Autowired
     private lateinit var usuarioRepository: UsuarioRepository
@@ -61,7 +64,6 @@ class AuthService {
         var usuario = usuarioRepository.searchByExactEmail(userDtoEmail)
 
         //Valida que el usuario exista
-
         if (usuario == null)
             throw UserNotFoundException("El correo electrónico o la contraseña son incorrectos.")
 
@@ -71,13 +73,12 @@ class AuthService {
     @Transactional(Transactional.TxType.NEVER)
     fun login(userDto: LoginUserDTO): TokenResponseDTO {
         val usuario = validarUsuario(userDto.email)
-
         usuario.validarCredenciales(userDto.password)
 
-        //return usuario.id.toString()
         return issueToken(userDto.email, usuario.tipoUsuario.toString())
     }
 
+    //Crea un token de acceso + un refresh token
     @Transactional
     fun issueToken(username: String, roles: String): TokenResponseDTO {
         val accessToken = tokenUtils.createToken(username, roles)
@@ -86,6 +87,7 @@ class AuthService {
         return TokenResponseDTO(accessToken, refreshToken)
     }
 
+    //Cuando el acceso expira, usa el refreshToken para obtener un nuevo token de acceso
     @Transactional
     fun refreshAccessToken(refreshTokenString: String): TokenResponseDTO {
         val tokenHash = tokenUtils.hashToken(refreshTokenString)
@@ -105,6 +107,7 @@ class AuthService {
         return issueToken(refreshToken.username, usuario.tipoUsuario.toString())
     }
 
+    // Crea un refresh token segun email
     private fun createRefreshToken(username: String): String {
         val tokenString = tokenUtils.generateRefreshToken()
         val expirationDays = tokenUtils.getRefreshTokenExpirationDays()
@@ -117,5 +120,12 @@ class AuthService {
 
         refreshTokenRepository.save(refreshToken)
         return tokenString
+    }
+
+
+    override fun loadUserByUsername(username: String?): UserDetails {
+        if (username == null) throw InvalidCredentialsException("Las credenciales no pueden estar vacias!")
+        val user = validarUsuario(username)
+        return user.buildUser()
     }
 }
