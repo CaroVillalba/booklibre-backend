@@ -49,7 +49,7 @@ class AuthService : UserDetailsService {
                 email = userDto.email,
                 "",
                 "",
-                TipoUsuario.LECTOR_PUBLICADOR,
+                userDto.tipoUsuario,
                 fotoPerfil = null,
                 _password = userDto.password
             )

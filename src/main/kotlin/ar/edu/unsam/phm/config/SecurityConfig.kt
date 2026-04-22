@@ -27,20 +27,29 @@ class SecurityConfig {
             .csrf { it.disable() }
             .authorizeHttpRequests {
                 // públicos
-                it.requestMatchers("/login").permitAll()
-                it.requestMatchers("/register").permitAll()
-                it.requestMatchers("/error").permitAll()
-                it.requestMatchers(HttpMethod.OPTIONS).permitAll()
-
-                // temporal para poder loguear y registrar sin jwt
                 it.requestMatchers("/v1/auth/**").permitAll()
-                // roles
-                it.requestMatchers(HttpMethod.POST, "/v1/libros").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/**").hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
-                it.requestMatchers(HttpMethod.POST, "/v1/reservas").hasAnyAuthority("LECTOR", "LECTOR_PUBLICADOR")
-                    // todo lo demás requiere auth
-                    .anyRequest().authenticated()
+                it.requestMatchers("/error").permitAll()
+                it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Lectura → cualquier usuario autenticado
+                it.requestMatchers(HttpMethod.GET, "/v1/**").authenticated()
+
+                // Libros → solo publicadores
+                it.requestMatchers(HttpMethod.POST, "/v1/libros")
+                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+
+                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/**")
+                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+
+                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/**")
+                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+
+                // Reservas → solo lectores
+                it.requestMatchers(HttpMethod.POST, "/v1/reservas")
+                    .hasAnyAuthority("LECTOR", "LECTOR_PUBLICADOR")
+
+                // Todo lo demás requiere estar logueado
+                it.anyRequest().authenticated()
             }
             .sessionManagement {
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

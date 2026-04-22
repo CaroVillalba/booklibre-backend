@@ -29,7 +29,9 @@ class AuthController(val authService: AuthService) {
     }
 
     @PostMapping("/login")
-    fun login(loginUserDTO: LoginUserDTO): TokenResponseDTO {
+    fun login(
+        @RequestBody loginUserDTO: LoginUserDTO
+    ): TokenResponseDTO {
         return authService.login(loginUserDTO)
     }
 
