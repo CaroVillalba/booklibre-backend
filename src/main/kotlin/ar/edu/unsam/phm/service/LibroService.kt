@@ -132,86 +132,108 @@ class LibroService {
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
-        usuarioService.getUsuarioPorId(usuarioId)
 
+        usuarioService.getUsuarioPorId(usuarioId)
         val hoy = LocalDate.now()
 
         return when (estado.uppercase()) {
-            "DISPONIBLE" -> {
-                val pageable = PageRequest.of(page, size, buildSortParaLibro(sortBy, direction))
-                val librosPage = libroRepository.findDisponiblesByDuenioId(usuarioId, hoy, pageable)
+            "DISPONIBLE" -> getPageLibrosPorEstado(
+                usuarioId = usuarioId,
+                hoy = hoy,
+                page = page,
+                size = size,
+                sortBy = sortBy,
+                direction = direction,
+                disponible = true,
+                query = libroRepository::findDisponiblesByDuenioId
+            )
 
-                val content = librosPage.content.map { libro ->
-                    LibroUsuarioDTO(
-                        id = libro.id,
-                        titulo = libro.titulo,
-                        imgUrl = libro.imgUrl,
-                        autor = libro.autor,
-                        genero = libro.genero!!,
-                        disponible = true,
-                        fechaAgregado = libro.fechaAgregado,
-                    )
-                }
-
-                PageDTO(
-                    content = content,
-                    page = librosPage.number,
-                    size = librosPage.size,
-                    totalElements = librosPage.totalElements.toInt(),
-                    totalPages = librosPage.totalPages,
-                )
-            }
-
-            "PRESTADO" -> {
-                val pageable = PageRequest.of(page, size, buildSortParaLibro(sortBy, direction))
-                val librosPage = libroRepository.findPrestadosByDuenioId(usuarioId, hoy, pageable)
-
-                val content = librosPage.content.map { libro ->
-                    LibroUsuarioDTO(
-                        id = libro.id,
-                        titulo = libro.titulo,
-                        imgUrl = libro.imgUrl,
-                        autor = libro.autor,
-                        genero = libro.genero!!,
-                        disponible = false,
-                        fechaAgregado = libro.fechaAgregado,
-                    )
-                }
-
-                PageDTO(
-                    content = content,
-                    page = librosPage.number,
-                    size = librosPage.size,
-                    totalElements = librosPage.totalElements.toInt(),
-                    totalPages = librosPage.totalPages,
-                )
-            }
+            "PRESTADO" -> getPageLibrosPorEstado(
+                usuarioId = usuarioId,
+                hoy = hoy,
+                page = page,
+                size = size,
+                sortBy = sortBy,
+                direction = direction,
+                disponible = false,
+                query = libroRepository::findPrestadosByDuenioId
+            )
 
             else -> {
-                val pageable = PageRequest.of(page, size, buildSortParaProjection(sortBy, direction))
-                val librosPage = libroRepository.findTodosConDisponibilidadByDuenioId(usuarioId, hoy, pageable)
+                val pageable = PageRequest.of(
+                    page,
+                    size,
+                    buildSortParaProjection(sortBy, direction)
+                )
 
-                val content = librosPage.content.map { row ->
-                    LibroUsuarioDTO(
-                        id = row.id,
-                        titulo = row.titulo,
-                        imgUrl = row.imgUrl,
-                        autor = row.autor,
-                        genero = row.genero,
-                        disponible = row.disponible,
-                        fechaAgregado = row.fechaAgregado,
-                    )
-                }
+                val librosPage =
+                    libroRepository.findTodosConDisponibilidadByDuenioId(usuarioId, hoy, pageable)
 
-                PageDTO(
-                    content = content,
-                    page = librosPage.number,
-                    size = librosPage.size,
-                    totalElements = librosPage.totalElements.toInt(),
-                    totalPages = librosPage.totalPages,
+                toPageDTO(
+                    librosPage.map { row ->
+                        LibroUsuarioDTO(
+                            id = row.id,
+                            titulo = row.titulo,
+                            imgUrl = row.imgUrl,
+                            autor = row.autor,
+                            genero = row.genero,
+                            disponible = row.disponible,
+                            fechaAgregado = row.fechaAgregado,
+                        )
+                    }
                 )
             }
         }
+    }
+
+    private fun getPageLibrosPorEstado(
+        usuarioId: Long,
+        hoy: LocalDate,
+        page: Int,
+        size: Int,
+        sortBy: String,
+        direction: String,
+        disponible: Boolean,
+        query: (Long, LocalDate, Pageable) -> Page<Libro>
+    ): PageDTO<LibroUsuarioDTO> {
+
+        val pageable = PageRequest.of(
+            page,
+            size,
+            buildSortParaLibro(sortBy, direction)
+        )
+
+        val librosPage = query(usuarioId, hoy, pageable)
+
+        return toPageDTO(
+            librosPage.map { libro ->
+                libro.toLibroUsuarioDTO(disponible)
+            }
+        )
+    }
+
+    private fun Libro.toLibroUsuarioDTO(
+        disponible: Boolean
+    ): LibroUsuarioDTO {
+        return LibroUsuarioDTO(
+            id = this.id,
+            titulo = this.titulo,
+            imgUrl = this.imgUrl,
+            autor = this.autor,
+            genero = this.genero!!,
+            disponible = disponible,
+            fechaAgregado = this.fechaAgregado,
+        )
+    }
+
+    private fun <T> toPageDTO(page: Page<T>): PageDTO<T> {
+        return PageDTO(
+            content = page.content,
+            page = page.number,
+            size = page.size,
+            totalElements = page.totalElements.toInt(),
+            totalPages = page.totalPages,
+        )
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

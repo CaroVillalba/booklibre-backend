@@ -68,3 +68,19 @@ GROUP BY u.id
 HAVING COUNT(r.id) > n_limite;
 END;
 $$ LANGUAGE plpgsql;
+
+
+
+--Punto 5
+
+CREATE VIEW vista_usuarios_con_mas_de_2_reservas_devueltas AS
+SELECT
+    u.id,
+    u.nombre,
+    u.email,
+    COUNT(r.id) AS cantidad_reservas_devueltas
+FROM usuarios u
+         JOIN reserva r ON r.lector_id = u.id
+WHERE r.fecha_hasta < CURRENT_DATE
+GROUP BY u.id, u.nombre, u.email
+HAVING COUNT(r.id) > 2;
