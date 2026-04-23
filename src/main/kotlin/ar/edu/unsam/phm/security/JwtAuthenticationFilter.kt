@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired
 // 401 vacio -> Credenciales Invalidas
 // 401 con header WWW-Authenticate -> Token Expirado
 
-/*
 @Component
 class JWTAuthorizationFilter : OncePerRequestFilter() {
 
@@ -53,4 +52,3 @@ class JWTAuthorizationFilter : OncePerRequestFilter() {
         }
     }
 }
-        */
