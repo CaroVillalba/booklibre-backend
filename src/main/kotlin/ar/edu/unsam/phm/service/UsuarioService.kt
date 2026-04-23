@@ -74,6 +74,8 @@ class UsuarioService {
        return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
     }
 
+    fun getUsuarioPorEmail(email: String): Usuario? = usuarioRepository.findByEmail(email)
+
     @Transactional(rollbackOn = [Exception::class])
     fun actualizarUsuario(id: Long, dto: UsuarioActualizacionDTO) : UsuarioDTO {
         val usuarioExistente = getUsuarioPorId(id)

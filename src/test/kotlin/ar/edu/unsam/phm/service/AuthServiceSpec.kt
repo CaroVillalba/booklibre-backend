@@ -5,7 +5,7 @@ import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.domain.UsuarioRepository
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
-import ar.edu.unsam.phm.exception.PasswordDoesntMatchException
+import ar.edu.unsam.phm.exception.InvalidCredentialsException
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import io.kotest.assertions.throwables.shouldThrow
@@ -20,7 +20,7 @@ import io.mockk.verify
 class AuthServiceSpec : DescribeSpec({
 
     val usuarioRepo = mockk<UsuarioRepository>()
-    val authService = AuthService(usuarioRepo)
+    val authService = AuthService(usuarioRepo, tokenUtils)
 
     beforeTest {
         clearMocks(usuarioRepo)
@@ -117,7 +117,7 @@ class AuthServiceSpec : DescribeSpec({
 
             val loginDto = LoginUserDTO("juan@test.com", "incorrecta", true)
 
-            shouldThrow<PasswordDoesntMatchException> {
+            shouldThrow<InvalidCredentialsException> {
                 authService.login(loginDto)
             }.message shouldBe "La password no coincide"
         }
