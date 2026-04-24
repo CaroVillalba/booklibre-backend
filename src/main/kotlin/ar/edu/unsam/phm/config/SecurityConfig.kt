@@ -62,25 +62,10 @@ class SecurityConfig {
             }
             // agregado para JWT, si comentás estas dos líneas tendrías Basic Auth
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter::class.java)
-            .httpBasic(Customizer.withDefaults())
             .formLogin { it.disable() }
             .logout { it.disable() }
             .exceptionHandling(Customizer.withDefaults())
             .build()
-    }
-
-    @Bean
-    fun userDetailsService(usuarioRepository: UsuarioRepository): UserDetailsService {
-        return UserDetailsService { email ->
-            val usuario = usuarioRepository.searchByExactEmail(email)
-                ?: throw UserNotFoundException("Usuario no encontrado")
-
-            org.springframework.security.core.userdetails.User(
-                usuario.email,
-                usuario.password,
-                listOf(SimpleGrantedAuthority(usuario.tipoUsuario.name))
-            )
-        }
     }
 
     @Bean
