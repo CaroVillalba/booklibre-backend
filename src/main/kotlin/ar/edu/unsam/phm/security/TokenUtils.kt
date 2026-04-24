@@ -29,7 +29,7 @@ class TokenUtils {
 
     val logger: Logger = LoggerFactory.getLogger(TokenUtils::class.java)
 
-    fun createToken(nombre: String, roles: String): String? {
+    fun createToken(nombre: String, id: Long, roles: String): String? {
         val longExpirationTime = accessTokenMinutes.minutes.inWholeMilliseconds
 
         val now = Date()
@@ -39,6 +39,7 @@ class TokenUtils {
             .issuedAt(now)
             .expiration(Date(now.time + longExpirationTime))
             .claim("roles", roles)
+            .claim("id", id)
             .signWith(Keys.hmacShaKeyFor(secretKey.toByteArray()))
             .compact()
     }

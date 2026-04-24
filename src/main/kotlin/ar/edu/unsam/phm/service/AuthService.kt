@@ -75,13 +75,13 @@ class AuthService : UserDetailsService {
         val usuario = validarUsuario(userDto.email)
         usuario.validarCredenciales(userDto.password)
 
-        return issueToken(userDto.email, usuario.tipoUsuario.toString())
+        return issueToken(userDto.email, usuario.id!!, usuario.tipoUsuario.toString())
     }
 
     //Crea un token de acceso + un refresh token
     @Transactional
-    fun issueToken(username: String, roles: String): TokenResponseDTO {
-        val accessToken = tokenUtils.createToken(username, roles)
+    fun issueToken(username: String, id: Long, roles: String): TokenResponseDTO {
+        val accessToken = tokenUtils.createToken(username, id, roles)
             ?: throw InvalidCredentialsException("Error generando access token")
         val refreshToken = createRefreshToken(username)
         return TokenResponseDTO(accessToken, refreshToken)
@@ -104,7 +104,7 @@ class AuthService : UserDetailsService {
 
         // Generamos el nuevo refresh token
         val usuario = validarUsuario(refreshToken.username)
-        return issueToken(refreshToken.username, usuario.tipoUsuario.toString())
+        return issueToken(refreshToken.username, usuario.id!!, usuario.tipoUsuario.toString())
     }
 
     // Crea un refresh token segun email
