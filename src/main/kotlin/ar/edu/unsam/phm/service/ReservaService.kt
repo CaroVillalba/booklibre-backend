@@ -54,8 +54,6 @@ class ReservaService(
 
     }
 
-    fun obtenerTodas(): List<ReservaDTO> = reservaRepository.findAll().map { reserva -> ReservaMapper.toDTO(reserva) }
-
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////

@@ -13,10 +13,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/v1/reservas")
 @CrossOrigin(origins = ["http://localhost:5173"])
 class ReservaController(private val reservaService: ReservaService) {
-    @GetMapping
-    fun obtenerTodas(): List<ReservaDTO> {
-        return reservaService.obtenerTodas()
-    }
+
 
     @PostMapping
     fun realizarReserva(@RequestBody dto: ReservaDTO) {
