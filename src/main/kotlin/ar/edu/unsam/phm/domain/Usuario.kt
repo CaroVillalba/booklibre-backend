@@ -19,7 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import java.time.LocalDate
 import org.springframework.security.core.userdetails.User
 
-/////////////////////////////////ENUMS¿/////////////////////////////////
+/////////////////////////////////ENUMS/////////////////////////////////
 
 enum class TipoUsuario {
     LECTOR,

@@ -71,7 +71,7 @@ abstract class Libro (
     @Column(length = 128) open var editorial: String,
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
-    //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia
+    //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia. De mis libros y
     @ManyToOne(fetch = FetchType.EAGER)
     open var duenio: Usuario, //Many to one
 ){
@@ -79,6 +79,7 @@ abstract class Libro (
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     open var id: Long? = null
 
+    //TODO: Ver el cascade all
     @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf() //One to many
 

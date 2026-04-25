@@ -66,6 +66,8 @@ class UsuarioService {
         if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
     }
 
+
+    //TODO: VER bien donde se usa
     fun getUsuarios(): List<Usuario> {
         return usuarioRepository.findAll().toList()
     }

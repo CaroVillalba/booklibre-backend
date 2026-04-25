@@ -73,7 +73,7 @@ class ReservaService(
         }
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
-        // REFACTOR: Ya no necesitamos buscar el rating por separado
+
         val prestamosDTO = paginaReservas.content.map { reserva ->
             PrestamoMapper.toDTO(
                 reserva = reserva,
@@ -108,7 +108,6 @@ class ReservaService(
             autor = autor
         ))
 
-        // IMPORTANTE: Recalcular el rating promedio del libro después de agregar la reseña
         val libro = reserva.libro
         libro.recalcularRatingPromedio()
 
@@ -123,14 +122,4 @@ class ReservaService(
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
-
-//    //TODO: Solucionado por ahora, ya que la función anterior está comentada en el repo. Después hay que revisar.
-//
-//    fun libroEstaDisponible(libro: Libro, desde: LocalDate, hasta: LocalDate): Boolean {
-//        return !reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
-//            libroId = libro.id!!,
-//            hasta = hasta,
-//            desde = desde
-//        )
-//    }
 }

@@ -85,7 +85,6 @@ class LibroService {
             pageRequest
         )
 
-        // REFACTOR: Ya no necesitamos buscar el rating por separado
         val librosDTO = librosPage.content.map { libro ->
             LibroMapper.toDTO(
                 libro = libro,
