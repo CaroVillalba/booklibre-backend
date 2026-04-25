@@ -17,10 +17,12 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     fun findByLibroTituloContainingIgnoreCase(titulo: String): List<Reserva>
     fun findByLibroId(libroId: Long): List<Reserva>
 
-    //TODO el query deberia traerte el "DTO" de la reseña, y no por ejemplo el usuario
-    @Query("""SELECT r.resenia
-                     FROM Reserva r 
-                     WHERE r.libro.id = :id""")
+    @Query("""
+        SELECT r.resenia
+        FROM Reserva r 
+        JOIN FETCH r.resenia.autor
+        WHERE r.libro.id = :id
+    """)
     fun findReseniaByLibroId(@Param("id") libroId: Long, pageable: Pageable): Page<Resenia>
 
     @EntityGraph(attributePaths = ["libro", "libro.reservas"])
