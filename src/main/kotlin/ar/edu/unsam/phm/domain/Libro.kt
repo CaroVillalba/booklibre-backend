@@ -74,6 +74,8 @@ abstract class Libro (
     //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia. De mis libros y
     @ManyToOne(fetch = FetchType.EAGER)
     open var duenio: Usuario, //Many to one
+    @Column(nullable = false)
+    open var activo: Boolean = true,
 ){
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

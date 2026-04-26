@@ -21,7 +21,6 @@ import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
-import kotlin.math.ceil
 
 @Service
 class LibroService {
@@ -38,9 +37,9 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-    fun obtenerPorId(id: Long): Libro {
+    fun obtenerActivoPorId(id: Long): Libro {
 
-        val libro = libroRepository.findById(id.toLong()).getOrNull()
+        val libro = libroRepository.findByIdAndActivoTrue(id.toLong()).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
 
         return libro
@@ -50,7 +49,7 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
-        val libro: Libro = obtenerPorId(id)
+        val libro: Libro = obtenerActivoPorId(id)
         val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
         if (libro.duenio?.id != usuario.id) {
@@ -293,7 +292,7 @@ class LibroService {
 
     @Transactional(rollbackOn = [Exception::class])
     fun eliminarLibro(idLibro : Long) {
-        val libro = obtenerPorId(idLibro)
+        val libro = obtenerActivoPorId(idLibro)
 
         if(!libro.estaDisponibleHoy()){
             throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
@@ -303,7 +302,7 @@ class LibroService {
             throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
         }
 
-        libroRepository.delete(libro)
+        libro.activo = false
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

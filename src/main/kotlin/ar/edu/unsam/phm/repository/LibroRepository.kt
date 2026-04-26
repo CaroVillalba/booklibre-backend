@@ -3,7 +3,6 @@ package ar.edu.unsam.phm.repository
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Usuario
-import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -19,13 +18,13 @@ interface LibroRepository : JpaRepository<Libro, Long> {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun findByTituloOrAutorIgnoreCase(titulo: String, autor: String): List<Libro>
-    fun findByDuenio(duenio: Usuario): List<Libro>
+    fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
+    fun existsByDuenioAndActivoTrue(duenio: Usuario): Boolean
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @EntityGraph(attributePaths = ["reservas", "reservas.lector", "reservas.resenia", "reservas.resenia.autor", "duenio"])
-    override fun findById(id: Long): Optional<Libro>
+    fun findByIdAndActivoTrue(id: Long): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -45,7 +44,8 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     @Query("""
     SELECT DISTINCT l FROM Libro l
     LEFT JOIN FETCH l.duenio
-    WHERE (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
+    WHERE l.activo = true
+    AND (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
     AND (COALESCE(:generos, NULL) IS NULL OR l.genero IN :generos)
     AND (:paginasMin IS NULL OR l.cantidadPaginas >= :paginasMin)
     AND (:paginasMax IS NULL OR l.cantidadPaginas <= :paginasMax)
@@ -73,6 +73,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         SELECT l
         FROM Libro l
         WHERE l.duenio.id = :duenioId
+          AND l.activo = true 
           AND NOT EXISTS (
               SELECT r
               FROM Reserva r
@@ -91,6 +92,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         SELECT l
         FROM Libro l
         WHERE l.duenio.id = :duenioId
+          AND l.activo = true
           AND EXISTS (
               SELECT r
               FROM Reserva r
@@ -125,6 +127,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
             l.fechaAgregado as fechaAgregado
         FROM Libro l
         WHERE l.duenio.id = :duenioId
+          AND l.activo = true
     """)
     @EntityGraph(attributePaths = ["reservas"])
     fun findTodosConDisponibilidadByDuenioId(
@@ -132,8 +135,4 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         @Param("hoy") hoy: LocalDate,
         pageable: Pageable
     ): Page<LibroUsuarioProjection>
-
-    fun tieneLibrosDeDuenio(duenio: Usuario): Boolean{
-        return findByDuenio(duenio).isNotEmpty()
-    }
 }
