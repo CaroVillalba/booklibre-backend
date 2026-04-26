@@ -10,6 +10,8 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
+import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
@@ -27,6 +29,8 @@ class LibroService {
     private lateinit var libroRepository: LibroRepository
     @Autowired
     private lateinit var reservaService: ReservaService //TODO: Ver que NO SE USA
+    @Autowired
+    private lateinit var reservaRepository: ReservaRepository
     @Autowired
     private lateinit var usuarioService: UsuarioService
 
@@ -73,6 +77,7 @@ class LibroService {
             Sort.by(Sort.Order.asc(sortField))
         }
         val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
+
         val librosPage = libroRepository.searchPagedAndOrdered(
             filtros.titulo,
             filtros.generos,
@@ -84,14 +89,27 @@ class LibroService {
             filtros.hasta,
             pageRequest
         )
+        val ids = librosPage.content.map { it.id!! }
+
+        val reservasPorLibro = reservaRepository.countReservasTotales(ids)
+            .associate { (id, count) ->
+                id as Long to (count as Long).toInt()
+            }
 
         val librosDTO = librosPage.content.map { libro ->
-            LibroMapper.toDTO(
-                libro = libro,
-                lector = lector,
-                desde = filtros.desde,
-                hasta = filtros.hasta
+
+            val reservasTotales = reservasPorLibro[libro.id] ?: 0
+
+            val bibliokarma = BibliokarmaCalculator.calcular(
+                libro,
+                lector,
+                reservasTotales,
+                filtros.desde,
+                filtros.hasta
             )
+
+            LibroMapper.toDTO(libro, lector, filtros.desde, filtros.hasta)
+                .copy(bibliokarma = bibliokarma)
         }
         return PageDTO(
             content = librosDTO,

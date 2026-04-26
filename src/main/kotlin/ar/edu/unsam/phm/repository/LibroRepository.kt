@@ -45,10 +45,6 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     @Query("""
     SELECT DISTINCT l FROM Libro l
     LEFT JOIN FETCH l.duenio
-    LEFT JOIN FETCH l.reservas r
-    LEFT JOIN FETCH r.lector
-    LEFT JOIN FETCH r.resenia res
-    LEFT JOIN FETCH res.autor
     WHERE (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
     AND (COALESCE(:generos, NULL) IS NULL OR l.genero IN :generos)
     AND (:paginasMin IS NULL OR l.cantidadPaginas >= :paginasMin)

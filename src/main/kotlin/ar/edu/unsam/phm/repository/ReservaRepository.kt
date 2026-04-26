@@ -68,4 +68,13 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
+
+
+    @Query("""
+    SELECT r.libro.id, COUNT(r)
+    FROM Reserva r
+    WHERE r.libro.id IN :ids
+    GROUP BY r.libro.id
+""")
+    fun countReservasTotales(ids: List<Long>): List<Array<Any>>
 }
