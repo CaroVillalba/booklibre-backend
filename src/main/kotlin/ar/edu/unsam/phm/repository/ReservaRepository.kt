@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
+import java.util.Optional
+
 @Repository
 interface ReservaRepository : JpaRepository<Reserva, Long> {
     @EntityGraph(attributePaths = ["libro", "lector"])
@@ -77,4 +79,14 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     GROUP BY r.libro.id
 """)
     fun countReservasTotales(ids: List<Long>): List<Array<Any>>
+
+    @Query("""
+    SELECT r FROM Reserva r
+    JOIN FETCH r.lector
+    JOIN FETCH r.libro l
+    LEFT JOIN FETCH l.reservas
+    LEFT JOIN FETCH r.resenia
+    WHERE r.id = :reservaId
+""")
+    fun findByIdWithLibroAndReservas(reservaId: Long): Optional<Reserva>
 }

@@ -90,11 +90,8 @@ class ReservaService(
 
     @Transactional
     fun agregarReseña(reservaId: Long, rating: Double, texto: String, autorId: Long) {
-        val reserva = reservaRepository.findById(reservaId)
+        val reserva = reservaRepository.findByIdWithLibroAndReservas(reservaId)
             .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
-
-        val autor = usuarioRepository.findById(autorId)
-            .orElseThrow { ElementDoesNotExistException("Usuario $autorId no encontrado") }
 
         if (reserva.lector.id != autorId)
             throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
@@ -103,7 +100,7 @@ class ReservaService(
             rating = rating,
             texto = texto,
             fecha = LocalDate.now(),
-            autor = autor
+            autor = reserva.lector 
         ))
 
         val libro = reserva.libro
