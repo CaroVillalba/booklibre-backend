@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import jakarta.persistence.CascadeType
@@ -72,8 +73,9 @@ abstract class Libro (
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
     //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia. De mis libros y
-    @ManyToOne(fetch = FetchType.EAGER)
-    open var duenio: Usuario, //Many to one
+    @field:JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    open var duenio: Usuario? = null, //Many to one
     @Column(nullable = false)
     open var activo: Boolean = true,
 ){
@@ -141,7 +143,7 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
@@ -162,7 +164,7 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
@@ -182,7 +184,7 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario
+    duenio: Usuario? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
