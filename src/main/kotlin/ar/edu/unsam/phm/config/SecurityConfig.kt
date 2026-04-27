@@ -1,8 +1,6 @@
 package ar.edu.unsam.phm.config
 
-import ar.edu.unsam.phm.exception.UserNotFoundException
-import ar.edu.unsam.phm.repository.UsuarioRepository
-import ar.edu.unsam.phm.security.JWTAuthorizationFilter
+import ar.edu.unsam.phm.security.JWTAuthenticationFilter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -16,15 +14,13 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.springframework.security.config.Customizer
-import org.springframework.security.core.authority.SimpleGrantedAuthority
-import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
     @Autowired
-    lateinit var jwtAuthorizationFilter: JWTAuthorizationFilter
+    lateinit var jwtAuthenticationFilter: JWTAuthenticationFilter
 
     @Bean
     fun securityFilterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
@@ -61,7 +57,7 @@ class SecurityConfig {
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             }
             // agregado para JWT, si comentás estas dos líneas tendrías Basic Auth
-            .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
             .formLogin { it.disable() }
             .logout { it.disable() }
             .exceptionHandling(Customizer.withDefaults())
