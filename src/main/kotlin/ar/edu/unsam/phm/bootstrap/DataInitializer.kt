@@ -127,7 +127,7 @@ class DataInitializer(
         val librosConResenia = setOf(libro1, libro2, libro6, libro10, libro14, libro20, libro27)
         librosConResenia.forEach { libro ->
             // Recargar el libro con sus reservas desde la BD
-            val libroConReservas = libroRepository.findById(libro.id!!).orElseThrow()
+            val libroConReservas = libroRepository.findByIdAndActivoTrue(libro.id!!).orElseThrow()
             libroConReservas.recalcularRatingPromedio()
             libroRepository.save(libroConReservas)
         }

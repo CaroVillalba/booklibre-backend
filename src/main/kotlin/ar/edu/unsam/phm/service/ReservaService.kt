@@ -33,7 +33,7 @@ class ReservaService(
         val lector = usuarioRepository.findById(dto.idLector)
             .orElseThrow { ElementDoesNotExistException("Usuario no encontrado") }
 
-        val libro = libroRepository.findById(dto.idLibro)
+        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
             .orElseThrow { ElementDoesNotExistException("Libro no encontrado") }
 
         if (libro.duenio?.id == lector.id) {

@@ -55,7 +55,7 @@ class LibroController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
         @RequestParam userId: Long
     ): LibroDTO {
-        val libro = libroService.obtenerPorId(id)
+        val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
         /*val ratingPromedio = libroService.obtenerRatingPromedio(id)*/
         return LibroMapper.toDTO(libro, lector, desde, hasta)
@@ -107,7 +107,7 @@ class LibroController {
         @PathVariable id: Long,
         @RequestBody jsonActualizacion: String
     ) {
-        val libroExistente = libroService.obtenerPorId(id)
+        val libroExistente = libroService.obtenerActivoPorId(id)
         objectMapper.readerForUpdating(libroExistente).readValue<Libro>(jsonActualizacion)
         libroService.actualizarLibro(libroExistente)
     }

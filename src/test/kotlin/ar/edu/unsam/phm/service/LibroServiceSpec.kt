@@ -100,7 +100,7 @@ class LibroServiceSpec : DescribeSpec({
                 every { libroRepo.getById(99) } returns null
 
                 shouldThrow<ElementDoesNotExistException> {
-                    libroService.obtenerPorId(99)
+                    libroService.obtenerActivoPorId(99)
                 }.message shouldBe "Libro 99 no encontrado"
             }
         }

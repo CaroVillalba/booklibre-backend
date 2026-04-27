@@ -36,7 +36,7 @@ class UsuarioService {
 
         val hoy = LocalDate.now()
         val tieneReservasActivasOFuturas = reservaRepository.existsByLectorIdAndFechaHastaGreaterThanEqual(usuario.id!!, hoy)
-        val tieneLibrosCargados = libroRepository.tieneLibrosDeDuenio(usuario)
+        val tieneLibrosCargados = libroRepository.existsByDuenioAndActivoTrue(usuario)
 
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
 

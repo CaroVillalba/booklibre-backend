@@ -37,7 +37,7 @@ class LibroControllerSpec : DescribeSpec({
             val libroMock = mockk<LibroComun>(relaxed = true)
             val lectorMock = mockk<Usuario>(relaxed = true)
 
-            every { libroService.obtenerPorId(libroId) } returns libroMock
+            every { libroService.obtenerActivoPorId(libroId) } returns libroMock
             every { libroService.getLectorActual(userId) } returns lectorMock
             // LibroMapper es un Object (singleton en Kotlin), por lo que mockk estático sería necesario si quisiéramos mockearlo,
             // pero aquí probamos la integración con la lógica del controller.
