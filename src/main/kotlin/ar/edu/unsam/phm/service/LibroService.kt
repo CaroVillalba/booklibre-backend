@@ -107,7 +107,7 @@ class LibroService {
                 filtros.hasta
             )
 
-            LibroMapper.toDTO(libro, lector, filtros.desde, filtros.hasta)
+            LibroMapper.toDTO(libro)
                 .copy(bibliokarma = bibliokarma)
         }
         return PageDTO(

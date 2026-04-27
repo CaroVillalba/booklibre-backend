@@ -11,6 +11,7 @@ import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
+import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.format.annotation.DateTimeFormat
@@ -51,14 +52,29 @@ class LibroController {
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
         @PathVariable id: Long,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
         @RequestParam userId: Long
     ): LibroDTO {
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
-        /*val ratingPromedio = libroService.obtenerRatingPromedio(id)*/
-        return LibroMapper.toDTO(libro, lector, desde, hasta)
+
+        val fechaDesde = desde ?: LocalDate.now()
+        val fechaHasta = hasta ?: fechaDesde.plusDays(1)
+
+        val reservasTotales = libro.reservas.size
+
+        val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
+            libro,
+            lector,
+            reservasTotales,
+            fechaDesde,
+            fechaHasta
+        )
+
+        return LibroMapper.toDTO(libro).copy(
+            bibliokarma = bibliokarmaCalculado
+        )
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro

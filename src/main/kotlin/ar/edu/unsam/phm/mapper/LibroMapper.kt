@@ -6,10 +6,7 @@ import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import java.time.LocalDate
 object LibroMapper {
     fun toDTO(
-        libro: Libro,
-        lector: Usuario,
-        desde: LocalDate,
-        hasta: LocalDate
+        libro: Libro
     ): LibroDTO {
         return LibroDTO(
             libro.id,
@@ -17,15 +14,15 @@ object LibroMapper {
             libro.titulo,
             libro.tipoToDTO(),
             libro.descripcion,
-            libro.genero!!.name,
+            libro.genero.name,
             libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
-            libro.idioma!!.name,
+            libro.idioma.name,
             libro.editorial,
             libro.fechaPublicacion.toString(),
-            libro.estado!!.name,
+            libro.estado.name,
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
             bibliokarma = 0
@@ -37,10 +34,10 @@ object LibroMapper {
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
-            libro.genero!!.name,
+            libro.genero.name,
             libro.autor,
-            libro.idioma!!.name,
-            libro.estado!!.name,
+            libro.idioma.name,
+            libro.estado.name,
             libro.editorial,
             libro.fechaPublicacion.toString(),
             libro.cantidadPaginas,
