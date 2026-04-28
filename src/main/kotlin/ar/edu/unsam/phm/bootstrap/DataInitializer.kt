@@ -16,9 +16,12 @@ class DataInitializer(
     private val reservaRepository: ReservaRepository,
     private val passwordEncoder: PasswordEncoder
 ) {
+    //Cambiar esto si se corren los test de integracion
+    val TESTING: Boolean = true
+
     @PostConstruct
     fun init() {
-        if (usuarioRepository.count() > 0) {
+        if (usuarioRepository.count() > 0 || TESTING) {
             println("Base de datos ya tiene datos, saltando inicialización")
             return
         }

@@ -14,13 +14,13 @@ class LibroControllerSpec : DescribeSpec({
 
     val libroService = mockk<LibroService>()
     val objectMapper = mockk<ObjectMapper>()
-    val controller = LibroController(libroService, objectMapper)
+    val controller = LibroController()
 
     describe("LibroController") {
 
         it("buscarLibros debe delegar al servicio y devolver PageDTO") {
             val filtros = FiltroLibroDTO(desde= LocalDate.now(), hasta = LocalDate.now().plusDays(5))
-            val userId = 1
+            val userId:Long = 1
             val expectedPage = PageDTO<LibroDTO>(content = emptyList(), totalElements = 0, totalPages = 0, size = 10, page = 0)
 
             every { libroService.buscarLibrosPaginados(filtros, userId) } returns expectedPage
@@ -32,8 +32,8 @@ class LibroControllerSpec : DescribeSpec({
         }
 
         it("obtenerPorId debe retornar un LibroDTO mapeado") {
-            val libroId = 1
-            val userId = 10
+            val libroId:Long = 1
+            val userId:Long = 10
             val libroMock = mockk<LibroComun>(relaxed = true)
             val lectorMock = mockk<Usuario>(relaxed = true)
 
