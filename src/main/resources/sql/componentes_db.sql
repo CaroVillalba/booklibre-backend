@@ -70,9 +70,19 @@ END;
 $$ LANGUAGE plpgsql;
 
 
+--Punto 4
+ALTER TABLE usuarios
+ALTER COLUMN biblio_karmas SET NOT NULL;
+
+ALTER TABLE usuarios
+ALTER COLUMN biblio_karmas SET DEFAULT 0;
+
+ALTER TABLE usuarios
+ADD CONSTRAINT chk_bibliokarmas_no_negativo
+    CHECK (biblio_karmas >= 0);
+
 
 --Punto 5
-
 CREATE VIEW vista_usuarios_con_mas_de_2_reservas_devueltas AS
 SELECT
     u.id,
