@@ -72,7 +72,6 @@ abstract class Libro (
     @Column(length = 128) open var editorial: String,
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
-    //El dueño siempre se muestra // TODO: Conversar que cambie a Lazy, y no hay practicamente diferencia. De mis libros y
     @field:JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @ManyToOne(fetch = FetchType.LAZY)
     open var duenio: Usuario? = null, //Many to one
