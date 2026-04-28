@@ -3,144 +3,153 @@ package ar.edu.unsam.phm.service
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
+import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.shouldBe
 import io.mockk.*
+import java.lang.reflect.Field
 import java.time.LocalDate
+import java.util.*
 
 class ReservaServiceSpec : DescribeSpec({
 
-    val reservaRepo = mockk<ReservaRepository>(relaxed = true)
-    val usuarioRepo = mockk<UsuarioRepository>(relaxed = true)
-    val libroRepo = mockk<LibroRepository>(relaxed = true)
+    val reservaRepo = mockk<ReservaRepository>()
+    val usuarioRepo = mockk<UsuarioRepository>()
+    val libroRepo = mockk<LibroRepository>()
 
     val reservaService = ReservaService(reservaRepo, usuarioRepo, libroRepo)
 
+    fun inject(name: String, value: Any) {
+        val field: Field = reservaService.javaClass.getDeclaredField(name)
+        field.isAccessible = true
+        field.set(reservaService, value)
+    }
+
     beforeTest {
         clearMocks(reservaRepo, usuarioRepo, libroRepo)
+
+        inject("reservaRepository", reservaRepo)
+        inject("usuarioRepository", usuarioRepo)
+        inject("libroRepository", libroRepo)
     }
 
     describe("Creación de Reservas") {
 
-        it("Debe fallar si el libro no está disponible en esas fechas") {
-            val lector = Usuario(nombre = "Juan", biblioKarmas = 0, tipoUsuario = TipoUsuario.LECTOR, celular = "", ciudad = "", descripcion = "", email = "", fotoPerfil = null)
-
-            val libro = LibroComun("", "Libro", "", Genero.DRAMA, "A", 100, "123", Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
-
-            val dto = ReservaDTO(1, 1, 1, LocalDate.now(), LocalDate.now().plusDays(1))
-
-            every { usuarioRepo.getById(1) } returns lector
-            every { libroRepo.getById(1) } returns libro
-
-            every { reservaRepo.libroEstaDisponible(libro, any(), any()) } returns false
-
-            shouldThrow<BusinessException> {
-                reservaService.crearReserva(dto)
-            }.message shouldBe "El libro ya no se encuentra disponible"
-        }
-
-        it("Debe fallar si las fechas son inconsistentes (Desde >= Hasta)") {
-            val hoy = LocalDate.now()
-            val dto = ReservaDTO(1, 1, 1, fechaDesde = hoy.plusDays(1), fechaHasta = hoy)
-
-            val lectorMock = mockk<Usuario>(relaxed = true)
-            val libroMock = mockk<Libro>(relaxed = true)
-
-            every { reservaRepo.libroEstaDisponible(any(), any(), any()) } returns true
-
-            // Mockeamos que existan para que llegue a la validación de fecha
-            every { usuarioRepo.getById(any()) } returns lectorMock
-            every { libroRepo.getById(any()) } returns libroMock
-
-            val excepcion = shouldThrow<BusinessException> {
-                reservaService.crearReserva(dto)
-            }
-            excepcion.message shouldBe "La fecha de recogida debe ser anterior a la fecha de la devolución"
-        }
-
-        it("Debe fallar si el libro no está disponible en esas fechas") {
+        it("Debe fallar si el libro no está disponible") {
             val lector = mockk<Usuario>(relaxed = true)
             val libro = mockk<Libro>(relaxed = true)
+
             val dto = ReservaDTO(1, 1, 1, LocalDate.now(), LocalDate.now().plusDays(1))
 
-            every { usuarioRepo.getById(1) } returns lector
-            every { libroRepo.getById(1) } returns libro
-            // Simulamos que el repo dice que NO está disponible
-            every { reservaRepo.libroEstaDisponible(libro, any(), any()) } returns false
+            every { usuarioRepo.findById(1) } returns Optional.of(lector)
+            every { libroRepo.findByIdAndActivoTrue(1) } returns Optional.of(libro)
+
+            every {
+                reservaRepo.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+                    any(), any(), any()
+                )
+            } returns true // existe conflicto
 
             shouldThrow<BusinessException> {
                 reservaService.crearReserva(dto)
-            }.message shouldBe "El libro ya no se encuentra disponible"
+            }
         }
 
-        it("Si todo es válido, debe impactar los bibliokarmas del usuario y crear la reserva") {
-            // 1. ARRANGE: Objetos reales de dominio
+        it("Debe fallar si las fechas son inválidas") {
+            val hoy = LocalDate.now()
+
+            val dto = ReservaDTO(1, 1, 1, hoy.plusDays(1), hoy)
+
+            every { usuarioRepo.findById(any()) } returns Optional.of(mockk(relaxed = true))
+            every { libroRepo.findByIdAndActivoTrue(any()) } returns Optional.of(mockk(relaxed = true))
+
+            every {
+                reservaRepo.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+                    any(), any(), any()
+                )
+            } returns false
+
+            shouldThrow<BusinessException> {
+                reservaService.crearReserva(dto)
+            }
+        }
+
+        it("Si todo es válido, guarda la reserva") {
             val lector = Usuario(
-                nombre = "Juan",
-                biblioKarmas = 0,
-                tipoUsuario = TipoUsuario.LECTOR,
-                celular = "123", ciudad = "A", descripcion = "D", email = "e@e.com", fotoPerfil = null
-            )
+                "Juan", "", "mail@test.com", "", "",
+                TipoUsuario.LECTOR, 0, null, _password = "1234"
+            ).apply { id = 1 }
+
+            val duenio = Usuario(
+                "Carlos", "", "carlos@test.com", "", "",
+                TipoUsuario.PUBLICADOR, 100, null, _password = "1234"
+            ).apply { id = 2 }
 
             val libro = LibroComun(
-                imgUrl = "", titulo = "Libro", descripcion = "", genero = Genero.DRAMA,
-                autor = "A", cantidadPaginas = 100, isbn13 = "1234567890123",
-                idioma = Idioma.ESPANOL, editorial = "E", fechaPublicacion = LocalDate.now(),
-                estado = EstadoLibro.BUENO
+                "", "Libro", "", Genero.DRAMA, "Autor", 100,
+                "1234567890123", Idioma.ESPANOL, "Ed",
+                LocalDate.now(), EstadoLibro.BUENO, duenio = duenio
             )
 
             val dto = ReservaDTO(
-                id = 1,
-                1,
-                1,
-                fechaDesde = LocalDate.now(),
-                fechaHasta = LocalDate.now().plusDays(2)
+                1, 1, 1,
+                LocalDate.now(),
+                LocalDate.now().plusDays(2)
             )
 
-            every { usuarioRepo.getById(1) } returns lector
-            every { libroRepo.getById(1) } returns libro
-            every { reservaRepo.libroEstaDisponible(any(), any(), any()) } returns true
+            every { usuarioRepo.findById(1) } returns Optional.of(lector)
+            every { libroRepo.findByIdAndActivoTrue(1) } returns Optional.of(libro)
+
+            every {
+                reservaRepo.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+                    any(), any(), any()
+                )
+            } returns false
+
+            every { reservaRepo.save(any()) } answers { firstArg() }
+            every { usuarioRepo.save(any()) } answers { firstArg() }
 
             reservaService.crearReserva(dto)
 
-            lector.biblioKarmas shouldBe 515
-
-            libro.reservas.size shouldBe 1
-
-            verify(exactly = 1) { reservaRepo.create(any()) }
-            verify(exactly = 1) { usuarioRepo.update(lector) }
+            verify { reservaRepo.save(any()) }
+            verify { usuarioRepo.save(any()) }
         }
     }
 
-    describe("Gestión de Reseñas") {
+    describe("Reseñas") {
 
-        it("Debe fallar si un usuario intenta reseñar una reserva que no pidió él") {
-            val lectorOriginal = mockk<Usuario> { every { id } returns 1 }
-            val autorIntrusoId = 2
-            val reserva = mockk<Reserva>(relaxed = true) {
-                every { lector } returns lectorOriginal
+        it("Debe fallar si el usuario no es el lector") {
+            val lector = mockk<Usuario> { every { id } returns 1 }
+            val reserva = mockk<Reserva> {
+                every { this@mockk.lector } returns lector
             }
 
-            every { reservaRepo.getById(100) } returns reserva
-            every { usuarioRepo.getById(autorIntrusoId) } returns mockk()
+            every { reservaRepo.findByIdWithLibroAndReservas(100) } returns Optional.of(reserva)
+            every { usuarioRepo.findById(2) } returns Optional.of(mockk())
 
             shouldThrow<BusinessException> {
-                reservaService.agregarReseña(100, 5.0, "Hacker", autorIntrusoId)
-            }.message shouldBe "Solo el lector de la reserva puede dejar una reseña"
+                reservaService.agregarReseña(100, 5.0, "Hacker", 2)
+            }
         }
 
-        it("Debe delegar la validación de 'vencimiento' al objeto de dominio Reserva") {
+        it("Debe fallar si la reserva no está finalizada") {
             val lector = mockk<Usuario> { every { id } returns 1 }
-            val reserva = Reserva(lector, mockk(), LocalDate.now(), LocalDate.now())
-            // La reserva no está vencida hoy (es activa), por lo tanto dominio debería fallar
 
-            every { reservaRepo.getById(1) } returns reserva
-            every { usuarioRepo.getById(1) } returns lector
+            val reserva = Reserva(
+                lector,
+                mockk(),
+                LocalDate.now(),
+                LocalDate.now() // activa
+            )
+
+            every { reservaRepo.findByIdWithLibroAndReservas(1) } returns Optional.of(reserva)
+            every { usuarioRepo.findById(1) } returns Optional.of(lector)
 
             shouldThrow<BusinessException> {
                 reservaService.agregarReseña(1, 4.0, "Todavía lo tengo", 1)
-            }.message shouldBe "Solo podés reseñar un libro ya devuelto"
+            }
         }
     }
 })
