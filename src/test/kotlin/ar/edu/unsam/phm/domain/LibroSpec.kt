@@ -11,7 +11,7 @@ class BibliotecaIndependienteSpec : DescribeSpec({
     // Helper para crear un usuario base rápido
     fun crearUsuario(karma: Int = 100) = Usuario(
         nombre = "Test", descripcion = "", email = "t@t.com", celular = "1",
-        ciudad = "C", tipoUsuario = TipoUsuario.LECTOR, biblioKarmas = karma, fotoPerfil = null
+        ciudad = "C", tipoUsuario = TipoUsuario.LECTOR, biblioKarmas = karma, fotoPerfil = null, _password = "1234"
     )
 
     // Helper para crear un libro común rápido
@@ -107,9 +107,9 @@ class BibliotecaIndependienteSpec : DescribeSpec({
         it("Un libro identifica correctamente si tiene reservas futuras") {
             val juan = crearUsuario()
             val libro = crearLibroComun()
-            val mañana = LocalDate.now().plusDays(1)
+            val maniana = LocalDate.now().plusDays(1)
 
-            libro.agregarReserva(Reserva(juan, libro, mañana, mañana.plusDays(1)))
+            libro.agregarReserva(Reserva(juan, libro, maniana, maniana.plusDays(1)))
 
             libro.tieneReservasFuturas() shouldBe true
         }
