@@ -79,16 +79,9 @@ class LibroController {
 
     //Obtención de reseñas para visualizar en el detalle del Libro
 
-    @GetMapping("/{id}/reseñas/{pageNumber}")
+    @GetMapping("/{id}/resenias/{pageNumber}")
     fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
-        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
-    }
-
-    //Este es para las dos reseñas de la pagina de detalles
-    @GetMapping("/{id}/reseñasViewDetalles")
-    fun obtenerReseniasViewDetalles(@PathVariable id: Long): ResponseEntity<ReseniaPageDTO> {
-        val resenias = reservaService.obtenerReseñasPaginadasPorId(id, 0, 2)
         return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
     }
 
