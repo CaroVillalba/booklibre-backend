@@ -28,19 +28,6 @@ interface LibroRepository : JpaRepository<Libro, Long> {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-    @Query("""
-        SELECT AVG(r.resenia.rating)
-        FROM Reserva r
-        WHERE r.libro.id = :libroId
-          AND r.resenia IS NOT NULL
-    """)
-    fun findRatingPromedioByLibroId(
-        @Param("libroId") libroId: Long
-    ): Double?
-
-
-
     @Query("""
     SELECT DISTINCT l FROM Libro l
     LEFT JOIN FETCH l.duenio
