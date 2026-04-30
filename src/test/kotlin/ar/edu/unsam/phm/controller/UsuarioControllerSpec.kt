@@ -37,7 +37,7 @@ class UsuarioControllerSpec : DescribeSpec({
         unmockkObject(BibliokarmaCalculator)
     }
 
-    val usuarioController = UsuarioController(usuarioService, libroService)
+    val usuarioController = UsuarioController()
 
     describe("Tests de UsuarioController") {
 

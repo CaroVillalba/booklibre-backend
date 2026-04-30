@@ -8,6 +8,7 @@ import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.mapper.UsuarioMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
@@ -16,7 +17,10 @@ import org.springframework.web.bind.annotation.*
 @CrossOrigin(origins = [
     "http://localhost:5173"
 ])
-class UsuarioController( private val usuarioService: UsuarioService, private val libroService: LibroService) {
+class UsuarioController() {
+    @Autowired lateinit var usuarioService: UsuarioService
+    @Autowired lateinit var libroService: LibroService
+
     @GetMapping()
     fun getUsuarios(): ResponseEntity<List<UsuarioDTO>> {
         val usuarios = usuarioService.getUsuarios()

@@ -17,7 +17,7 @@ class DataInitializer(
     private val passwordEncoder: PasswordEncoder
 ) {
     //Cambiar esto si se corren los test de integracion
-    val TESTING: Boolean = true
+    val TESTING: Boolean = false
 
     @PostConstruct
     fun init() {

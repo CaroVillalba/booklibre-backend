@@ -35,6 +35,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2")
     testImplementation("org.springframework.boot:spring-boot-starter-test") {
         exclude(group = "io.kotest")
     }
@@ -44,6 +45,7 @@ dependencies {
     testImplementation("io.kotest.extensions:kotest-extensions-spring:1.3.0")
     testImplementation("io.mockk:mockk:1.14.9")
     testImplementation("com.h2database:h2:2.4.240")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2")
 
     // jwt
     val jjwtVersion = "0.12.6"
@@ -56,6 +58,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
+    testImplementation(kotlin("test"))
 }
 
 tasks.withType<KotlinCompile> {

@@ -29,7 +29,7 @@ class ReservaRepositorySpec {
     @Autowired lateinit var reservaRepository: ReservaRepository
 
     @Test
-    fun `test ReservaRepository`() {
+    fun `Test de ReservaRepository`() {
         var usuarioTest = Usuario("Usuario De Testeo No Molestar",
             "No cargaste Counter Strike: Source",
             "test@protonmail.com",
