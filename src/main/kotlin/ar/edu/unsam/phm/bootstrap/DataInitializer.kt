@@ -45,7 +45,7 @@ class DataInitializer(
 
         // ----------------------- LIBROS COMUNES -----------------------------
         val libro1 = libroRepository.save(LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg", "Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana))
-        val libro2 = libroRepository.save(LibroComun("https://pdlibrosarg.cdnstatics2.com/usuaris/libros/thumbs/3eac7c5e-ee55-40cb-8112-00300c2c8fe7/d_1200_1200/portada_1984_george-orwell_202404091306.webp", "1984", "Distopía sobre vigilancia total", Genero.DRAMA, "George Orwell", 328, "9780451524935", Idioma.INGLES, "Signet Classics", LocalDate.of(1949, 6, 8), EstadoLibro.MUY_BUENO, ana))
+        val libro2 = libroRepository.save(LibroComun("https://th.bing.com/th/id/R.f1b4e91832c4615a43955f2d0f5d1795?rik=MW2%2bzNXYZBR9hw&riu=http%3a%2f%2fwww.bookerworm.com%2fimages%2f1984.jpg&ehk=l8MIFhiWt69hsoMix5qeAYOzlObLECDEUWhhsiywKk4%3d&risl=&pid=ImgRaw&r=0", "1984", "Distopía sobre vigilancia total", Genero.DRAMA, "George Orwell", 328, "9780451524935", Idioma.INGLES, "Signet Classics", LocalDate.of(1949, 6, 8), EstadoLibro.MUY_BUENO, ana))
         val libro3 = libroRepository.save(LibroComun("https://lahistoriadeldiablog.wordpress.com/wp-content/uploads/2015/08/fahrenheit-451.jpg", "Fahrenheit 451", "Sociedad donde queman libros", Genero.CIENCIA_FICCION, "Ray Bradbury", 249, "9781451673319", Idioma.INGLES, "Simon & Schuster", LocalDate.of(1953, 10, 19), EstadoLibro.BUENO, ana))
         val libro4 = libroRepository.save(LibroComun("https://images.cdn3.buscalibre.com/fit-in/360x360/82/a7/82a7badc78d25426ba3d419ef8685253.jpg", "El Hobbit", "Aventura en la Tierra Media", Genero.CIENCIA_FICCION, "J.R.R. Tolkien", 310, "9780345339683", Idioma.INGLES, "Allen & Unwin", LocalDate.of(1937, 9, 21), EstadoLibro.EXCELENTE, ana))
         val libro5 = libroRepository.save(LibroComun("https://www.animal.farm/wp-content/uploads/2018/04/Animal-Farm-Book-Cover-New-1.jpg", "Rebelión en la granja", "Sátira política donde los animales de una granja se rebelan contra los humanos", Genero.DRAMA, "George Orwell", 112, "9780451526342", Idioma.INGLES, "Secker & Warburg", LocalDate.of(1945, 8, 17), EstadoLibro.EXCELENTE, carlos))
@@ -123,6 +123,8 @@ class DataInitializer(
         val libro88 = libroRepository.save(LibroComun("https://cdn2.penguin.com.au/covers/original/9780141441146.jpg", "Jane Eyre", "Historia de una institutriz independiente", Genero.ROMANCE, "Charlotte Brontë", 532, "9780141441146", Idioma.INGLES, "Smith, Elder & Co.", LocalDate.of(1847, 10, 16), EstadoLibro.BUENO, lucia))
         val libro89 = libroRepository.save(LibroComun("https://tse3.mm.bing.net/th/id/OIP.NZXyiMwBJWxirsiJxXFinwHaLy?rs=1&pid=ImgDetMain&o=7&rm=3", "El Gran Gatsby", "Crítica al sueño americano en los años 20", Genero.DRAMA, "F. Scott Fitzgerald", 180, "9780141182636", Idioma.INGLES, "Charles Scribner's Sons", LocalDate.of(1925, 4, 10), EstadoLibro.EXCELENTE, lucia))
         val libro90 = libroRepository.save(LibroComun("https://4.bp.blogspot.com/-HHhM6QQ135I/V0NJyac7eMI/AAAAAAAABd8/_EWyt9zag7A1xuVmPu3MbEtrh2D_10fdQCLcB/s1600/9780718076375_6cb73-853x1280.jpg", "Matar un ruiseñor", "Novela sobre racismo en el sur de EE.UU.", Genero.DRAMA, "Harper Lee", 324, "9780061120084", Idioma.INGLES, "J. B. Lippincott & Co.", LocalDate.of(1960, 7, 11), EstadoLibro.MUY_BUENO, lucia))
+        val libro91 = libroRepository.save(LibroComun("https://tse2.mm.bing.net/th/id/OIP.-TSAC2x7cxZIQXTfNfla3wHaLQ?w=987&h=1500&rs=1&pid=ImgDetMain&o=7&rm=3", "Un Mundo Feliz", "Una sociedad perfecta basada en control, placer y conformismo, donde la libertad y la individualidad han sido sacrificadas.", Genero.DRAMA, "Aldous Huxley", 328, "9780060850524", Idioma.INGLES, "Signet Classics", LocalDate.of(1932, 6, 8), EstadoLibro.MUY_BUENO, ana))
+
 
         // ----------------------- LIBROS CON DEDICATORIA ----------------------
         val libro10 = libroRepository.save(LibroConDedicatoria("https://acdn-us.mitiendanube.com/stores/004/088/117/products/577666-1905950e1b6372b15917273704306206-1024-1024.webp", "Orgullo y Prejuicio", "Clásico romance inglés", Genero.ROMANCE, "Jane Austen", 432, "9780141439518", Idioma.INGLES, "Penguin Classics", LocalDate.of(1813, 1, 28), EstadoLibro.BUENO, laura))
@@ -265,7 +267,6 @@ class DataInitializer(
         reserva28.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), pablo))
         reserva29.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), carlos))
 
-        // Reseñas de Yuki
         reserva30.agregarResenia(Resenia(5.0, "El inicio perfecto de mi serie favorita. Nisio Isin tiene una forma única de escribir diálogos que te atrapan. Hitagi es un personaje increíble.", LocalDate.now().minusDays(39), yuki))
         reserva31.agregarResenia(Resenia(5.0, "La segunda parte mejora aún más. El desarrollo de Mayoi y el humor absurdo están en su punto. No puedo parar de leer.", LocalDate.now().minusDays(32), yuki))
         reserva32.agregarResenia(Resenia(4.5, "Nadeko y Suruga son fascinantes. Cada arco aporta algo nuevo y profundiza en la mitología de los oddities. Simplemente brillante.", LocalDate.now().minusDays(25), yuki))
@@ -273,22 +274,19 @@ class DataInitializer(
         reserva34.agregarResenia(Resenia(4.0, "Las hermanas Fire Sisters son geniales. Karen es pura energía. Aunque hay partes un poco raras, el desarrollo de personajes es top.", LocalDate.now().minusDays(11), yuki))
         reserva35.agregarResenia(Resenia(4.5, "Tsukihi es tan misteriosa. El climax con Kagenui fue épico. Nisio sabe cómo mantener el suspenso hasta el final.", LocalDate.now().minusDays(4), yuki))
 
-        // Reseñas de Diego
-        reserva37.agregarResenia(Resenia(5.0, "George R.R. Martin redefine la fantasía épica. Los Stark, los Lannister, el juego de poder... todo es perfecto. Me enganchó desde la primera página.", LocalDate.now().minusDays(94), diego))
+        reserva37.agregarResenia(Resenia(5.0, "George R.R. Martin redefine la fantasía épica. Los Stark, los Lannister, el juego de poder... todo es perfecto. Me enganchó desde la primera página.", LocalDate.now().minusDays(94), ana))
         reserva38.agregarResenia(Resenia(5.0, "La complejidad política aumenta exponencialmente. Tyrion se convierte en mi personaje favorito. La Batalla del Aguasnegras es épica.", LocalDate.now().minusDays(82), diego))
         reserva39.agregarResenia(Resenia(5.0, "La Boda Roja me dejó en shock por días. GRRM no perdona a nadie. Es brutal, realista y adictivo. Obra maestra.", LocalDate.now().minusDays(70), diego))
         reserva40.agregarResenia(Resenia(4.0, "Un cambio de ritmo interesante. Brienne y Cersei tienen arcos fascinantes. Aunque extrañé a algunos POVs, sigue siendo genial.", LocalDate.now().minusDays(58), diego))
         reserva41.agregarResenia(Resenia(4.5, "El regreso de personajes que creía muertos. Jon en el Muro, Daenerys con sus dragones. Cada capítulo es oro puro.", LocalDate.now().minusDays(46), diego))
         reserva42.agregarResenia(Resenia(5.0, "Después de ASOIAF necesitaba más fantasía. Tolkien es el maestro original. El Hobbit es pura aventura y encanto.", LocalDate.now().minusDays(34), diego))
 
-        // Reseñas de Marina
         reserva44.agregarResenia(Resenia(5.0, "Zaratustra es una montaña rusa filosófica. El concepto del superhombre me hizo replantear todo. Nietzsche es un genio provocador.", LocalDate.now().minusDays(49), marina))
         reserva45.agregarResenia(Resenia(4.5, "La crítica a la moral cristiana es devastadora pero necesaria. Nietzsche te obliga a pensar por ti mismo. Duro pero transformador.", LocalDate.now().minusDays(42), marina))
         reserva46.agregarResenia(Resenia(4.0, "Schopenhauer es pesimista pero honesto. La voluntad como esencia del mundo es una idea poderosa. Denso pero vale la pena.", LocalDate.now().minusDays(30), marina))
         reserva47.agregarResenia(Resenia(5.0, "El Tractatus es brillante en su concisión. Wittgenstein logra decir tanto con tan poco. Los límites del lenguaje son los límites de mi mundo.", LocalDate.now().minusDays(18), marina))
         reserva48.agregarResenia(Resenia(4.5, "Las Investigaciones marcan un giro radical. Los juegos de lenguaje cambiaron mi forma de entender la comunicación. Filosóficamente revolucionario.", LocalDate.now().minusDays(6), marina))
 
-        // Reseñas de Ricardo
         reserva50.agregarResenia(Resenia(5.0, "Dostoievski penetra en la psicología humana como nadie. Raskolnikov es uno de los personajes más complejos de la literatura. Magistral.", LocalDate.now().minusDays(74), ricardo))
         reserva51.agregarResenia(Resenia(5.0, "Los Karamazov es la cumbre de Dostoievski. Fe, duda, parricidio, amor... todo está aquí. El Gran Inquisidor es una joya dentro de la joya.", LocalDate.now().minusDays(62), ricardo))
         reserva52.agregarResenia(Resenia(4.5, "El Príncipe Myshkin encarna la bondad pura en un mundo corrupto. El resultado es trágico y hermoso. Dostoievski nunca decepciona.", LocalDate.now().minusDays(50), ricardo))
@@ -296,7 +294,6 @@ class DataInitializer(
         reserva54.agregarResenia(Resenia(4.5, "El Proceso es kafkiano en su máxima expresión. La burocracia como laberinto existencial. Josef K. es víctima de un sistema incomprensible.", LocalDate.now().minusDays(26), ricardo))
         reserva55.agregarResenia(Resenia(4.0, "El Castillo es enigmático hasta el final. K. busca algo que tal vez nunca existió. Kafka murió sin terminarlo, pero eso lo hace aún más kafkiano.", LocalDate.now().minusDays(14), ricardo))
 
-        // Reseñas de Lucía
         reserva57.agregarResenia(Resenia(5.0, "Alicia es fantasía pura y lógica absurda. Lewis Carroll juega con el lenguaje de forma magistral. Un clásico atemporal que nunca envejece.", LocalDate.now().minusDays(84), lucia))
         reserva58.agregarResenia(Resenia(5.0, "Joyce es desafiante pero gratificante. Ulises redefine lo que puede ser una novela. Cada lectura revela nuevas capas de significado.", LocalDate.now().minusDays(72), lucia))
         reserva59.agregarResenia(Resenia(4.5, "Moby Dick es épica y filosófica. Melville escribe sobre ballenas pero habla del alma humana. Ahab es obsesión personificada.", LocalDate.now().minusDays(60), lucia))
@@ -305,20 +302,17 @@ class DataInitializer(
         reserva62.agregarResenia(Resenia(4.5, "Drácula inventó el género. Stoker crea una atmósfera de terror que perdura. El formato epistolar añade realismo al horror.", LocalDate.now().minusDays(24), lucia))
         reserva63.agregarResenia(Resenia(5.0, "Gatsby es la crítica definitiva al sueño americano. Fitzgerald escribe con una prosa lírica que duele. Jay Gatsby es trágico y hermoso.", LocalDate.now().minusDays(12), lucia))
 
-        // Reseñas de Mateo
         reserva65.agregarResenia(Resenia(4.5, "Kara no Kyoukai es atmosférico y perturbador. Nasu crea un mundo de magia y misterio. Shiki es una protagonista fascinante.", LocalDate.now().minusDays(64), mateo))
         reserva66.agregarResenia(Resenia(4.0, "La segunda novela profundiza en los asesinatos. El estilo narrativo de Nasu es único, a veces confuso pero siempre intrigante.", LocalDate.now().minusDays(52), mateo))
         reserva67.agregarResenia(Resenia(4.5, "Oscuro y melancólico. La relación entre Shiki y Mikiya se desarrolla de forma hermosa y trágica.", LocalDate.now().minusDays(40), mateo))
 
 
-        // Reseñas de Valentina
         reserva72.agregarResenia(Resenia(4.5, "El nacimiento de la tragedia es denso pero revelador. Nietzsche analiza Apolo y Dionisio de forma brillante. Fundamental para entender su filosofía.", LocalDate.now().minusDays(54), valentina))
         reserva73.agregarResenia(Resenia(5.0, "La genealogía es devastadora. Nietzsche desnuda los orígenes de la moral con una precisión quirúrgica. Incómodo pero necesario.", LocalDate.now().minusDays(42), valentina))
         reserva74.agregarResenia(Resenia(4.0, "El Anticristo es provocador hasta el extremo. No es para todos, pero la crítica es coherente con su filosofía. Nietzsche sin filtros.", LocalDate.now().minusDays(30), valentina))
         reserva75.agregarResenia(Resenia(4.5, "Schopenhauer y su dialéctica erística son herramientas para entender debates. Cínico pero práctico. Te enseña a ganar discusiones.", LocalDate.now().minusDays(18), valentina))
         reserva76.agregarResenia(Resenia(4.0, "Parerga y Paralipómena es un cajón de sastre filosófico. Algunos ensayos brillan, otros son más densos. Schopenhauer en estado puro.", LocalDate.now().minusDays(6), valentina))
 
-        // Reseñas de Jorge
         reserva78.agregarResenia(Resenia(5.0, "Ficciones es la cumbre de Borges. Cada cuento es un universo. Tlön, Uqbar, Orbis Tertius me voló la cabeza. Genio absoluto.", LocalDate.now().minusDays(114), jorge))
         reserva79.agregarResenia(Resenia(5.0, "El Aleph es pura magia borgiana. El cuento titular es una experiencia metafísica. Borges juega con el infinito y lo hace parecer simple.", LocalDate.now().minusDays(102), jorge))
         reserva80.agregarResenia(Resenia(4.5, "El libro de arena mantiene la calidad. Borges más maduro pero igualmente genial. Los espejos y laberintos nunca pasan de moda.", LocalDate.now().minusDays(90), jorge))
@@ -327,7 +321,6 @@ class DataInitializer(
         reserva83.agregarResenia(Resenia(5.0, "Borges oral me permite escuchar su voz. Las conferencias son lúcidas y llenas de erudición. Como tener una charla con el maestro.", LocalDate.now().minusDays(54), jorge))
         reserva84.agregarResenia(Resenia(5.0, "Esta edición de Ficciones es una joya de coleccionista. Borges es atemporal y esta edición le hace justicia.", LocalDate.now().minusDays(42), jorge))
 
-        // Guardar las reservas con reseñas
         reservaRepository.saveAll(listOf(
             reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15,
             reserva24, reserva25, reserva26, reserva27, reserva28, reserva29,
@@ -341,7 +334,6 @@ class DataInitializer(
             reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84
         ))
 
-        // IMPORTANTE: Recalcular ratings DESPUÉS de que las reservas están persistidas
         println("Recalculando ratings de libros con reseñas...")
         val librosConResenia = setOf(
             libro1, libro2, libro4, libro6, libro9, libro10, libro14, libro20, libro27,
@@ -354,7 +346,6 @@ class DataInitializer(
             libro80, libro81, libro82, libro84, libro85, libro86, libro89
         )
         librosConResenia.forEach { libro ->
-            // Recargar el libro con sus reservas desde la BD
             val libroConReservas = libroRepository.findByIdAndActivoTrue(libro.id!!).orElseThrow()
             libroConReservas.recalcularRatingPromedio()
             libroRepository.save(libroConReservas)
