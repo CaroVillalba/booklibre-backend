@@ -111,11 +111,13 @@ class AuthService : UserDetailsService {
     private fun createRefreshToken(username: String): String {
         val tokenString = tokenUtils.generateRefreshToken()
         val expirationDays = tokenUtils.getRefreshTokenExpirationDays()
+        // val expirationMinutes = tokenUtils.getRefreshTokenExpirationMinutes()
 
         val refreshToken = RefreshToken().apply {
             tokenHash = tokenUtils.hashToken(tokenString)
             this.username = username
             expirationDate = LocalDateTime.now().plusDays(expirationDays.toLong())
+            //expirationDate = LocalDateTime.now().plusMinutes(expirationMinutes.toLong())
         }
 
         refreshTokenRepository.save(refreshToken)

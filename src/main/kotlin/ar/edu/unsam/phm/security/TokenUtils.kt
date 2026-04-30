@@ -24,6 +24,9 @@ class TokenUtils {
     @Value("\${security.access-token-minutes}")
     var accessTokenMinutes: Int = 30
 
+    /*@Value("\${security.refresh-token-minutes}")
+    var refreshTokenMinutes: Int = 10080 // 7 días por defecto*/
+
     @Value("\${security.refresh-token-days}")
     var refreshTokenDays: Int = 7
 
@@ -52,6 +55,7 @@ class TokenUtils {
     }
 
     fun getRefreshTokenExpirationDays(): Int = refreshTokenDays
+    //fun getRefreshTokenExpirationMinutes(): Int = refreshTokenMinutes
 
     fun hashToken(token: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
