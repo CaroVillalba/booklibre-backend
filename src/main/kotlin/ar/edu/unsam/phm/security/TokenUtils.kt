@@ -24,6 +24,7 @@ class TokenUtils {
     @Value("\${security.access-token-minutes}")
     var accessTokenMinutes: Int = 30
 
+    //NO BORRAR ES PARA PRUEBAS:
     /*@Value("\${security.refresh-token-minutes}")
     var refreshTokenMinutes: Int = 10080 // 7 días por defecto*/
 
@@ -55,6 +56,8 @@ class TokenUtils {
     }
 
     fun getRefreshTokenExpirationDays(): Int = refreshTokenDays
+
+    //NO BORRAR ES PARA PRUEBAS:
     //fun getRefreshTokenExpirationMinutes(): Int = refreshTokenMinutes
 
     fun hashToken(token: String): String {
