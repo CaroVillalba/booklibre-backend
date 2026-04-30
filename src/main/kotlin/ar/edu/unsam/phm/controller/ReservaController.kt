@@ -50,7 +50,7 @@ class ReservaController(private val reservaService: ReservaService) {
         return reservaService.misPrestamos(usuarioId, filtros)
     }
 
-    @PostMapping("/{id}/reseña")
+    @PostMapping("/{id}/resenia")
     fun agregarResenia(
         @PathVariable id: Long,
         @RequestBody dto: ReseñaDTO,
