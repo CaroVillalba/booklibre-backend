@@ -84,11 +84,10 @@ abstract class Libro (
 
     //TODO: Ver el cascade all
     @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
-    open val reservas: MutableList<Reserva> = mutableListOf() //One to many
+    open val reservas: MutableList<Reserva> = mutableListOf()
 
     open var fechaAgregado: LocalDate = LocalDate.now()
 
-    // NUEVA COLUMNA: Rating promedio persistido en la base de datos
     @Column(nullable = true)
     open var ratingPromedio: Double? = null
 
