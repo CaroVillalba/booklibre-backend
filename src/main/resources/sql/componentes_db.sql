@@ -25,8 +25,6 @@ CREATE TABLE IF NOT EXISTS auditoria_rating_libro (
     FOREIGN KEY (id_libro) REFERENCES libro(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_auditoria_rating_libro ON auditoria_rating_libro(id_libro);
-
 -- Función del trigger
 CREATE OR REPLACE FUNCTION registrar_cambio_rating()
 RETURNS TRIGGER AS $$
