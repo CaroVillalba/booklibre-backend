@@ -33,6 +33,7 @@ class Reserva(
     @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
 ){
+
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
@@ -98,6 +99,8 @@ class Reserva(
             throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida())
             throw BusinessException("Solo podés reseñar un libro ya devuelto")
-        this.resenia = resenia
+        this.resenia = resenia.apply {
+            this.calculatedUsuarioNombre = this.autor.nombre //Precalcula el nombre del autor para evitar un n+1
+        }
     }
 }

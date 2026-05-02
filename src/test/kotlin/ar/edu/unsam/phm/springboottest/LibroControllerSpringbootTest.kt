@@ -85,8 +85,6 @@ class LibroControllerSpringbootTest {
 
         var libroCreadoId = libroCreado.id
 
-        //
-
         //Ahora se elimina (deshabilita el libro)
         mockMvc.perform(MockMvcRequestBuilders.delete("/v1/libros/${libroCreadoId}"))
             .andExpect(MockMvcResultMatchers.status().isNoContent)

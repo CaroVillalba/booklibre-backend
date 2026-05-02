@@ -21,8 +21,7 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
 
     @Query("""
         SELECT r.resenia
-        FROM Reserva r 
-        JOIN FETCH r.resenia.autor
+        FROM Reserva r
         WHERE r.libro.id = :id
     """)
     fun findReseniaByLibroId(@Param("id") libroId: Long, pageable: Pageable): Page<Resenia>
