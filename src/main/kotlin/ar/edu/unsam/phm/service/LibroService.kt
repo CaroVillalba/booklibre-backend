@@ -39,7 +39,7 @@ class LibroService {
 
     fun obtenerActivoPorId(id: Long): Libro {
 
-        val libro = libroRepository.findByIdAndActivoTrue(id.toLong()).getOrNull()
+        val libro = libroRepository.findByIdAndActivoTrue(id).getOrNull()
             ?: throw ElementDoesNotExistException("Libro $id no encontrado")
 
         return libro
@@ -99,6 +99,7 @@ class LibroService {
 
             val reservasTotales = reservasPorLibro[libro.id] ?: 0
 
+            //metodo en el libro que traiga la cantidad de reservas @calculated
             val bibliokarma = BibliokarmaCalculator.calcular(
                 libro,
                 lector,
