@@ -61,7 +61,7 @@ class ReservaService(
         usuarioId: Long,
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
-        usuarioRepository.findById(usuarioId)
+        usuarioRepository.findById(usuarioId) //extraerlo acá (jwt)
             .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
         val pageable = PageRequest.of(filtros.page, filtros.size)
         val paginaReservas = when (filtros.tipo.uppercase()) {
@@ -93,6 +93,7 @@ class ReservaService(
         val reserva = reservaRepository.findByIdWithLibroAndReservas(reservaId)
             .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
+        //El id también sacar del jwt --- sale del header en controller
         if (reserva.lector.id != autorId)
             throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
 

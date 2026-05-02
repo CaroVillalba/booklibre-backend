@@ -29,7 +29,7 @@ class ReservaController(private val reservaService: ReservaService) {
 
     @GetMapping("/mis-prestamos")
     fun misPrestamos(
-        @RequestParam usuarioId: Long,
+        @RequestParam usuarioId: Long, //Sacar del jwt
         @RequestParam(defaultValue = "") busqueda: String,
         @RequestParam(defaultValue = "PRESTADOS_A_MI") tipo: String,
         @RequestParam(defaultValue = "0") page: Int,

@@ -25,7 +25,7 @@ object LibroMapper {
             libro.estado.name,
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
-            bibliokarma = 0
+            bibliokarma = 0 //Se pueden devolver reservas en vez de libros
         )
     }
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
