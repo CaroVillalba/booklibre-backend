@@ -19,43 +19,33 @@ interface LibroRepository : JpaRepository<Libro, Long> {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
-    fun existsByDuenioAndActivoTrue(duenio: Usuario): Boolean
-    fun findLibroByIdAndActivo(id: Long): Optional<Libro>
+    fun existsByDuenioAndActivoTrue(duenioId: Long): Boolean
+    fun findLibroByIdAndActivo(id: String, activo: Boolean): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @EntityGraph(attributePaths = ["reservas", "reservas.lector", "reservas.resenia", "reservas.resenia.autor", "duenio"])
-    fun findByIdAndActivoTrue(id: Long): Optional<Libro>
+    fun findByIdAndActivoTrue(id: String): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @Query("""
-    SELECT DISTINCT l FROM Libro l
-    LEFT JOIN FETCH l.duenio
-    WHERE l.activo = true
-    AND (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
-    AND (COALESCE(:generos, NULL) IS NULL OR l.genero IN :generos)
-    AND (:paginasMin IS NULL OR l.cantidadPaginas >= :paginasMin)
-    AND (:paginasMax IS NULL OR l.cantidadPaginas <= :paginasMax)
-    AND (:isbn13 IS NULL OR :isbn13 = '' OR l.isbn13 LIKE CONCAT('%', :isbn13, '%'))
-    AND (:prestadoPorUsuario IS NULL OR :prestadoPorUsuario = '' OR LOWER(l.duenio.nombre) LIKE LOWER(CONCAT('%', :prestadoPorUsuario, '%')))
-    AND NOT EXISTS (
-        SELECT 1 FROM l.reservas res 
-        WHERE NOT (res.fechaHasta < :desde OR res.fechaDesde > :hasta)
-    )
-""")
+    @Query("""{
+        'activo': true,
+        'titulo': { ${'$'}regex: ?0, ${'$'}options: 'i' },
+        'genero': { ${'$'}in: ?1 },
+        'cantidadPaginas': { ${'$'}gte: ?2, ${'$'}lte: ?3 }
+    }""")
     fun searchPagedAndOrdered(
-        @Param("titulo") titulo: String?,
-        @Param("generos") generos: List<Genero>?,
-        @Param("paginasMin") paginasMin: Int?,
-        @Param("paginasMax") paginasMax: Int?,
-        @Param("isbn13") isbn13: String?,
-        @Param("prestadoPorUsuario") prestadoPorUsuario: String?,
-        @Param("desde") desde: LocalDate,
-        @Param("hasta") hasta: LocalDate,
+        titulo: String?,
+        generos: List<Genero>?,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn13: String?,
+        prestadoPorUsuario: String?,
+        desde: LocalDate,
+        hasta: LocalDate,
         pageable: Pageable
     ): Page<Libro>
-
 
     @Query("""
         SELECT l
