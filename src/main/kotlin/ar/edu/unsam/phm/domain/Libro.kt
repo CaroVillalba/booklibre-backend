@@ -1,23 +1,12 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
-import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
-import jakarta.persistence.CascadeType
-import jakarta.persistence.Column
 import java.time.LocalDate
 import kotlin.math.ceil
-import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Inheritance
-import jakarta.persistence.InheritanceType
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.OneToMany
-import jakarta.persistence.Table
+import org.springframework.data.annotation.Id
+import org.springframework.data.mongodb.core.mapping.Document
 
 /////////////////////////////////ENUMS/////////////////////////////////
 
@@ -57,38 +46,29 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 
-@Entity
-@Table(name = "libro")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE) //Se elige SINGLE_TABLE porque todos los tipos de libro comparten los mismos tipos de dato
+@Document(collection = "libros")
 abstract class Libro (
-    @Column(length = 256) open var imgUrl: String,
-    @Column(length = 128) open var titulo: String,
-    @Column(length = 2048) open var descripcion: String,
+    open var imgUrl: String,
+    open var titulo: String,
+    open var descripcion: String,
     var genero: Genero,
-    @Column(length = 128) open var autor: String,
+    open var autor: String,
     open var cantidadPaginas: Int = 0,
-    @Column(length = 13) open var isbn13: String,
+    open var isbn13: String,
     open var idioma: Idioma,
-    @Column(length = 128) open var editorial: String,
+    open var editorial: String,
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
-    @field:JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @ManyToOne(fetch = FetchType.LAZY)
-    open var duenio: Usuario? = null, //Many to one
-    @Column(nullable = false)
+    open var duenioId: Long? = null,
     open var activo: Boolean = true,
 ){
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open var id: Long? = null
+    open var id: String? = null
 
-    //TODO: Ver el cascade all
-    @OneToMany(mappedBy = "libro", fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     open val reservas: MutableList<Reserva> = mutableListOf()
 
     open var fechaAgregado: LocalDate = LocalDate.now()
 
-    @Column(nullable = true)
     open var ratingPromedio: Double? = null
 
     fun agregarReserva(reserva: Reserva) = reservas.add(reserva)
@@ -128,7 +108,6 @@ abstract class Libro (
 }
 
 /////////////////////////////////TEMPLATE/////////////////////////////////
-@Entity
 class LibroComun(
     imgUrl: String,
     titulo: String,
@@ -141,15 +120,14 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
+    duenioId: Long? = null
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
         return cantidadPaginas * factor
     }
 }
 
-@Entity
 class LibroConDedicatoria(
     imgUrl: String,
     titulo: String,
@@ -162,14 +140,13 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
+    duenioId: Long? = null
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * reservas.size)
     }
 }
 
-@Entity
 class LibroColeccionable(
     imgUrl: String,
     titulo: String,
@@ -182,8 +159,8 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenio: Usuario? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenio) {
+    duenioId: Long? = null
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
         return quintaParte + cantidadPaginas
