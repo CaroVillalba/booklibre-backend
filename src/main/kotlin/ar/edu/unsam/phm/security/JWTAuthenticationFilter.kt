@@ -31,10 +31,15 @@ class JWTAuthenticationFilter : OncePerRequestFilter() {
             val bearerToken = request.getHeader("Authorization")
             if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
                 val token = bearerToken.substringAfter("Bearer ")
-                val usernamePAT = tokenUtils.getAuthentication(token)
-                usuarioService.getUsuarioPorEmail(usernamePAT.name) ?: throw InvalidCredentialsException("Credenciales invalidas")
-                SecurityContextHolder.getContext().authentication = usernamePAT
-                logger.info("username PAT: $usernamePAT")
+                val authentication = tokenUtils.getAuthentication(token)
+
+
+                val userPrincipal = authentication.principal as UserPrincipal
+                usuarioService.getUsuarioPorEmail(userPrincipal.email)
+                    ?: throw InvalidCredentialsException("Credenciales invalidas")
+
+                SecurityContextHolder.getContext().authentication = authentication
+                logger.info("Usuario autenticado: ${userPrincipal.email} (ID: ${userPrincipal.id})")
             }
             filterChain.doFilter(request, response)
         } catch (e: TokenExpiredException) {
