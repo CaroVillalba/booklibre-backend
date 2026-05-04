@@ -27,8 +27,6 @@ class LibroService {
     @Autowired
     private lateinit var libroRepository: LibroRepository
     @Autowired
-    private lateinit var reservaService: ReservaService //TODO: Ver que NO SE USA
-    @Autowired
     private lateinit var reservaRepository: ReservaRepository
     @Autowired
     private lateinit var usuarioService: UsuarioService
@@ -36,25 +34,18 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
     fun obtenerActivoPorId(id: Long): Libro {
-
-        val libro = libroRepository.findByIdAndActivoTrue(id).getOrNull()
-            ?: throw ElementDoesNotExistException("Libro $id no encontrado")
+        val libro = libroRepository.findLibroByIdAndActivo(id).orElseThrow{ ElementDoesNotExistException("Libro $id no encontrado") }
 
         return libro
-
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
         val libro: Libro = obtenerActivoPorId(id)
-        val usuario: Usuario = usuarioService.getUsuarioPorId(userId)
 
-        if (libro.duenio?.id != usuario.id) {
-            throw BusinessException("No tenés permisos para editar este libro")
-        }
+        if (libro.duenio?.id != userId) throw BusinessException("No tenés permisos para editar este libro")
 
         return libro
     }
@@ -123,7 +114,7 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @Transactional(rollbackOn = [Exception::class])
+    @Transactional
     fun crearLibro(libro: Libro, userId: Long) {
         libro.validar()
 
@@ -133,7 +124,7 @@ class LibroService {
         libroRepository.save(libro)
     }
 
-    @Transactional(rollbackOn = [Exception::class])
+    @Transactional
     fun actualizarLibro(libro: Libro) {
         libro.validar()
         libroRepository.save(libro)

@@ -73,7 +73,7 @@ class UsuarioService {
     }
 
     fun getUsuarioPorId(id: Long): Usuario {
-       return usuarioRepository.findById(id).orElseThrow {UserNotFoundException("Usuario $id no encontrado")}
+       return usuarioRepository.findById(id).orElseThrow { UserNotFoundException("Usuario $id no encontrado") }
     }
 
     fun getUsuarioPorEmail(email: String): Usuario? = usuarioRepository.findByEmail(email)

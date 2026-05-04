@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.config
 
+import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.security.JWTAuthenticationFilter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
@@ -33,22 +34,25 @@ class SecurityConfig {
                 it.requestMatchers("/error").permitAll()
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Lectura → cualquier usuario autenticado
-                it.requestMatchers(HttpMethod.GET, "/v1/**").authenticated()
-
                 // Libros → solo publicadores
+                it.requestMatchers("/v1/libros/*/edicion")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
                 it.requestMatchers(HttpMethod.POST, "/v1/libros")
-                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
-                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/**")
-                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/*")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
-                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/**")
-                    .hasAnyAuthority("PUBLICADOR", "LECTOR_PUBLICADOR")
+                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/*")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
                 // Reservas → solo lectores
                 it.requestMatchers(HttpMethod.POST, "/v1/reservas")
-                    .hasAnyAuthority("LECTOR", "LECTOR_PUBLICADOR")
+                    .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                it.requestMatchers(HttpMethod.POST, "/v1/reservas/*/resenia")
+                    .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
                 // Todo lo demás requiere estar logueado
                 it.anyRequest().authenticated()

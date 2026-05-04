@@ -20,6 +20,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
 
     fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
     fun existsByDuenioAndActivoTrue(duenio: Usuario): Boolean
+    fun findLibroByIdAndActivo(id: Long): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
