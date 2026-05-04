@@ -8,6 +8,7 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseñaMapper
+import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
@@ -40,9 +41,10 @@ class LibroController {
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
-        @RequestParam userId: Long
+        @RequestParam userId: Long //TODO: Borrar acá y del front también
     ): PageDTO<LibroDTO> {
-        return libroService.buscarLibrosPaginados(filtros, userId)
+        val usuarioId = SecurityUtils.getCurrentUserId()
+        return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
 
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
