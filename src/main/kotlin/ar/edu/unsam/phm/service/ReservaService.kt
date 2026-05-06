@@ -8,10 +8,9 @@ import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
-import ar.edu.unsam.phm.mapper.PrestamoMapper
-import ar.edu.unsam.phm.mapper.ReservaMapper
+//import ar.edu.unsam.phm.mapper.PrestamoMapper
+//import ar.edu.unsam.phm.mapper.ReservaMapper
 import ar.edu.unsam.phm.repository.LibroRepository
-import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
 import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties
@@ -23,11 +22,9 @@ import java.time.LocalDate
 
 @Service
 class ReservaService(
-    private val reservaRepository: ReservaRepository,
     private val usuarioRepository: UsuarioRepository,
     private val libroRepository: LibroRepository,
 ) {
-
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
         val lector = usuarioRepository.findById(dto.idLector)
@@ -36,24 +33,24 @@ class ReservaService(
         val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
             .orElseThrow { ElementDoesNotExistException("Libro no encontrado") }
 
-        if (libro.duenio?.id == lector.id) {
-            throw BusinessException("No podés reservar un libro que es tuyo")
+        if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
+
+        val noDisponible = libro.reservas.any {
+            it.seSuperponeConRango(dto.fechaDesde, dto.fechaHasta)
         }
 
-        val noDisponible = reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(dto.idLibro, dto.fechaHasta, dto.fechaDesde)
-        if( noDisponible ) { throw BusinessException("El libro no se encuentra disponible")}
+        if (noDisponible) throw BusinessException("El libro no se encuentra disponible")
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
 
-        if(reserva.fechasPasadas()){
-            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
-        }
+        if (reserva.fechasPasadas()) throw BusinessException("No se pueden realizar reservas para fechas pasadas")
 
-        reservaRepository.save(reserva)
+        libroRepository.save(libro)
+
         usuarioRepository.save(lector)
-
     }
 
+    /*
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -87,7 +84,6 @@ class ReservaService(
         )
     }
 
-
     @Transactional
     fun agregarReseña(reservaId: Long, rating: Double, texto: String, autorId: Long) {
         val reserva = reservaRepository.findByIdWithLibroAndReservas(reservaId)
@@ -116,6 +112,5 @@ class ReservaService(
         val pageResenia = reservaRepository.findReseniaByLibroId(id, page)
         return pageResenia
     }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////
+     */
 }

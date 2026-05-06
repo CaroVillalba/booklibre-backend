@@ -5,6 +5,7 @@ import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.dto.ReseñaDTO
 import org.springframework.data.domain.Page
 
+/*
 object ReseñaMapper {
     fun toDTO(resenia: Resenia): ReseñaDTO = ReseñaDTO(
         rating = resenia.rating,
@@ -21,3 +22,4 @@ object ReseñaMapper {
         reseniaList = resenias.content.toMutableList().map { toDTO(it) } //TODO idealmente esto deberia ser filtrado en el query
     )
 }
+*/

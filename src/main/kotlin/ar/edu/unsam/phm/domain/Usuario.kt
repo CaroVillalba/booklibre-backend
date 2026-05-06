@@ -90,9 +90,9 @@ class Usuario(
     }
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
-        val nuevaReserva = Reserva(this, libro, desde, hasta)
+        val nuevaReserva = Reserva(id!!, desde, hasta)
 
-        val puntos = nuevaReserva.calcularBibliokarmas()
+        val puntos = nuevaReserva.calcularBibliokarmas(libro, this)
 
         nuevaReserva.bibliokarmasCalculados = puntos
         libro.agregarReserva(nuevaReserva)
@@ -106,7 +106,6 @@ class Usuario(
         biblioKarmas += puntos
     }
 
-    //!! ATENCION User NO ES EL USUARIO !! ES UNA CLASE DE SPRING SECURITY !!
     fun buildUser(): User = User(email, password, mutableListOf(SimpleGrantedAuthority(tipoUsuario.toString())))
 }
 

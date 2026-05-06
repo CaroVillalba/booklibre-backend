@@ -1,7 +1,10 @@
 package ar.edu.unsam.phm.mapper
+
 import ar.edu.unsam.phm.domain.Reserva
 import ar.edu.unsam.phm.dto.EstadoPrestamo
 import ar.edu.unsam.phm.dto.PrestamoDTO
+
+/*
 object PrestamoMapper {
     fun toDTO(
         reserva: Reserva,
@@ -32,3 +35,4 @@ object PrestamoMapper {
         else -> EstadoPrestamo.ACTIVO
     }
 }
+ */

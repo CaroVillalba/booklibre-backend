@@ -1,13 +1,19 @@
 package ar.edu.unsam.phm.mapper
+
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
-import java.time.LocalDate
+import ar.edu.unsam.phm.repository.UsuarioRepository
+
 object LibroMapper {
+    lateinit var usuarioRepository: UsuarioRepository
+
     fun toDTO(
         libro: Libro
     ): LibroDTO {
+        val duenio = libro.duenioId?.let { usuarioRepository.findById(it).orElse(null) }
+
         return LibroDTO(
             libro.id,
             libro.imgUrl,
@@ -23,8 +29,8 @@ object LibroMapper {
             libro.editorial,
             libro.fechaPublicacion.toString(),
             libro.estado.name,
-            libro.duenio?.id,
-            libro.duenio?.nombre ?: "Sin dueño",
+            libro.duenioId,
+            duenio?.nombre ?: "Sin dueño",
             bibliokarma = 0 //Se pueden devolver reservas en vez de libros
         )
     }

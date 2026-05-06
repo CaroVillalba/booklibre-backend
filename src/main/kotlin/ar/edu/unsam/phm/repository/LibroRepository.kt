@@ -2,39 +2,38 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.repository.EntityGraph
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
+import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.data.mongodb.repository.Query
 import java.time.LocalDate
 import java.util.Optional
 
-interface LibroRepository : JpaRepository<Libro, Long> {
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+interface LibroRepository : MongoRepository<Libro, String> {
     fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
-    fun existsByDuenioAndActivoTrue(duenioId: Long): Boolean
+    fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
     fun findLibroByIdAndActivo(id: String, activo: Boolean): Optional<Libro>
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    @EntityGraph(attributePaths = ["reservas", "reservas.lector", "reservas.resenia", "reservas.resenia.autor", "duenio"])
     fun findByIdAndActivoTrue(id: String): Optional<Libro>
+    fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @Query("""{
+    /*
+    @Query(
+        $$"""{
         'activo': true,
-        'titulo': { ${'$'}regex: ?0, ${'$'}options: 'i' },
-        'genero': { ${'$'}in: ?1 },
-        'cantidadPaginas': { ${'$'}gte: ?2, ${'$'}lte: ?3 }
-    }""")
+        $and: [
+            { $or: [
+                { 'titulo': { $regex: ?0, $options: 'i' } },
+                { 'autor': { $regex: ?0, $options: 'i' } }
+            ]},
+            { 'genero': { $in: ?1 } },
+            { 'cantidadPaginas': { $gte: ?2, $lte: ?3 } }
+        ]
+    }"""
+    )
     fun searchPagedAndOrdered(
         titulo: String?,
         generos: List<Genero>?,
@@ -51,7 +50,7 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         SELECT l
         FROM Libro l
         WHERE l.duenio.id = :duenioId
-          AND l.activo = true 
+          AND l.activo = true
           AND NOT EXISTS (
               SELECT r
               FROM Reserva r
@@ -113,4 +112,5 @@ interface LibroRepository : JpaRepository<Libro, Long> {
         @Param("hoy") hoy: LocalDate,
         pageable: Pageable
     ): Page<LibroUsuarioProjection>
+    */
 }

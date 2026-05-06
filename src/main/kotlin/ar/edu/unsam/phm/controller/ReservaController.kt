@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.*
 @CrossOrigin(origins = ["http://localhost:5173"])
 class ReservaController(private val reservaService: ReservaService) {
 
-
     @PostMapping
     fun realizarReserva(@RequestBody dto: ReservaDTO) {
         reservaService.crearReserva(dto)
     }
 
+    /*
     @GetMapping("/buscar")
     fun buscar(@RequestParam value: String): List<ReservaDTO> {
         return reservaService.buscar(value)
@@ -59,4 +59,5 @@ class ReservaController(private val reservaService: ReservaService) {
         reservaService.agregarReseña(id, dto.rating, dto.texto, autorId)
         return ResponseEntity.status(201).build()
     }
+     */
 }

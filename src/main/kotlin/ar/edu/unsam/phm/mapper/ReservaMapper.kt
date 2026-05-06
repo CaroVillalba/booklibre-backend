@@ -6,6 +6,7 @@ import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.ReservaDTO
 import java.time.LocalDate
 
+/*
 object ReservaMapper{
     fun toDTO(reserva: Reserva): ReservaDTO {
         return ReservaDTO(
@@ -26,3 +27,4 @@ object ReservaMapper{
         )
     }
 }
+ */

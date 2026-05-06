@@ -10,20 +10,15 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
 import ar.edu.unsam.phm.repository.LibroRepository
-import ar.edu.unsam.phm.repository.ReservaRepository
 import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.time.LocalDate
-import java.util.*
 
 @Service
 class UsuarioService {
     @Autowired
     lateinit var usuarioRepository: UsuarioRepository
-
-    @Autowired
-    lateinit var reservaRepository: ReservaRepository
 
     @Autowired
     lateinit var libroRepository: LibroRepository
@@ -35,14 +30,14 @@ class UsuarioService {
         if (tipoActual == nuevoTipo) return
 
         val hoy = LocalDate.now()
-        val tieneReservasActivasOFuturas = reservaRepository.existsByLectorIdAndFechaHastaGreaterThanEqual(usuario.id!!, hoy)
-        val tieneLibrosCargados = libroRepository.existsByDuenioAndActivoTrue(usuario)
+        // val tieneReservasActivasOFuturas = reservaRepository.existsByLectorIdAndFechaHastaGreaterThanEqual(usuario.id!!, hoy)
+        val tieneLibrosCargados = libroRepository.existsByDuenioIdAndActivoTrue(usuario.id)
 
         val pierdeRolLector = (tipoActual == TipoUsuario.LECTOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.PUBLICADOR
 
-        if(pierdeRolLector && tieneReservasActivasOFuturas){
-            throw BusinessException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
-        }
+        /*
+        if (pierdeRolLector && tieneReservasActivasOFuturas) = throw BusinessException("No se puede cambiar el tipo de usuario: tiene reservas activas o futuras como lector")
+         */
 
         val pierdeRolPublicador = (tipoActual == TipoUsuario.PUBLICADOR || tipoActual == TipoUsuario.LECTOR_PUBLICADOR) && nuevoTipo == TipoUsuario.LECTOR
 
@@ -93,8 +88,8 @@ class UsuarioService {
 
     fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {
         val usuario = getUsuarioPorId(id)
-        val librosLeidos = reservaRepository.countByLectorId(id)
-        val librosPrestados = reservaRepository.countByLibroDuenioId(id)
+        val librosLeidos = 1L//reservaRepository.countByLectorId(id)
+        val librosPrestados = 1L//reservaRepository.countByLibroDuenioId(id)
         return UsuarioMapper.toPerfilUsuarioDTO(usuario, librosLeidos, librosPrestados)
     }
 }

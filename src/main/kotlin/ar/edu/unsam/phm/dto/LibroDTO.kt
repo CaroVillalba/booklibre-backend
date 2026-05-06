@@ -1,7 +1,7 @@
 package ar.edu.unsam.phm.dto
 
 data class LibroDTO(
-    val id: Long?,
+    val id: String?,
     val imgUrl: String,
     val titulo: String,
     val tipo: String,
