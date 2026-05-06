@@ -3,7 +3,6 @@ package ar.edu.unsam.phm.domain
 import ar.edu.unsam.phm.exception.BusinessException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import org.springframework.data.annotation.Id
 
 class Reserva(
     var lectorId: Long,
@@ -49,6 +48,8 @@ class Reserva(
     fun agregarResenia(resenia: Resenia) {
         if (this.resenia != null) throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida()) throw BusinessException("Solo podés reseñar un libro ya devuelto")
+        if (resenia.texto.isBlank()) throw BusinessException("La reseña debe contener texto")
+
         this.resenia = resenia
     }
 }
