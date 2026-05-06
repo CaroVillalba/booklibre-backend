@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.domain
 import ar.edu.unsam.phm.exception.BusinessException
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
+import org.bson.types.ObjectId
 import java.time.LocalDate
 import kotlin.math.ceil
 import org.springframework.data.annotation.Id
@@ -63,9 +64,9 @@ abstract class Libro (
     open var activo: Boolean = true,
 ){
     @Id
-    open var id: String? = null
+    open var id: ObjectId? = null
 
-    open val reservas: MutableList<Reserva> = mutableListOf()
+    open var reservas: MutableList<Reserva> = mutableListOf()
 
     open var fechaAgregado: LocalDate = LocalDate.now()
 

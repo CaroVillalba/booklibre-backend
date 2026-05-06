@@ -11,6 +11,7 @@ import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
+import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -30,14 +31,16 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerActivoPorId(id: String): Libro {
-        return libroRepository.findByIdAndActivoTrue(id)
+        val objectId = ObjectId(id)
+
+        return libroRepository.findByIdAndActivoTrue(objectId)
             .orElseThrow { ElementDoesNotExistException("Libro $id no encontrado") }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerLibroParaEdicion(id: String, userId: Long): Libro {
-        val libro: Libro = obtenerActivoPorId(id)
+        val libro = obtenerActivoPorId(id)
 
         if (libro.duenioId != userId) throw BusinessException("No tenés permisos para editar este libro")
 
@@ -274,17 +277,16 @@ class LibroService {
 
     @Transactional(rollbackOn = [Exception::class])
     fun eliminarLibro(idLibro: String) {
+
         val libro = obtenerActivoPorId(idLibro)
 
-        if(!libro.estaDisponibleHoy()){
-            throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
-        }
+        if (!libro.estaDisponibleHoy()) throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
 
-        if(libro.tieneReservasFuturas()) {
-            throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
-        }
+        if (libro.tieneReservasFuturas()) throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
 
         libro.activo = false
+
+        libroRepository.save(libro)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

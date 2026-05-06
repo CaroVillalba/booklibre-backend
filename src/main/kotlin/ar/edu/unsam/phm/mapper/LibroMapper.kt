@@ -15,7 +15,7 @@ object LibroMapper {
         val duenio = libro.duenioId?.let { usuarioRepository.findById(it).orElse(null) }
 
         return LibroDTO(
-            libro.id,
+            libro.id.toString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
@@ -36,7 +36,7 @@ object LibroMapper {
     }
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
         return LibroFormDTO(
-            libro.id,
+            libro.id.toString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),

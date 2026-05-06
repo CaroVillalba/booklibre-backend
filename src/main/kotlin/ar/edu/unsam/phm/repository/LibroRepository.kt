@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.repository
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
+import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.mongodb.repository.MongoRepository
@@ -10,12 +11,12 @@ import org.springframework.data.mongodb.repository.Query
 import java.time.LocalDate
 import java.util.Optional
 
-interface LibroRepository : MongoRepository<Libro, String> {
+interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
     fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
-    fun findLibroByIdAndActivo(id: String, activo: Boolean): Optional<Libro>
+    fun findLibroByIdAndActivo(id: ObjectId, activo: Boolean): Optional<Libro>
 
-    fun findByIdAndActivoTrue(id: String): Optional<Libro>
+    fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

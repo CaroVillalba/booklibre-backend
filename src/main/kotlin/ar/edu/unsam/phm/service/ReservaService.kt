@@ -13,6 +13,7 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
+import org.bson.types.ObjectId
 import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -30,7 +31,7 @@ class ReservaService(
         val lector = usuarioRepository.findById(dto.idLector)
             .orElseThrow { ElementDoesNotExistException("Usuario no encontrado") }
 
-        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
+        val libro = libroRepository.findByIdAndActivoTrue(ObjectId(dto.idLibro))
             .orElseThrow { ElementDoesNotExistException("Libro no encontrado") }
 
         if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
