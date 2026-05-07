@@ -2,6 +2,7 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.domain.Reserva
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
@@ -18,6 +19,9 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
+
+    @Query("{ 'reservas.id' : ?0} ")
+    fun findLibroByReservaId(reservaId : ObjectId): Optional<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

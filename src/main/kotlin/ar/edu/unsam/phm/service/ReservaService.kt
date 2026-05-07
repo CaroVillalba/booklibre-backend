@@ -51,6 +51,38 @@ class ReservaService(
         usuarioRepository.save(lector)
     }
 
+    @Transactional
+    fun agregarReseña(reservaId: String, rating: Double, texto: String, autorId: Long) {
+        val objectId = ObjectId(reservaId)
+
+        val libro = libroRepository.findLibroByReservaId(objectId)
+            .orElseThrow { ElementDoesNotExistException("Reserva $objectId no encontrada") }
+
+        val reserva = libro.reservas.find {
+            it.id == objectId
+        } ?: throw BusinessException("Reserva $objectId no encontrada")
+
+        //El id también sacar del jwt --- sale del header en controller
+        if (reserva.lectorId != autorId)
+            throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        reserva.agregarResenia(Resenia(
+            rating = rating,
+            texto = texto,
+            fecha = LocalDate.now(),
+            autorId = reserva.lectorId
+        ))
+
+
+        libro.recalcularRatingPromedio()
+
+        libroRepository.save(libro)
+    }
+
+
+
+
+
     /*
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 

@@ -1,9 +1,14 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
+import org.bson.types.ObjectId
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import org.springframework.data.annotation.Id
+import org.springframework.data.mongodb.core.mapping.Document
 
+
+@Document(collection = "reservas")
 class Reserva(
     var lectorId: Long,
 
@@ -19,6 +24,9 @@ class Reserva(
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
         }
     }
+
+    @Id
+    open var id: ObjectId? = null
 
     fun diasDeReserva(): Int = ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
 
