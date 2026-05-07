@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 
+//TODO: Ver por qué rompía "Mis Prestamos" (seguro tiene que ver con la fecha)
+
 /*
 @Configuration
 class JacksonConfig {
