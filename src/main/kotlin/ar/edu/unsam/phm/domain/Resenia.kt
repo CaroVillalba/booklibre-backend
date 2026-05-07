@@ -23,4 +23,7 @@ class Resenia (
     @Id
     @GeneratedValue
     var id: Long? = null
+
+    @Column
+    lateinit var calculatedUsuarioNombre: String
 }
