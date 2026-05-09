@@ -70,14 +70,10 @@ $$ LANGUAGE plpgsql;
 
 --Punto 4
 ALTER TABLE usuarios
-ALTER COLUMN biblio_karmas SET NOT NULL;
-
-ALTER TABLE usuarios
-ALTER COLUMN biblio_karmas SET DEFAULT 0;
-
-ALTER TABLE usuarios
+ALTER COLUMN biblio_karmas SET NOT NULL,
+ALTER COLUMN biblio_karmas SET DEFAULT 0,
 ADD CONSTRAINT chk_bibliokarmas_no_negativo
-    CHECK (biblio_karmas >= 0);
+      CHECK (biblio_karmas >= 0);
 
 
 --Punto 5
