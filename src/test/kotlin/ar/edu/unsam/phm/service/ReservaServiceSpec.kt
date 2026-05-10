@@ -130,7 +130,7 @@ class ReservaServiceSpec : DescribeSpec({
             every { usuarioRepo.findById(2) } returns Optional.of(mockk())
 
             shouldThrow<BusinessException> {
-                reservaService.agregarReseña(100, 5.0, "Hacker", 2)
+                reservaService.agregarResenia(100, 5.0, "Hacker", 2)
             }
         }
 
@@ -148,7 +148,7 @@ class ReservaServiceSpec : DescribeSpec({
             every { usuarioRepo.findById(1) } returns Optional.of(lector)
 
             shouldThrow<BusinessException> {
-                reservaService.agregarReseña(1, 4.0, "Todavía lo tengo", 1)
+                reservaService.agregarResenia(1, 4.0, "Todavía lo tengo", 1)
             }
         }
     }

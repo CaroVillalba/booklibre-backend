@@ -15,28 +15,28 @@ object LibroMapper {
         val duenio = libro.duenioId?.let { usuarioRepository.findById(it).orElse(null) }
 
         return LibroDTO(
-            libro.id.toString(),
+            libro.id,
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
+            libro.ratingPromedio,
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
             libro.idioma.name,
             libro.editorial,
-            libro.fechaPublicacion.toString(),
+            libro.fechaPublicacion,
             libro.estado.name,
             libro.duenioId,
             duenio?.nombre ?: "Sin dueño",
-            bibliokarma = 0 //Se pueden devolver reservas en vez de libros
+            bibliokarma = 0
         )
     }
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
         return LibroFormDTO(
-            libro.id.toString(),
+            libro.id,
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
@@ -45,7 +45,7 @@ object LibroMapper {
             libro.idioma.name,
             libro.estado.name,
             libro.editorial,
-            libro.fechaPublicacion.toString(),
+            libro.fechaPublicacion,
             libro.cantidadPaginas,
             libro.isbn13,
             libro.descripcion

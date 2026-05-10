@@ -5,5 +5,5 @@ data class ReseniaPageDTO(
     val totalPages: Int,
     val size: Int,
     val pageNumber: Int,
-    val reseniaList: List<ReseñaDTO>
+    val reseniaList: List<ReseniaDTO>
 )

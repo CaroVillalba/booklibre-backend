@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.bootstrap
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
@@ -12,7 +13,8 @@ import java.time.LocalDate
 class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
-    private val analyticsRepository: AnalyticsRepository
+    private val analyticsRepository: AnalyticsRepository,
+    private val reservaRepository: ReservaRepository
 ) {
     //Cambiar esto si se corren los test de integracion
     val TESTING: Boolean = false
@@ -442,333 +444,6 @@ class DataInitializer(
         val libro363 = LibroColeccionable("https://static.wikia.nocookie.net/xxxholic/images/d/d5/Holic_Volume_18.jpg/revision/latest?cb=20230325221326", "xxxHolic VOL.18", "a", Genero.DRAMA, "CLAMP", 208, "9780345470418", Idioma.INGLES, "Del Rey", LocalDate.of(2008, 10, 1), EstadoLibro.MUY_BUENO, yuki.id)
         val libro364 = LibroColeccionable("https://static.wikia.nocookie.net/xxxholic/images/1/1e/Holic_Volume_19.jpg/revision/latest?cb=20230325223245", "xxxHolic VOL.19", "a", Genero.DRAMA, "CLAMP", 208, "9780345470419", Idioma.INGLES, "Del Rey", LocalDate.of(2009, 1, 1), EstadoLibro.MUY_BUENO, yuki.id)
 
-        // ----------------------- RESERVAS -----------------------
-        val reserva1 = Reserva(diego.id!!, LocalDate.now(), LocalDate.now().plusDays(1))
-        libro1.agregarReserva(reserva1)
-
-        val reserva2 = Reserva(ana.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15))
-        libro5.agregarReserva(reserva2)
-
-        val reserva3 = Reserva(laura.id!!, LocalDate.now().minusDays(8), LocalDate.now().minusDays(5))
-        libro2.agregarReserva(reserva3)
-
-        val reserva4 = Reserva(carlos.id!!, LocalDate.now().minusDays(30), LocalDate.now().minusDays(25))
-        libro7.agregarReserva(reserva4)
-
-        val reserva5 = Reserva(marcos.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(9))
-        libro3.agregarReserva(reserva5)
-
-        val reserva6 = Reserva(sofia.id!!,  LocalDate.now().minusDays(18), LocalDate.now().minusDays(14))
-        libro10.agregarReserva(reserva6)
-
-        val reserva7 = Reserva(pablo.id!!, LocalDate.now().minusDays(6), LocalDate.now().minusDays(3))
-        libro6.agregarReserva(reserva7)
-
-        val reserva8 = Reserva(yuki.id!!, LocalDate.now().minusDays(16), LocalDate.now().minusDays(11))
-        libro25.agregarReserva(reserva8)
-
-        val reserva9 = Reserva(marina.id!!, LocalDate.now().minusDays(13), LocalDate.now().minusDays(10))
-        libro4.agregarReserva(reserva9)
-
-        val reserva10 = Reserva(ricardo.id!!, LocalDate.now().minusDays(22), LocalDate.now().minusDays(19))
-        libro17.agregarReserva(reserva10)
-
-        val reserva11 = Reserva(lucia.id!!, LocalDate.now().minusDays(9), LocalDate.now().minusDays(6))
-        libro8.agregarReserva(reserva11)
-
-        val reserva12 = Reserva(mateo.id!!, LocalDate.now().minusDays(40), LocalDate.now().minusDays(35))
-        libro19.agregarReserva(reserva12)
-
-        val reserva13 = Reserva(valentina.id!!, LocalDate.now().minusDays(50), LocalDate.now().minusDays(45))
-        libro1.agregarReserva(reserva13)
-
-        val reserva14 = Reserva(jorge.id!!, LocalDate.now().minusDays(35), LocalDate.now().minusDays(30))
-        libro14.agregarReserva(reserva14)
-
-        val reserva15 = Reserva(diego.id!!, LocalDate.now().minusDays(25), LocalDate.now().minusDays(20))
-        libro27.agregarReserva(reserva15)
-
-        val reserva16 = Reserva(ana.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55))
-        libro20.agregarReserva(reserva16)
-
-        val reserva17 = Reserva(laura.id!!, LocalDate.now().minusDays(5), LocalDate.now().plusDays(1))
-        libro13.agregarReserva(reserva17)
-
-        val reserva18 = Reserva(carlos.id!!, LocalDate.now().minusDays(3), LocalDate.now().plusDays(2))
-        libro9.agregarReserva(reserva18)
-
-        val reserva19 = Reserva(marcos.id!!, LocalDate.now().minusDays(7), LocalDate.now())
-        libro16.agregarReserva(reserva19)
-
-        val reserva20 = Reserva(sofia.id!!, LocalDate.now().minusDays(6), LocalDate.now().plusDays(2))
-        libro23.agregarReserva(reserva20)
-
-        val reserva21 = Reserva(pablo.id!!, LocalDate.now().minusDays(2), LocalDate.now().plusDays(1))
-        libro15.agregarReserva(reserva21)
-
-        val reserva22 = Reserva(yuki.id!!, LocalDate.now().minusDays(14), LocalDate.now().minusDays(10))
-        libro6.agregarReserva(reserva22)
-
-        val reserva23 = Reserva(marina.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1))
-        libro2.agregarReserva(reserva23)
-
-        val reserva24 = Reserva(ricardo.id!!, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3))
-        libro2.agregarReserva(reserva24)
-
-        val reserva25 = Reserva(lucia.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1))
-        libro2.agregarReserva(reserva25)
-
-        val reserva26 = Reserva(mateo.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1))
-        libro2.agregarReserva(reserva26)
-
-        val reserva27 = Reserva(valentina.id!!, LocalDate.now().minusDays(45), LocalDate.now().minusDays(40))
-        libro28.agregarReserva(reserva27)
-
-        val reserva28 = Reserva(jorge.id!!, LocalDate.now().minusDays(38), LocalDate.now().minusDays(33))
-        libro29.agregarReserva(reserva28)
-
-        val reserva29 = Reserva(diego.id!!, LocalDate.now().minusDays(31), LocalDate.now().minusDays(26))
-        libro30.agregarReserva(reserva29)
-
-        val reserva30 = Reserva(ana.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19))
-        libro31.agregarReserva(reserva30)
-
-        val reserva31 = Reserva(laura.id!!, LocalDate.now().minusDays(17), LocalDate.now().minusDays(12))
-        libro32.agregarReserva(reserva31)
-
-        val reserva32 = Reserva(carlos.id!!, LocalDate.now().minusDays(10), LocalDate.now().minusDays(5))
-        libro33.agregarReserva(reserva32)
-
-        val reserva33 = Reserva(marcos.id!!, LocalDate.now().minusDays(3), LocalDate.now().minusDays(1))
-        libro31.agregarReserva(reserva33)
-
-        val reserva34 = Reserva(sofia.id!!, LocalDate.now().minusDays(100), LocalDate.now().minusDays(95))
-        libro41.agregarReserva(reserva34)
-
-        val reserva35 = Reserva(pablo.id!!, LocalDate.now().minusDays(88), LocalDate.now().minusDays(83))
-        libro42.agregarReserva(reserva35)
-
-        val reserva36 = Reserva(yuki.id!!, LocalDate.now().minusDays(76), LocalDate.now().minusDays(71))
-        libro43.agregarReserva(reserva36)
-
-        val reserva37 = Reserva(marina.id!!, LocalDate.now().minusDays(64), LocalDate.now().minusDays(59))
-        libro44.agregarReserva(reserva37)
-
-        val reserva38 = Reserva(ricardo.id!!, LocalDate.now().minusDays(52), LocalDate.now().minusDays(47))
-        libro45.agregarReserva(reserva38)
-
-        val reserva39 = Reserva(lucia.id!!, LocalDate.now().minusDays(40), LocalDate.now().minusDays(35))
-        libro4.agregarReserva(reserva39)
-
-        val reserva40 = Reserva(mateo.id!!, LocalDate.now().minusDays(28), LocalDate.now().minusDays(23))
-        libro1.agregarReserva(reserva40)
-
-        val reserva41 = Reserva(valentina.id!!, LocalDate.now().minusDays(55), LocalDate.now().minusDays(50))
-        libro70.agregarReserva(reserva41)
-
-        val reserva42 = Reserva(jorge.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43))
-        libro71.agregarReserva(reserva42)
-
-        val reserva43 = Reserva(diego.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31))
-        libro75.agregarReserva(reserva43)
-
-        val reserva44 = Reserva(ana.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19))
-        libro78.agregarReserva(reserva44)
-
-        val reserva45 = Reserva(laura.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(7))
-        libro79.agregarReserva(reserva45)
-
-        val reserva46 = Reserva(carlos.id!!, LocalDate.now().minusDays(5), LocalDate.now().minusDays(1))
-        libro14.agregarReserva(reserva46)
-
-        val reserva47 = Reserva(marcos.id!!, LocalDate.now().minusDays(4), LocalDate.now().minusDays(1))
-        libro21.agregarReserva(reserva47)
-
-        val reserva48 = Reserva(sofia.id!!, LocalDate.now().minusDays(2), LocalDate.now().minusDays(1))
-        libro22.agregarReserva(reserva48)
-
-        val reserva49 = Reserva(pablo.id!!, LocalDate.now().minusDays(1), LocalDate.now())
-        libro24.agregarReserva(reserva49)
-
-        val reserva50 = Reserva(yuki.id!!, LocalDate.now().minusDays(80), LocalDate.now().minusDays(75))
-        libro59.agregarReserva(reserva50)
-
-        val reserva51 = Reserva(marina.id!!, LocalDate.now().minusDays(68), LocalDate.now().minusDays(63))
-        libro60.agregarReserva(reserva51)
-
-        val reserva52 = Reserva(ricardo.id!!, LocalDate.now().minusDays(56), LocalDate.now().minusDays(51))
-        libro61.agregarReserva(reserva52)
-
-        val reserva53 = Reserva(lucia.id!!, LocalDate.now().minusDays(44), LocalDate.now().minusDays(39))
-        libro65.agregarReserva(reserva53)
-
-        val reserva54 = Reserva(mateo.id!!, LocalDate.now().minusDays(32), LocalDate.now().minusDays(27))
-        libro66.agregarReserva(reserva54)
-
-        val reserva55 = Reserva(valentina.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15))
-        libro67.agregarReserva(reserva55)
-
-        val reserva56 = Reserva(jorge.id!!, LocalDate.now().minusDays(8), LocalDate.now().minusDays(3))
-        libro9.agregarReserva(reserva56)
-
-        val reserva57 = Reserva(diego.id!!, LocalDate.now().minusDays(90), LocalDate.now().minusDays(85))
-        libro80.agregarReserva(reserva57)
-
-        val reserva58 = Reserva(ana.id!!, LocalDate.now().minusDays(78), LocalDate.now().minusDays(73))
-        libro81.agregarReserva(reserva58)
-
-        val reserva59 = Reserva(laura.id!!, LocalDate.now().minusDays(66), LocalDate.now().minusDays(61))
-        libro82.agregarReserva(reserva59)
-
-        val reserva60 = Reserva(carlos.id!!, LocalDate.now().minusDays(54), LocalDate.now().minusDays(49))
-        libro84.agregarReserva(reserva60)
-
-        val reserva61 = Reserva(marcos.id!!, LocalDate.now().minusDays(42), LocalDate.now().minusDays(37))
-        libro85.agregarReserva(reserva61)
-
-        val reserva62 = Reserva(sofia.id!!, LocalDate.now().minusDays(30), LocalDate.now().minusDays(25))
-        libro86.agregarReserva(reserva62)
-
-        val reserva63 = Reserva(pablo.id!!, LocalDate.now().minusDays(18), LocalDate.now().minusDays(13))
-        libro89.agregarReserva(reserva63)
-
-        val reserva64 = Reserva(yuki.id!!, LocalDate.now().minusDays(6), LocalDate.now().minusDays(1))
-        libro90.agregarReserva(reserva64)
-
-        val reserva65 = Reserva(marina.id!!, LocalDate.now().minusDays(70), LocalDate.now().minusDays(65))
-        libro46.agregarReserva(reserva65)
-
-        val reserva66 = Reserva(ricardo.id!!, LocalDate.now().minusDays(58), LocalDate.now().minusDays(53))
-        libro47.agregarReserva(reserva66)
-
-        val reserva67 = Reserva(lucia.id!!, LocalDate.now().minusDays(46), LocalDate.now().minusDays(41))
-        libro48.agregarReserva(reserva67)
-
-        val reserva68 = Reserva(mateo.id!!, LocalDate.now().minusDays(34), LocalDate.now().minusDays(29))
-        libro77.agregarReserva(reserva68)
-
-        val reserva69 = Reserva(valentina.id!!, LocalDate.now().minusDays(22), LocalDate.now().minusDays(17))
-        libro76.agregarReserva(reserva69)
-
-        val reserva70 = Reserva(jorge.id!!, LocalDate.now().minusDays(70), LocalDate.now().minusDays(65))
-        libro87.agregarReserva(reserva70)
-
-        val reserva71 = Reserva(diego.id!!, LocalDate.now().minusDays(58), LocalDate.now().minusDays(53))
-        libro88.agregarReserva(reserva71)
-
-        val reserva72 = Reserva(ana.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55))
-        libro72.agregarReserva(reserva72)
-
-        val reserva73 = Reserva(laura.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43))
-        libro73.agregarReserva(reserva73)
-
-        val reserva74 = Reserva(carlos.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31))
-        libro74.agregarReserva(reserva74)
-
-        val reserva75 = Reserva(marcos.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19))
-        libro76.agregarReserva(reserva75)
-
-        val reserva76 = Reserva(sofia.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(7))
-        libro77.agregarReserva(reserva76)
-
-        val reserva77 = Reserva(pablo.id!!, LocalDate.now().minusDays(4), LocalDate.now().plusDays(1))
-        libro70.agregarReserva(reserva77)
-
-        val reserva78 = Reserva(yuki.id!!, LocalDate.now().minusDays(120), LocalDate.now().minusDays(115))
-        libro53.agregarReserva(reserva78)
-
-        val reserva79 = Reserva(marina.id!!, LocalDate.now().minusDays(108), LocalDate.now().minusDays(103))
-        libro54.agregarReserva(reserva79)
-
-        val reserva80 = Reserva(ricardo.id!!, LocalDate.now().minusDays(96), LocalDate.now().minusDays(91))
-        libro55.agregarReserva(reserva80)
-
-        val reserva81 = Reserva(lucia.id!!, LocalDate.now().minusDays(84), LocalDate.now().minusDays(79))
-        libro56.agregarReserva(reserva81)
-
-        val reserva82 = Reserva(mateo.id!!, LocalDate.now().minusDays(72), LocalDate.now().minusDays(67))
-        libro57.agregarReserva(reserva82)
-
-        val reserva83 = Reserva(valentina.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55))
-        libro58.agregarReserva(reserva83)
-
-        val reserva84 = Reserva(jorge.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43))
-        libro18.agregarReserva(reserva84)
-
-        val reserva85 = Reserva(diego.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31))
-        libro81.agregarReserva(reserva85)
-
-        // ----------------------- RESEÑAS (AJUSTADAS) -----------------------
-        println("Agregando reseñas y recalculando ratings...")
-
-        reserva13.agregarResenia(Resenia(reserva13.lectorId, 5.0, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10)))
-        reserva3.agregarResenia(Resenia(reserva3.lectorId,5.0, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1)))
-        reserva7.agregarResenia(Resenia(reserva7.lectorId,5.0, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20)))
-        reserva14.agregarResenia(Resenia(reserva14.lectorId,4.0, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2)))
-        reserva6.agregarResenia(Resenia(reserva6.lectorId,5.0, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3)))
-        reserva16.agregarResenia(Resenia(reserva16.lectorId,5.0, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1)))
-        reserva15.agregarResenia(Resenia(reserva15.lectorId,4.0, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5)))
-        reserva24.agregarResenia(Resenia(reserva24.lectorId,1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1)))
-        reserva25.agregarResenia(Resenia(reserva25.lectorId,5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1)))
-        reserva30.agregarResenia(Resenia(reserva30.lectorId,5.0, "El inicio perfecto de esta serie única. Nisio Isin tiene una forma única de escribir diálogos que te atrapan. Hitagi es un personaje increíble.", LocalDate.now().minusDays(39)))
-        reserva31.agregarResenia(Resenia(reserva31.lectorId,5.0, "La segunda parte mejora aún más. El desarrollo de Mayoi y el humor absurdo están en su punto. No puedo parar de leer.", LocalDate.now().minusDays(32)))
-        reserva32.agregarResenia(Resenia(reserva32.lectorId,4.5, "Nadeko y Suruga son fascinantes. Cada arco aporta algo nuevo y profundiza en la mitología de los oddities. Simplemente brillante.", LocalDate.now().minusDays(25)))
-        reserva33.agregarResenia(Resenia(reserva33.lectorId,5.0, "Kizumonogatari es el corazón de toda la serie. Ver cómo Araragi conoció a Shinobu me dio una nueva perspectiva de todo. Oscuro y hermoso.", LocalDate.now().minusDays(18)))
-        reserva34.agregarResenia(Resenia(reserva34.lectorId,4.0, "Las hermanas Fire Sisters son geniales. Karen es pura energía. Aunque hay partes un poco raras, el desarrollo de personajes es top.", LocalDate.now().minusDays(11)))
-        reserva35.agregarResenia(Resenia(reserva35.lectorId,4.5, "Tsukihi es tan misteriosa. El climax con Kagenui fue épico. Nisio sabe cómo mantener el suspenso hasta el final.", LocalDate.now().minusDays(4)))
-        reserva37.agregarResenia(Resenia(reserva37.lectorId,5.0, "George R.R. Martin redefine la fantasía épica. Los Stark, los Lannister, el juego de poder... todo es perfecto. Me enganchó desde la primera página.", LocalDate.now().minusDays(94)))
-        reserva38.agregarResenia(Resenia(reserva38.lectorId,5.0, "La complejidad política aumenta exponencialmente. Tyrion se convierte en mi personaje favorito. La Batalla del Aguasnegras es épica.", LocalDate.now().minusDays(82)))
-        reserva39.agregarResenia(Resenia(reserva39.lectorId,5.0, "La Boda Roja me dejó en shock por días. GRRM no perdona a nadie. Es brutal, realista y adictivo. Obra maestra.", LocalDate.now().minusDays(70)))
-        reserva40.agregarResenia(Resenia(reserva40.lectorId,4.0, "Un cambio de ritmo interesante. Brienne y Cersei tienen arcos fascinantes. Aunque extrañé a algunos POVs, sigue siendo genial.", LocalDate.now().minusDays(58)))
-        reserva41.agregarResenia(Resenia(reserva41.lectorId,4.5, "El regreso de personajes que creía muertos. Jon en el Muro, Daenerys con sus dragones. Cada capítulo es oro puro.", LocalDate.now().minusDays(46)))
-        reserva42.agregarResenia(Resenia(reserva42.lectorId,5.0, "Después de ASOIAF necesitaba más fantasía. Tolkien es el maestro original. El Hobbit es pura aventura y encanto.", LocalDate.now().minusDays(34)))
-        reserva44.agregarResenia(Resenia(reserva44.lectorId,5.0, "Zaratustra es una montaña rusa filosófica. El concepto del superhombre me hizo replantear todo. Nietzsche es un genio provocador.", LocalDate.now().minusDays(49)))
-        reserva45.agregarResenia(Resenia(reserva45.lectorId,4.5, "La crítica a la moral cristiana es devastadora pero necesaria. Nietzsche te obliga a pensar por ti mismo. Duro pero transformador.", LocalDate.now().minusDays(42)))
-        reserva46.agregarResenia(Resenia(reserva46.lectorId,4.0, "Schopenhauer es pesimista pero honesto. La voluntad como esencia del mundo es una idea poderosa. Denso pero vale la pena.", LocalDate.now().minusDays(30)))
-        reserva47.agregarResenia(Resenia(reserva47.lectorId,5.0, "El Tractatus es brillante en su concisión. Wittgenstein logra decir tanto con tan poco. Los límites del lenguaje son los límites de mi mundo.", LocalDate.now().minusDays(18)))
-        reserva48.agregarResenia(Resenia(reserva48.lectorId,4.5, "Las Investigaciones marcan un giro radical. Los juegos de lenguaje cambiaron mi forma de entender la comunicación. Filosóficamente revolucionario.", LocalDate.now().minusDays(6)))
-        reserva50.agregarResenia(Resenia(reserva50.lectorId,5.0, "Dostoievski penetra en la psicología humana como nadie. Raskolnikov es uno de los personajes más complejos de la literatura. Magistral.", LocalDate.now().minusDays(74)))
-        reserva51.agregarResenia(Resenia(reserva51.lectorId,5.0, "Los Karamazov es la cumbre de Dostoievski. Fe, duda, parricidio, amor... todo está aquí. El Gran Inquisidor es una joya dentro de la joya.", LocalDate.now().minusDays(62)))
-        reserva52.agregarResenia(Resenia(reserva52.lectorId,4.5, "El Príncipe Myshkin encarna la bondad pura en un mundo corrupto. El resultado es trágico y hermoso. Dostoievski nunca decepciona.", LocalDate.now().minusDays(50)))
-        reserva53.agregarResenia(Resenia(reserva53.lectorId,5.0, "Kafka crea una sensación de absurdo y alienación inigualable. Gregor Samsa es todos nosotros. Breve pero devastador.", LocalDate.now().minusDays(38)))
-        reserva54.agregarResenia(Resenia(reserva54.lectorId,4.5, "El Proceso es kafkiano en su máxima expresión. La burocracia como laberinto existencial. Josef K. es víctima de un sistema incomprensible.", LocalDate.now().minusDays(26)))
-        reserva55.agregarResenia(Resenia(reserva55.lectorId,4.0, "El Castillo es enigmático hasta el final. K. busca algo que tal vez nunca existió. Kafka murió sin terminarlo, pero eso lo hace aún más kafkiano.", LocalDate.now().minusDays(14)))
-        reserva57.agregarResenia(Resenia(reserva57.lectorId,5.0, "Alicia es fantasía pura y lógica absurda. Lewis Carroll juega con el lenguaje de forma magistral. Un clásico atemporal que nunca envejece.", LocalDate.now().minusDays(84)))
-        reserva58.agregarResenia(Resenia(reserva58.lectorId,5.0, "Joyce es desafiante pero gratificante. Ulises redefine lo que puede ser una novela. Cada lectura revela nuevas capas de significado.", LocalDate.now().minusDays(72)))
-        reserva59.agregarResenia(Resenia(reserva59.lectorId,4.5, "Moby Dick es épica y filosófica. Melville escribe sobre ballenas pero habla del alma humana. Ahab es obsesión personificada.", LocalDate.now().minusDays(60)))
-        reserva60.agregarResenia(Resenia(reserva60.lectorId,5.0, "Dorian Gray es oscuro y seductor. Wilde critica la superficialidad victoriana con una prosa brillante. El retrato como espejo del alma es genial.", LocalDate.now().minusDays(48)))
-        reserva61.agregarResenia(Resenia(reserva61.lectorId,4.0, "Frankenstein es más que terror, es ciencia ficción filosófica. Mary Shelley plantea preguntas sobre la creación y la responsabilidad que siguen vigentes.", LocalDate.now().minusDays(36)))
-        reserva62.agregarResenia(Resenia(reserva62.lectorId,4.5, "Drácula inventó el género. Stoker crea una atmósfera de terror que perdura. El formato epistolar añade realismo al horror.", LocalDate.now().minusDays(24)))
-        reserva63.agregarResenia(Resenia(reserva63.lectorId,5.0, "Gatsby es la crítica definitiva al sueño americano. Fitzgerald escribe con una prosa lírica que duele. Jay Gatsby es trágico y hermoso.", LocalDate.now().minusDays(12)))
-        reserva65.agregarResenia(Resenia(reserva65.lectorId,4.5, "Kara no Kyoukai es atmosférico y perturbador. Nasu crea un mundo de magia y misterio. Shiki es una protagonista fascinante.", LocalDate.now().minusDays(64)))
-        reserva66.agregarResenia(Resenia(reserva66.lectorId,4.0, "La segunda novela profundiza en los asesinatos. El estilo narrativo de Nasu es único, a veces confuso pero siempre intrigante.", LocalDate.now().minusDays(52)))
-        reserva67.agregarResenia(Resenia(reserva67.lectorId,4.5, "Oscuro y melancólico. La relación entre Shiki y Mikiya se desarrolla de forma hermosa y trágica.", LocalDate.now().minusDays(40)))
-        reserva72.agregarResenia(Resenia(reserva72.lectorId,4.5, "El nacimiento de la tragedia es denso pero revelador. Nietzsche analiza Apolo y Dionisio de forma brillante. Fundamental para entender su filosofía.", LocalDate.now().minusDays(54)))
-        reserva73.agregarResenia(Resenia(reserva73.lectorId,5.0, "La genealogía es devastadora. Nietzsche desnuda los orígenes de la moral con una precisión quirúrgica. Incómodo pero necesario.", LocalDate.now().minusDays(42)))
-        reserva74.agregarResenia(Resenia(reserva74.lectorId,4.0, "El Anticristo es provocador hasta el extremo. No es para todos, pero la crítica es coherente con su filosofía. Nietzsche sin filtros.", LocalDate.now().minusDays(30)))
-        reserva75.agregarResenia(Resenia(reserva75.lectorId,4.5, "Schopenhauer y su dialéctica erística son herramientas para entender debates. Cínico pero práctico. Te enseña a ganar discusiones.", LocalDate.now().minusDays(18)))
-        reserva76.agregarResenia(Resenia(reserva76.lectorId,4.0, "Parerga y Paralipómena es un cajón de sastre filosófico. Algunos ensayos brillan, otros son más densos. Schopenhauer en estado puro.", LocalDate.now().minusDays(6)))
-        reserva78.agregarResenia(Resenia(reserva78.lectorId,5.0, "Ficciones es la cumbre de Borges. Cada cuento es un universo. Tlön, Uqbar, Orbis Tertius me voló la cabeza. Genio absoluto.", LocalDate.now().minusDays(114)))
-        reserva79.agregarResenia(Resenia(reserva79.lectorId,5.0, "El Aleph es pura magia borgiana. El cuento titular es una experiencia metafísica. Borges juega con el infinito y lo hace parecer simple.", LocalDate.now().minusDays(102)))
-        reserva80.agregarResenia(Resenia(reserva80.lectorId,4.5, "El libro de arena mantiene la calidad. Borges más maduro pero igualmente genial. Los espejos y laberintos nunca pasan de moda.", LocalDate.now().minusDays(90)))
-        reserva81.agregarResenia(Resenia(reserva81.lectorId,4.0, "Historia universal de la infamia muestra a un Borges más joven. No tan refinado como Ficciones pero ya se ve el talento.", LocalDate.now().minusDays(78)))
-        reserva82.agregarResenia(Resenia(reserva82.lectorId,4.5, "El informe de Brodie es Borges haciendo realismo a su manera. Menos metafísica pero igual de profundo. Cuentos que parecen simples pero no lo son.", LocalDate.now().minusDays(66)))
-        reserva83.agregarResenia(Resenia(reserva83.lectorId,5.0, "Borges oral me permite escuchar su voz. Las conferencias son lúcidas y llenas de erudición. Como tener una charla con el maestro.", LocalDate.now().minusDays(54)))
-        reserva84.agregarResenia(Resenia(reserva84.lectorId,5.0, "Esta edición de Ficciones es una joya de coleccionista. Borges es atemporal y esta edición le hace justicia.", LocalDate.now().minusDays(42)))
-
-        val librosConResenias = listOf(
-            libro1, libro2, libro6, libro14, libro10, libro20, libro27, libro31, libro32,
-            libro41, libro42, libro43, libro44, libro45, libro70, libro71, libro78, libro79,
-            libro21, libro22, libro59, libro60, libro61, libro65, libro66, libro67, libro80,
-            libro81, libro82, libro84, libro85, libro86, libro89, libro46, libro47, libro48,
-            libro72, libro73, libro74, libro75, libro76, libro53, libro54, libro55, libro56,
-            libro57, libro58, libro18
-        ).distinct()
-
-        librosConResenias.forEach { libro ->
-            libro.recalcularRatingPromedio()
-        }
-
         val libros = listOf(
             libro1, libro2, libro3, libro4, libro5, libro6, libro7, libro8, libro9, libro10,
             libro11, libro12, libro13, libro14, libro15, libro16, libro17, libro18, libro19, libro20,
@@ -808,6 +483,197 @@ class DataInitializer(
             libro351, libro352, libro353, libro354, libro355, libro356, libro357, libro358, libro359, libro360,
             libro361, libro362, libro363, libro364
         )
+
+        libroRepository.saveAll(libros)
+
+        // ----------------------- RESERVAS -----------------------
+        val reserva1 = reservaRepository.save(Reserva(diego, libro1.id!!, LocalDate.now(), LocalDate.now().plusDays(1)))
+        val reserva2 = reservaRepository.save(Reserva(ana, libro5.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
+        val reserva3 = reservaRepository.save(Reserva(laura, libro2.id!!, LocalDate.now().minusDays(8), LocalDate.now().minusDays(5)))
+        val reserva4 = reservaRepository.save(Reserva(carlos, libro7.id!!, LocalDate.now().minusDays(30), LocalDate.now().minusDays(25)))
+        val reserva5 = reservaRepository.save(Reserva(marcos, libro3.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(9)))
+        val reserva6 = reservaRepository.save(Reserva(sofia, libro10.id!!, LocalDate.now().minusDays(18), LocalDate.now().minusDays(14)))
+        val reserva7 = reservaRepository.save(Reserva(pablo, libro6.id!!, LocalDate.now().minusDays(6), LocalDate.now().minusDays(3)))
+        val reserva8 = reservaRepository.save(Reserva(yuki, libro25.id!!, LocalDate.now().minusDays(16), LocalDate.now().minusDays(11)))
+        val reserva9 = reservaRepository.save(Reserva(marina, libro4.id!!, LocalDate.now().minusDays(13), LocalDate.now().minusDays(10)))
+        val reserva10 = reservaRepository.save(Reserva(ricardo, libro17.id!!, LocalDate.now().minusDays(22), LocalDate.now().minusDays(19)))
+        val reserva11 = reservaRepository.save(Reserva(lucia, libro8.id!!, LocalDate.now().minusDays(9), LocalDate.now().minusDays(6)))
+        val reserva12 = reservaRepository.save(Reserva(mateo, libro19.id!!, LocalDate.now().minusDays(40), LocalDate.now().minusDays(35)))
+        val reserva13 = reservaRepository.save(Reserva(valentina, libro1.id!!, LocalDate.now().minusDays(50), LocalDate.now().minusDays(45)))
+        val reserva14 = reservaRepository.save(Reserva(jorge, libro14.id!!, LocalDate.now().minusDays(35), LocalDate.now().minusDays(30)))
+        val reserva15 = reservaRepository.save(Reserva(diego, libro27.id!!, LocalDate.now().minusDays(25), LocalDate.now().minusDays(20)))
+        val reserva16 = reservaRepository.save(Reserva(ana, libro20.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55)))
+        val reserva17 = reservaRepository.save(Reserva(laura, libro13.id!!, LocalDate.now().minusDays(5), LocalDate.now().plusDays(1)))
+        val reserva18 = reservaRepository.save(Reserva(carlos, libro9.id!!, LocalDate.now().minusDays(3), LocalDate.now().plusDays(2)))
+        val reserva19 = reservaRepository.save(Reserva(marcos, libro16.id!!, LocalDate.now().minusDays(7), LocalDate.now()))
+        val reserva20 = reservaRepository.save(Reserva(sofia, libro23.id!!, LocalDate.now().minusDays(6), LocalDate.now().plusDays(2)))
+        val reserva21 = reservaRepository.save(Reserva(pablo, libro15.id!!, LocalDate.now().minusDays(2), LocalDate.now().plusDays(1)))
+        val reserva22 = reservaRepository.save(Reserva(yuki, libro6.id!!, LocalDate.now().minusDays(14), LocalDate.now().minusDays(10)))
+        val reserva23 = reservaRepository.save(Reserva(marina, libro2.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva24 = reservaRepository.save(Reserva(ricardo, libro2.id!!, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
+        val reserva25 = reservaRepository.save(Reserva(lucia, libro2.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva26 = reservaRepository.save(Reserva(mateo, libro2.id!!, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva27 = reservaRepository.save(Reserva(valentina, libro28.id!!, LocalDate.now().minusDays(45), LocalDate.now().minusDays(40)))
+        val reserva28 = reservaRepository.save(Reserva(jorge, libro29.id!!, LocalDate.now().minusDays(38), LocalDate.now().minusDays(33)))
+        val reserva29 = reservaRepository.save(Reserva(diego, libro30.id!!, LocalDate.now().minusDays(31), LocalDate.now().minusDays(26)))
+        val reserva30 = reservaRepository.save(Reserva(ana, libro31.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19)))
+        val reserva31 = reservaRepository.save(Reserva(laura, libro32.id!!, LocalDate.now().minusDays(17), LocalDate.now().minusDays(12)))
+        val reserva32 = reservaRepository.save(Reserva(carlos, libro33.id!!, LocalDate.now().minusDays(10), LocalDate.now().minusDays(5)))
+        val reserva33 = reservaRepository.save(Reserva(marcos, libro31.id!!, LocalDate.now().minusDays(3), LocalDate.now().minusDays(1)))
+        val reserva34 = reservaRepository.save(Reserva(sofia, libro41.id!!, LocalDate.now().minusDays(100), LocalDate.now().minusDays(95)))
+        val reserva35 = reservaRepository.save(Reserva(pablo, libro42.id!!, LocalDate.now().minusDays(88), LocalDate.now().minusDays(83)))
+        val reserva36 = reservaRepository.save(Reserva(yuki, libro43.id!!, LocalDate.now().minusDays(76), LocalDate.now().minusDays(71)))
+        val reserva37 = reservaRepository.save(Reserva(marina, libro44.id!!, LocalDate.now().minusDays(64), LocalDate.now().minusDays(59)))
+        val reserva38 = reservaRepository.save(Reserva(ricardo, libro45.id!!, LocalDate.now().minusDays(52), LocalDate.now().minusDays(47)))
+        val reserva39 = reservaRepository.save(Reserva(lucia, libro4.id!!, LocalDate.now().minusDays(40), LocalDate.now().minusDays(35)))
+        val reserva40 = reservaRepository.save(Reserva(mateo, libro1.id!!, LocalDate.now().minusDays(28), LocalDate.now().minusDays(23)))
+        val reserva41 = reservaRepository.save(Reserva(valentina, libro70.id!!, LocalDate.now().minusDays(55), LocalDate.now().minusDays(50)))
+        val reserva42 = reservaRepository.save(Reserva(jorge, libro71.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
+        val reserva43 = reservaRepository.save(Reserva(diego, libro75.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
+        val reserva44 = reservaRepository.save(Reserva(ana, libro78.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19)))
+        val reserva45 = reservaRepository.save(Reserva(laura, libro79.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(7)))
+        val reserva46 = reservaRepository.save(Reserva(carlos, libro14.id!!, LocalDate.now().minusDays(5), LocalDate.now().minusDays(1)))
+        val reserva47 = reservaRepository.save(Reserva(marcos, libro21.id!!, LocalDate.now().minusDays(4), LocalDate.now().minusDays(1)))
+        val reserva48 = reservaRepository.save(Reserva(sofia, libro22.id!!, LocalDate.now().minusDays(2), LocalDate.now().minusDays(1)))
+        val reserva49 = reservaRepository.save(Reserva(pablo, libro24.id!!, LocalDate.now().minusDays(1), LocalDate.now()))
+        val reserva50 = reservaRepository.save(Reserva(yuki, libro59.id!!, LocalDate.now().minusDays(80), LocalDate.now().minusDays(75)))
+        val reserva51 = reservaRepository.save(Reserva(marina, libro60.id!!, LocalDate.now().minusDays(68), LocalDate.now().minusDays(63)))
+        val reserva52 = reservaRepository.save(Reserva(ricardo, libro61.id!!, LocalDate.now().minusDays(56), LocalDate.now().minusDays(51)))
+        val reserva53 = reservaRepository.save(Reserva(lucia, libro65.id!!, LocalDate.now().minusDays(44), LocalDate.now().minusDays(39)))
+        val reserva54 = reservaRepository.save(Reserva(mateo, libro66.id!!, LocalDate.now().minusDays(32), LocalDate.now().minusDays(27)))
+        val reserva55 = reservaRepository.save(Reserva(valentina, libro67.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
+        val reserva56 = reservaRepository.save(Reserva(jorge, libro9.id!!, LocalDate.now().minusDays(8), LocalDate.now().minusDays(3)))
+        val reserva57 = reservaRepository.save(Reserva(diego, libro80.id!!, LocalDate.now().minusDays(90), LocalDate.now().minusDays(85)))
+        val reserva58 = reservaRepository.save(Reserva(ana, libro81.id!!, LocalDate.now().minusDays(78), LocalDate.now().minusDays(73)))
+        val reserva59 = reservaRepository.save(Reserva(laura, libro82.id!!, LocalDate.now().minusDays(66), LocalDate.now().minusDays(61)))
+        val reserva60 = reservaRepository.save(Reserva(carlos, libro84.id!!, LocalDate.now().minusDays(54), LocalDate.now().minusDays(49)))
+        val reserva61 = reservaRepository.save(Reserva(marcos, libro85.id!!, LocalDate.now().minusDays(42), LocalDate.now().minusDays(37)))
+        val reserva62 = reservaRepository.save(Reserva(sofia, libro86.id!!, LocalDate.now().minusDays(30), LocalDate.now().minusDays(25)))
+        val reserva63 = reservaRepository.save(Reserva(pablo, libro89.id!!, LocalDate.now().minusDays(18), LocalDate.now().minusDays(13)))
+        val reserva64 = reservaRepository.save(Reserva(yuki, libro90.id!!, LocalDate.now().minusDays(6), LocalDate.now().minusDays(1)))
+        val reserva65 = reservaRepository.save(Reserva(marina, libro46.id!!, LocalDate.now().minusDays(70), LocalDate.now().minusDays(65)))
+        val reserva66 = reservaRepository.save(Reserva(ricardo, libro47.id!!, LocalDate.now().minusDays(58), LocalDate.now().minusDays(53)))
+        val reserva67 = reservaRepository.save(Reserva(lucia, libro48.id!!, LocalDate.now().minusDays(46), LocalDate.now().minusDays(41)))
+        val reserva68 = reservaRepository.save(Reserva(mateo, libro77.id!!, LocalDate.now().minusDays(34), LocalDate.now().minusDays(29)))
+        val reserva69 = reservaRepository.save(Reserva(valentina, libro76.id!!, LocalDate.now().minusDays(22), LocalDate.now().minusDays(17)))
+        val reserva70 = reservaRepository.save(Reserva(jorge, libro87.id!!, LocalDate.now().minusDays(70), LocalDate.now().minusDays(65)))
+        val reserva71 = reservaRepository.save(Reserva(diego, libro88.id!!, LocalDate.now().minusDays(58), LocalDate.now().minusDays(53)))
+        val reserva72 = reservaRepository.save(Reserva(ana, libro72.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55)))
+        val reserva73 = reservaRepository.save(Reserva(laura, libro73.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
+        val reserva74 = reservaRepository.save(Reserva(carlos, libro74.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
+        val reserva75 = reservaRepository.save(Reserva(marcos, libro76.id!!, LocalDate.now().minusDays(24), LocalDate.now().minusDays(19)))
+        val reserva76 = reservaRepository.save(Reserva(sofia, libro77.id!!, LocalDate.now().minusDays(12), LocalDate.now().minusDays(7)))
+        val reserva77 = reservaRepository.save(Reserva(pablo, libro70.id!!, LocalDate.now().minusDays(4), LocalDate.now().plusDays(1)))
+        val reserva78 = reservaRepository.save(Reserva(yuki, libro53.id!!, LocalDate.now().minusDays(120), LocalDate.now().minusDays(115)))
+        val reserva79 = reservaRepository.save(Reserva(marina, libro54.id!!, LocalDate.now().minusDays(108), LocalDate.now().minusDays(103)))
+        val reserva80 = reservaRepository.save(Reserva(ricardo, libro55.id!!, LocalDate.now().minusDays(96), LocalDate.now().minusDays(91)))
+        val reserva81 = reservaRepository.save(Reserva(lucia, libro56.id!!, LocalDate.now().minusDays(84), LocalDate.now().minusDays(79)))
+        val reserva82 = reservaRepository.save(Reserva(mateo, libro57.id!!, LocalDate.now().minusDays(72), LocalDate.now().minusDays(67)))
+        val reserva83 = reservaRepository.save(Reserva(valentina, libro58.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55)))
+        val reserva84 = reservaRepository.save(Reserva(jorge, libro18.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
+        val reserva85 = reservaRepository.save(Reserva(diego, libro81.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
+
+        // ----------------------- RESEÑAS -----------------------
+        println("Agregando reseñas y recalculando ratings...")
+
+        reserva13.agregarResenia(Resenia(5.0, "Una construcción de mundo inigualable. La mezcla de política, religión y ecología en Arrakis es fascinante. Un poco denso al principio, pero vale la pena cada página.", LocalDate.now().minusDays(10), valentina))
+        reserva3.agregarResenia(Resenia(5.0, "Es aterrador cómo Orwell predijo tantas dinámicas de vigilancia actuales. La sensación de asfixia y desesperanza está increíblemente lograda. Imprescindible.", LocalDate.now().minusMonths(1), laura))
+        reserva7.agregarResenia(Resenia(5.0, "Este libro me cambió la forma de ver hasta un picaporte. Don Norman explica por qué la culpa no es del usuario, sino de un mal diseño. Es la biblia de la usabilidad.", LocalDate.of(2025, 12, 20), pablo))
+        reserva14.agregarResenia(Resenia(4.0, "Meursault es un personaje que genera un rechazo fascinante. La prosa de Camus es directa y fría, perfecta para transmitir el sentimiento de absurdo ante la vida.", LocalDate.now().minusWeeks(2), jorge))
+        reserva6.agregarResenia(Resenia(5.0, "La tensión entre Elizabeth y Darcy es magistral. Austen no solo escribe romance, hace una crítica social agudísima con un humor muy fino para su época.", LocalDate.now().minusDays(3), sofia))
+        reserva16.agregarResenia(Resenia(5.0, "Lo leo y releo. Es la base de la novela moderna. Esta edición en particular tiene un valor histórico que como coleccionista aprecio muchísimo.", LocalDate.now().minusYears(1), ana))
+        reserva15.agregarResenia(Resenia(4.0, "Es uno de los relatos más perturbadores que leí. AM es la inteligencia artificial más cruel de la literatura. Corto, pero te deja pensando días.", LocalDate.now().minusDays(5), diego))
+        reserva24.agregarResenia(Resenia(1.0, "Booooo propaganda comunista", LocalDate.now().minusYears(2).plusDays(1), ricardo))
+        reserva25.agregarResenia(Resenia(5.0, "El libro mas caro, 25k + $1500k en sesiones de terapia para recuperarme lol", LocalDate.now().minusYears(2).plusDays(1), lucia))
+        reserva30.agregarResenia(Resenia(5.0, "El inicio perfecto de esta serie única. Nisio Isin tiene una forma única de escribir diálogos que te atrapan. Hitagi es un personaje increíble.", LocalDate.now().minusDays(39), ana))
+        reserva31.agregarResenia(Resenia(5.0, "La segunda parte mejora aún más. El desarrollo de Mayoi y el humor absurdo están en su punto. No puedo parar de leer.", LocalDate.now().minusDays(32), laura))
+        reserva32.agregarResenia(Resenia(4.5, "Nadeko y Suruga son fascinantes. Cada arco aporta algo nuevo y profundiza en la mitología de los oddities. Simplemente brillante.", LocalDate.now().minusDays(25), carlos))
+        reserva33.agregarResenia(Resenia(5.0, "Kizumonogatari es el corazón de toda la serie. Ver cómo Araragi conoció a Shinobu me dio una nueva perspectiva de todo. Oscuro y hermoso.", LocalDate.now().minusDays(18), marcos))
+        reserva34.agregarResenia(Resenia(4.0, "Las hermanas Fire Sisters son geniales. Karen es pura energía. Aunque hay partes un poco raras, el desarrollo de personajes es top.", LocalDate.now().minusDays(11), sofia))
+        reserva35.agregarResenia(Resenia(4.5, "Tsukihi es tan misteriosa. El climax con Kagenui fue épico. Nisio sabe cómo mantener el suspenso hasta el final.", LocalDate.now().minusDays(4), pablo))
+        reserva37.agregarResenia(Resenia(5.0, "George R.R. Martin redefine la fantasía épica. Los Stark, los Lannister, el juego de poder... todo es perfecto. Me enganchó desde la primera página.", LocalDate.now().minusDays(94), marina))
+        reserva38.agregarResenia(Resenia(5.0, "La complejidad política aumenta exponencialmente. Tyrion se convierte en mi personaje favorito. La Batalla del Aguasnegras es épica.", LocalDate.now().minusDays(82), ricardo))
+        reserva39.agregarResenia(Resenia(5.0, "La Boda Roja me dejó en shock por días. GRRM no perdona a nadie. Es brutal, realista y adictivo. Obra maestra.", LocalDate.now().minusDays(70), lucia))
+        reserva40.agregarResenia(Resenia(4.0, "Un cambio de ritmo interesante. Brienne y Cersei tienen arcos fascinantes. Aunque extrañé a algunos POVs, sigue siendo genial.", LocalDate.now().minusDays(58), mateo))
+        reserva41.agregarResenia(Resenia(4.5, "El regreso de personajes que creía muertos. Jon en el Muro, Daenerys con sus dragones. Cada capítulo es oro puro.", LocalDate.now().minusDays(46), valentina))
+        reserva42.agregarResenia(Resenia(5.0, "Después de ASOIAF necesitaba más fantasía. Tolkien es el maestro original. El Hobbit es pura aventura y encanto.", LocalDate.now().minusDays(34), jorge))
+        reserva44.agregarResenia(Resenia(5.0, "Zaratustra es una montaña rusa filosófica. El concepto del superhombre me hizo replantear todo. Nietzsche es un genio provocador.", LocalDate.now().minusDays(49), ana))
+        reserva45.agregarResenia(Resenia(4.5, "La crítica a la moral cristiana es devastadora pero necesaria. Nietzsche te obliga a pensar por ti mismo. Duro pero transformador.", LocalDate.now().minusDays(42), laura))
+        reserva46.agregarResenia(Resenia(4.0, "Schopenhauer es pesimista pero honesto. La voluntad como esencia del mundo es una idea poderosa. Denso pero vale la pena.", LocalDate.now().minusDays(30), carlos))
+        reserva47.agregarResenia(Resenia(5.0, "El Tractatus es brillante en su concisión. Wittgenstein logra decir tanto con tan poco. Los límites del lenguaje son los límites de mi mundo.", LocalDate.now().minusDays(18), marcos))
+        reserva48.agregarResenia(Resenia(4.5, "Las Investigaciones marcan un giro radical. Los juegos de lenguaje cambiaron mi forma de entender la comunicación. Filosóficamente revolucionario.", LocalDate.now().minusDays(6), sofia))
+        reserva50.agregarResenia(Resenia(5.0, "Dostoievski penetra en la psicología humana como nadie. Raskolnikov es uno de los personajes más complejos de la literatura. Magistral.", LocalDate.now().minusDays(74), yuki))
+        reserva51.agregarResenia(Resenia(5.0, "Los Karamazov es la cumbre de Dostoievski. Fe, duda, parricidio, amor... todo está aquí. El Gran Inquisidor es una joya dentro de la joya.", LocalDate.now().minusDays(62), marina))
+        reserva52.agregarResenia(Resenia(4.5, "El Príncipe Myshkin encarna la bondad pura en un mundo corrupto. El resultado es trágico y hermoso. Dostoievski nunca decepciona.", LocalDate.now().minusDays(50), ricardo))
+        reserva53.agregarResenia(Resenia(5.0, "Kafka crea una sensación de absurdo y alienación inigualable. Gregor Samsa es todos nosotros. Breve pero devastador.", LocalDate.now().minusDays(38), lucia))
+        reserva54.agregarResenia(Resenia(4.5, "El Proceso es kafkiano en su máxima expresión. La burocracia como laberinto existencial. Josef K. es víctima de un sistema incomprensible.", LocalDate.now().minusDays(26), mateo))
+        reserva55.agregarResenia(Resenia(4.0, "El Castillo es enigmático hasta el final. K. busca algo que tal vez nunca existió. Kafka murió sin terminarlo, pero eso lo hace aún más kafkiano.", LocalDate.now().minusDays(14), valentina))
+        reserva57.agregarResenia(Resenia(5.0, "Alicia es fantasía pura y lógica absurda. Lewis Carroll juega con el lenguaje de forma magistral. Un clásico atemporal que nunca envejece.", LocalDate.now().minusDays(84), diego))
+        reserva58.agregarResenia(Resenia(5.0, "Joyce es desafiante pero gratificante. Ulises redefine lo que puede ser una novela. Cada lectura revela nuevas capas de significado.", LocalDate.now().minusDays(72), ana))
+        reserva59.agregarResenia(Resenia(4.5, "Moby Dick es épica y filosófica. Melville escribe sobre ballenas pero habla del alma humana. Ahab es obsesión personificada.", LocalDate.now().minusDays(60), laura))
+        reserva60.agregarResenia(Resenia(5.0, "Dorian Gray es oscuro y seductor. Wilde critica la superficialidad victoriana con una prosa brillante. El retrato como espejo del alma es genial.", LocalDate.now().minusDays(48), carlos))
+        reserva61.agregarResenia(Resenia(4.0, "Frankenstein es más que terror, es ciencia ficción filosófica. Mary Shelley plantea preguntas sobre la creación y la responsabilidad que siguen vigentes.", LocalDate.now().minusDays(36), marcos))
+        reserva62.agregarResenia(Resenia(4.5, "Drácula inventó el género. Stoker crea una atmósfera de terror que perdura. El formato epistolar añade realismo al horror.", LocalDate.now().minusDays(24), sofia))
+        reserva63.agregarResenia(Resenia(5.0, "Gatsby es la crítica definitiva al sueño americano. Fitzgerald escribe con una prosa lírica que duele. Jay Gatsby es trágico y hermoso.", LocalDate.now().minusDays(12), pablo))
+        reserva65.agregarResenia(Resenia(4.5, "Kara no Kyoukai es atmosférico y perturbador. Nasu crea un mundo de magia y misterio. Shiki es una protagonista fascinante.", LocalDate.now().minusDays(64), marina))
+        reserva66.agregarResenia(Resenia(4.0, "La segunda novela profundiza en los asesinatos. El estilo narrativo de Nasu es único, a veces confuso pero siempre intrigante.", LocalDate.now().minusDays(52), ricardo))
+        reserva67.agregarResenia(Resenia(4.5, "Oscuro y melancólico. La relación entre Shiki y Mikiya se desarrolla de forma hermosa y trágica.", LocalDate.now().minusDays(40), lucia))
+        reserva72.agregarResenia(Resenia(4.5, "El nacimiento de la tragedia es denso pero revelador. Nietzsche analiza Apolo y Dionisio de forma brillante. Fundamental para entender su filosofía.", LocalDate.now().minusDays(54), ana))
+        reserva73.agregarResenia(Resenia(5.0, "La genealogía es devastadora. Nietzsche desnuda los orígenes de la moral con una precisión quirúrgica. Incómodo pero necesario.", LocalDate.now().minusDays(42), laura))
+        reserva74.agregarResenia(Resenia(4.0, "El Anticristo es provocador hasta el extremo. No es para todos, pero la crítica es coherente con su filosofía. Nietzsche sin filtros.", LocalDate.now().minusDays(30), carlos))
+        reserva75.agregarResenia(Resenia(4.5, "Schopenhauer y su dialéctica erística son herramientas para entender debates. Cínico pero práctico. Te enseña a ganar discusiones.", LocalDate.now().minusDays(18), marcos))
+        reserva76.agregarResenia(Resenia(4.0, "Parerga y Paralipómena es un cajón de sastre filosófico. Algunos ensayos brillan, otros son más densos. Schopenhauer en estado puro.", LocalDate.now().minusDays(6), sofia))
+        reserva78.agregarResenia(Resenia(5.0, "Ficciones es la cumbre de Borges. Cada cuento es un universo. Tlön, Uqbar, Orbis Tertius me voló la cabeza. Genio absoluto.", LocalDate.now().minusDays(114), yuki))
+        reserva79.agregarResenia(Resenia(5.0, "El Aleph es pura magia borgiana. El cuento titular es una experiencia metafísica. Borges juega con el infinito y lo hace parecer simple.", LocalDate.now().minusDays(102), marina))
+        reserva80.agregarResenia(Resenia(4.5, "El libro de arena mantiene la calidad. Borges más maduro pero igualmente genial. Los espejos y laberintos nunca pasan de moda.", LocalDate.now().minusDays(90), ricardo))
+        reserva81.agregarResenia(Resenia(4.0, "Historia universal de la infamia muestra a un Borges más joven. No tan refinado como Ficciones pero ya se ve el talento.", LocalDate.now().minusDays(78), lucia))
+        reserva82.agregarResenia(Resenia(4.5, "El informe de Brodie es Borges haciendo realismo a su manera. Menos metafísica pero igual de profundo. Cuentos que parecen simples pero no lo son.", LocalDate.now().minusDays(66), mateo))
+        reserva83.agregarResenia(Resenia(5.0, "Borges oral me permite escuchar su voz. Las conferencias son lúcidas y llenas de erudición. Como tener una charla con el maestro.", LocalDate.now().minusDays(54), valentina))
+        reserva84.agregarResenia(Resenia(5.0, "Esta edición de Ficciones es una joya de coleccionista. Borges es atemporal y esta edición le hace justicia.", LocalDate.now().minusDays(42), jorge))
+
+        reservaRepository.saveAll(listOf(
+            reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15,
+            reserva24, reserva25, reserva26, reserva28,
+            reserva30, reserva31, reserva32, reserva33, reserva34, reserva35,
+            reserva37, reserva38, reserva39, reserva40, reserva41, reserva42,
+            reserva44, reserva45, reserva46, reserva47, reserva48,
+            reserva50, reserva51, reserva52, reserva53, reserva54, reserva55,
+            reserva57, reserva58, reserva59, reserva60, reserva61, reserva62, reserva63,
+            reserva65, reserva66, reserva67,
+            reserva72, reserva73, reserva74, reserva75, reserva76,
+            reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84
+        ))
+
+        val librosConResenias = listOf(
+            libro1, libro2, libro6, libro14, libro10, libro20, libro27, libro31, libro32,
+            libro41, libro42, libro43, libro44, libro45, libro70, libro71, libro78, libro79,
+            libro21, libro22, libro59, libro60, libro61, libro65, libro66, libro67, libro80,
+            libro81, libro82, libro84, libro85, libro86, libro89, libro46, libro47, libro48,
+            libro72, libro73, libro74, libro75, libro76, libro53, libro54, libro55, libro56,
+            libro57, libro58, libro18
+        ).distinct()
+
+        val todasLasReservas = listOf(
+            reserva1, reserva2, reserva3, reserva4, reserva5, reserva6, reserva7, reserva8, reserva9, reserva10,
+            reserva11, reserva12, reserva13, reserva14, reserva15, reserva16, reserva17, reserva18, reserva19, reserva20,
+            reserva21, reserva22, reserva23, reserva24, reserva25, reserva26, reserva27, reserva28, reserva29, reserva30,
+            reserva31, reserva32, reserva33, reserva34, reserva35, reserva36, reserva37, reserva38, reserva39, reserva40,
+            reserva41, reserva42, reserva43, reserva44, reserva45, reserva46, reserva47, reserva48, reserva49, reserva50,
+            reserva51, reserva52, reserva53, reserva54, reserva55, reserva56, reserva57, reserva58, reserva59, reserva60,
+            reserva61, reserva62, reserva63, reserva64, reserva65, reserva66, reserva67, reserva68, reserva69, reserva70,
+            reserva71, reserva72, reserva73, reserva74, reserva75, reserva76, reserva77, reserva78, reserva79, reserva80,
+            reserva81, reserva82, reserva83, reserva84, reserva85
+        )
+
+        librosConResenias.forEach { libro ->
+            val reservasDeEsteLibro = todasLasReservas.filter { it.libroId == libro.id }
+
+            libro.cantidadDeReservas = reservasDeEsteLibro.size
+
+            val ratings = reservasDeEsteLibro.mapNotNull { it.resenia?.rating }
+
+            libro.ratingPromedio = if (ratings.isEmpty()) null else ratings.average()
+        }
 
         libroRepository.saveAll(libros)
 

@@ -1,22 +1,37 @@
 package ar.edu.unsam.phm.domain
 
 import ar.edu.unsam.phm.exception.BusinessException
-import org.bson.types.ObjectId
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import org.springframework.data.annotation.Id
-import org.springframework.data.mongodb.core.mapping.Document
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToOne
+import org.bson.types.ObjectId
 
-
-@Document(collection = "reservas")
+@Entity
 class Reserva(
-    var lectorId: Long,
+    @ManyToOne(fetch = FetchType.LAZY)
+    var lector: Usuario,
 
+    @Column(nullable = false)
+    val libroId: ObjectId,
+
+    @Column(nullable=false)
     val fechaDesde: LocalDate,
+
+    @Column(nullable=false)
     val fechaHasta: LocalDate,
 
+    @OneToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])
     var resenia: Resenia? = null,
 
+    @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
 ){
     init {
@@ -25,39 +40,59 @@ class Reserva(
         }
     }
 
+    fun diasDeReserva(): Int {
+        return ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
+    }
+
     @Id
-    open var id: ObjectId? = null
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null
 
-    fun diasDeReserva(): Int = ChronoUnit.DAYS.between(fechaDesde, fechaHasta).toInt() + 1
-
-    fun calcularBibliokarmas(libro: Libro, lector: Usuario): Int {
+    fun calcularBibliokarmas(libro: Libro): Int {
         val puntosPorDias = diasDeReserva() * 5
+
         val plusDeLibro = libro.calcularPlus(lector)
+
         return puntosPorDias + plusDeLibro
     }
 
-    fun fechasPasadas() : Boolean = fechaDesde.isBefore(LocalDate.now())
+    fun fechasPasadas() : Boolean {
+        return fechaDesde.isBefore(LocalDate.now())
+    }
 
-    fun seSuperponeConRango(desde: LocalDate, hasta: LocalDate): Boolean = !(fechaHasta.isBefore(desde) || fechaDesde.isAfter(hasta))
+    fun seSuperponeConRango(desde: LocalDate, hasta: LocalDate): Boolean {
+        return !(fechaHasta.isBefore(desde) || fechaDesde.isAfter(hasta))
+    }
 
-    fun diasRestantes():Int = ChronoUnit.DAYS.between(LocalDate.now(), fechaHasta).toInt()
+    fun diasRestantes():Int{
+        return ChronoUnit.DAYS.between(LocalDate.now(), fechaHasta).toInt()
+    }
 
-    fun estaProximaAVencer(): Boolean = diasRestantes() in 0..2
+    fun estaProximaAVencer(): Boolean{
+        val dias = diasRestantes()
+        return dias in 0..2
+    }
 
     fun estaActiva(): Boolean {
         val hoy = LocalDate.now()
         return !hoy.isBefore(fechaDesde) && !hoy.isAfter(fechaHasta)
     }
 
-    fun estaVencida(): Boolean = LocalDate.now().isAfter(fechaHasta)
+    fun estaVencida(): Boolean {
+        return LocalDate.now().isAfter(fechaHasta)
+    }
 
-    fun esFutura(): Boolean = !estaActiva() && !estaVencida()
+    fun esFutura(): Boolean {
+        return !estaActiva() && !estaVencida()
+    }
 
     fun agregarResenia(resenia: Resenia) {
         if (this.resenia != null) throw BusinessException("Esta reserva ya tiene una reseña")
         if (!estaVencida()) throw BusinessException("Solo podés reseñar un libro ya devuelto")
-        if (resenia.texto.isBlank()) throw BusinessException("La reseña debe contener texto")
-
-        this.resenia = resenia
+        if (resenia.texto.isBlank()) throw BusinessException("La reseña no puede estar vacía")
+        if (resenia.rating < 0 || resenia.rating > 5) throw BusinessException("El puntaje debe estar entre 0 y 5")
+        this.resenia = resenia.apply {
+            this.calculatedUsuarioNombre = this.autor.nombre // Precalcula el nombre del autor para evitar un n+1
+        }
     }
 }

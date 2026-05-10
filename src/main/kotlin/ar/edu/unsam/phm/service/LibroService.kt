@@ -9,6 +9,7 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
@@ -26,26 +27,24 @@ class LibroService {
     private lateinit var libroRepository: LibroRepository
     @Autowired
     private lateinit var usuarioService: UsuarioService
-
+    @Autowired
+    private lateinit var reservaRepository: ReservaRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun obtenerActivoPorId(id: String): Libro {
-        val objectId = ObjectId(id)
-
-        return libroRepository.findByIdAndActivoTrue(objectId)
+    fun obtenerActivoPorId(id: ObjectId): Libro = libroRepository.findByIdAndActivoTrue(id)
             .orElseThrow { ElementDoesNotExistException("Libro $id no encontrado") }
-    }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    fun obtenerLibroParaEdicion(id: String, userId: Long): Libro {
+    fun obtenerLibroParaEdicion(id: ObjectId, userId: Long): Libro {
         val libro = obtenerActivoPorId(id)
 
         if (libro.duenioId != userId) throw BusinessException("No tenés permisos para editar este libro")
 
         return libro
     }
+
+    fun obtenerLibroPorReservaId(reservaId: Long) = libroRepository.findLibroByReservaId(reservaId)
+        .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -276,13 +275,12 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional(rollbackOn = [Exception::class])
-    fun eliminarLibro(idLibro: String) {
+    fun eliminarLibro(libroId: ObjectId) {
+        val libro = obtenerActivoPorId(libroId)
 
-        val libro = obtenerActivoPorId(idLibro)
+        if (!estaDisponibleHoy(libroId)) throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
 
-        if (!libro.estaDisponibleHoy()) throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
-
-        if (libro.tieneReservasFuturas()) throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
+        if (tieneReservasFuturas(libroId)) throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
 
         libro.activo = false
 
@@ -290,4 +288,15 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    private fun estaDisponibleHoy(libroId: ObjectId): Boolean {
+
+        val hoy = LocalDate.now()
+
+        val reservas = reservaRepository.findByLibroId(libroId)
+
+        return reservas.none { it.seSuperponeConRango(hoy, hoy) }
+    }
+
+    private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.findByLibroId(libroId).any { it.esFutura() }
 }

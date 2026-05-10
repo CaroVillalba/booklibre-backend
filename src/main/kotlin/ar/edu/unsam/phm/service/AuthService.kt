@@ -51,7 +51,7 @@ class AuthService : UserDetailsService {
                 "",
                 userDto.tipoUsuario,
                 fotoPerfil = null,
-                _password = userDto.password
+                password = userDto.password
             )
         )
     }

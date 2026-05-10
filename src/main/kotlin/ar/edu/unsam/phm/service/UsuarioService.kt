@@ -28,7 +28,6 @@ class UsuarioService {
     @Autowired
     lateinit var analyticsRepository: AnalyticsRepository
 
-
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario
 
@@ -66,8 +65,6 @@ class UsuarioService {
         if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
     }
 
-
-    //TODO: VER bien donde se usa
     fun getUsuarios(): List<Usuario> {
         return usuarioRepository.findAll().toList()
     }
@@ -88,7 +85,6 @@ class UsuarioService {
         val usuarioActualizado = UsuarioMapper.toUpdateEntity(usuarioExistente,dto)
         val usuarioGuardado = usuarioRepository.save(usuarioActualizado)
         return UsuarioMapper.toDTO(usuarioGuardado)
-
     }
 
     fun getPerfilUsuario(id: Long): PerfilUsuarioDTO {

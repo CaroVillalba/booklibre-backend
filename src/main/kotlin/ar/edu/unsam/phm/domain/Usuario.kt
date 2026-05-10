@@ -10,10 +10,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Entity
 import jakarta.validation.constraints.NotNull
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.authority.SimpleGrantedAuthority
-import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import java.time.LocalDate
@@ -61,43 +58,40 @@ class Usuario(
     @Column(nullable=false)
     val fechaRegistro: LocalDate = LocalDate.now(),
 
-    @Transient var _password: String
+    @Column(nullable = false)
+    var password: String
 ){
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
 
-    @Column(nullable=false)
-    lateinit var password: String
-
     init {
-        changePassword(this._password)
+        changePassword(password)
     }
 
-    fun changePassword(_password: String) {
-        this.password = getDefaultEncoder().encode(_password)
+    fun changePassword(password: String) {
+        this.password = getDefaultEncoder().encode(password)
     }
 
     private fun getDefaultEncoder(): PasswordEncoder {
         return BCryptPasswordEncoder()
     }
 
-    fun validarCredenciales(_newPass: String) {
-        val contraseniaIngresada = getDefaultEncoder().encode(_newPass)
-
-        if (!getDefaultEncoder().matches(_newPass, this.password))
+    fun validarCredenciales(newPassword: String) {
+        if (!getDefaultEncoder().matches(newPassword, this.password))
             throw InvalidCredentialsException("Credenciales Invalidas")
     }
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
-        val nuevaReserva = Reserva(id!!, desde, hasta)
+        val nuevaReserva = Reserva(this, libro.id!!, desde, hasta)
 
-        val puntos = nuevaReserva.calcularBibliokarmas(libro, this)
+        libro.cantidadDeReservas++
+
+        val puntos = nuevaReserva.calcularBibliokarmas(libro)
 
         nuevaReserva.bibliokarmasCalculados = puntos
-        libro.agregarReserva(nuevaReserva)
 
-        this.sumarBibliokarmas(puntos)
+        sumarBibliokarmas(puntos)
 
         return nuevaReserva
     }
