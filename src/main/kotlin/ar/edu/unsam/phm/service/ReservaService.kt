@@ -9,6 +9,8 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.repository.ReservaRepository
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -102,13 +104,14 @@ class ReservaService(
             totalPages = paginaReservas.totalPages
         )
     }
+    */
 
-    fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {
+    fun obtenerReseñasPaginadasPorId(id: ObjectId, pageNumber: Int, pageSize: Int): Page<Resenia> {
         val page = PageRequest.of(pageNumber, pageSize)
         val pageResenia = reservaRepository.findReseniaByLibroId(id, page)
         return pageResenia
     }
-     */
+
 
     private fun recalcularRatingPromedio(libroId: ObjectId) {
         val libro = libroService.obtenerActivoPorId(libroId)

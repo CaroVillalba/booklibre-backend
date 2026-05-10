@@ -16,7 +16,7 @@ import java.util.Optional
 @Repository
 interface ReservaRepository : JpaRepository<Reserva, Long> {
     fun findByLibroId(libroId: ObjectId): List<Reserva>
-/*
+
     @Query("""
         SELECT r.resenia
         FROM Reserva r
@@ -27,18 +27,20 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     @EntityGraph(attributePaths = ["libro", "libro.reservas"])
     fun findByLectorId(lectorId: Long): List<Reserva>
 
-    fun findByLibroDuenioId(duenioId: Long): List<Reserva>
+    //fun findByLibroDuenioId(duenioId: Long): List<Reserva>
     fun countByLectorId(lectorId: Long): Long
-    fun countByLibroDuenioId(duenioId: Long): Long
+    //fun countByLibroDuenioId(duenioId: Long): Long
 
     fun existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
-        libroId: Long,
+        libroId: ObjectId,
         hasta: LocalDate,
         desde: LocalDate
     ): Boolean
 
 
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
+
+    /*
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 
@@ -52,8 +54,9 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
+     */
 
-
+    /*
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 
@@ -67,7 +70,7 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
-
+    */
 
     @Query("""
     SELECT r.libroId, COUNT(r)
@@ -77,6 +80,7 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
 """)
     fun countReservasTotales(ids: List<Long>): List<Array<Any>>
 
+    /*
     @Query("""
     SELECT r FROM Reserva r
     JOIN FETCH r.lector
@@ -86,5 +90,5 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     WHERE r.id = :reservaId
 """)
     fun findByIdWithLibroAndReservas(reservaId: Long): Optional<Reserva>
- */
+    */
 }

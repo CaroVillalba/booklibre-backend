@@ -7,6 +7,7 @@ import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.mapper.ReseniaMapper
 //import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.LogService
@@ -89,13 +90,13 @@ class LibroController {
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
-    /*
+
     @GetMapping("/{id}/resenias/{pageNumber}")
-    fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
+    fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
-        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
+        return ResponseEntity.ok(ReseniaMapper.toPageDTO(resenias) )
     }
-     */
+
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
 
     //Obtención del Libro por ID para edición
