@@ -61,35 +61,17 @@ abstract class Libro (
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
     open var duenioId: Long? = null,
+    open var cantidadDeReservas: Int = 0,
     open var activo: Boolean = true,
 ){
     @Id
     open var id: ObjectId? = null
 
-    open var reservas: MutableList<Reserva> = mutableListOf()
-
     open var fechaAgregado: LocalDate = LocalDate.now()
 
     open var ratingPromedio: Double? = null
 
-    fun agregarReserva(reserva: Reserva) = reservas.add(reserva)
-
-    fun estaDisponibleHoy(): Boolean {
-        val hoy = LocalDate.now()
-        return reservas.none { it.seSuperponeConRango(hoy, hoy) }
-    }
-
-    fun tieneReservasFuturas(): Boolean = reservas.any { it.esFutura() }
-
     abstract fun calcularPlus(usuario: Usuario): Int
-
-    fun resenias(): List<Resenia> = reservas.filter { it.resenia != null }.mapNotNull { it.resenia }
-
-    // Método para recalcular el rating promedio basado en las reseñas
-    fun recalcularRatingPromedio() {
-        val ratings = resenias().map { it.rating }
-        ratingPromedio = if (ratings.isEmpty()) null else ratings.average()
-    }
 
     fun validar() {
         if (titulo.isBlank()) throw BusinessException("El título es obligatorio")
@@ -144,7 +126,7 @@ class LibroConDedicatoria(
     duenioId: Long? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
-        return 200 + (10 * reservas.size)
+        return 200 + (10 * cantidadDeReservas)
     }
 }
 

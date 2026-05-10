@@ -1,8 +1,6 @@
 package ar.edu.unsam.phm.dto
 
-import ar.edu.unsam.phm.domain.Resenia
-
-data class ReseñaDTO(
+data class ReseniaDTO(
     val rating: Double,
     val texto: String,
     val fecha: String,       // ISO string

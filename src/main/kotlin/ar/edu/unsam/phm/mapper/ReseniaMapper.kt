@@ -1,10 +1,5 @@
 package ar.edu.unsam.phm.mapper
 
-import ar.edu.unsam.phm.domain.Resenia
-import ar.edu.unsam.phm.dto.ReseniaPageDTO
-import ar.edu.unsam.phm.dto.ReseñaDTO
-import org.springframework.data.domain.Page
-
 /*
 object ReseñaMapper {
     fun toDTO(resenia: Resenia): ReseñaDTO = ReseñaDTO(

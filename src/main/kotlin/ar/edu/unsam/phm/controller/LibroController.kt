@@ -13,6 +13,7 @@ import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
@@ -53,7 +54,7 @@ class LibroController {
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
-        @PathVariable id: String,
+        @PathVariable id: ObjectId,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
         @RequestParam userId: Long
@@ -64,7 +65,7 @@ class LibroController {
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
 
-        val reservasTotales = libro.reservas.size
+        val reservasTotales = libro.cantidadDeReservas
 
         val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
             libro,
@@ -93,7 +94,7 @@ class LibroController {
 
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
-        @PathVariable id: String,
+        @PathVariable id: ObjectId,
         @RequestParam userId: Long
     ): LibroFormDTO {
         val libro = libroService.obtenerLibroParaEdicion(id, userId)
@@ -115,7 +116,7 @@ class LibroController {
 
     @PatchMapping("/{id}")
     fun actualizar(
-        @PathVariable id: String,
+        @PathVariable id: ObjectId,
         @RequestBody jsonActualizacion: String
     ) {
         val libroExistente = libroService.obtenerActivoPorId(id)
@@ -128,7 +129,7 @@ class LibroController {
     //Eliminación del Libro
 
     @DeleteMapping("/{id}")
-    fun eliminarLibro(@PathVariable id: String) : ResponseEntity<Void>{
+    fun eliminarLibro(@PathVariable id: ObjectId) : ResponseEntity<Void>{
         libroService.eliminarLibro(id)
         return ResponseEntity.noContent().build()
     }
