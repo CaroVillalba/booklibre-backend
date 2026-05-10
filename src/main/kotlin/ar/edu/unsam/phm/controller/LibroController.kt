@@ -64,6 +64,7 @@ class LibroController {
     ): LibroDTO {
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
+        val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
 
         //Dataminer de clicks
         logService.logDetalleLibroClick(lector, libro)
@@ -82,18 +83,19 @@ class LibroController {
         )
 
         return LibroMapper.toDTO(libro).copy(
-            bibliokarma = bibliokarmaCalculado
+            bibliokarma = bibliokarmaCalculado,
+            duenioNombre = duenio.nombre
         )
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
-/*
+    /*
     @GetMapping("/{id}/resenias/{pageNumber}")
     fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
         return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
     }
- */
+     */
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
 
     //Obtención del Libro por ID para edición

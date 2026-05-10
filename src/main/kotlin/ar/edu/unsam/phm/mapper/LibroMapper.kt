@@ -12,8 +12,6 @@ object LibroMapper {
     fun toDTO(
         libro: Libro
     ): LibroDTO {
-        val duenio = libro.duenioId?.let { usuarioRepository.findById(it).orElse(null) }
-
         return LibroDTO(
             libro.id,
             libro.imgUrl,
@@ -30,7 +28,7 @@ object LibroMapper {
             libro.fechaPublicacion,
             libro.estado.name,
             libro.duenioId,
-            duenio?.nombre ?: "Sin dueño",
+            duenioNombre = "",
             bibliokarma = 0
         )
     }
