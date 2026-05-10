@@ -54,7 +54,6 @@ class SecurityConfig {
                 it.requestMatchers(HttpMethod.POST, "/v1/reservas/*/resenia")
                     .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
-                // Todo lo demás requiere estar logueado
                 it.anyRequest().authenticated()
             }
             .sessionManagement {
