@@ -4,9 +4,11 @@ import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.repository.LibroRepository
 //import ar.edu.unsam.phm.mapper.PrestamoMapper
 //import ar.edu.unsam.phm.mapper.ReservaMapper
 import ar.edu.unsam.phm.repository.ReservaRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
@@ -15,13 +17,17 @@ import java.time.LocalDate
 @Service
 class ReservaService(
     private val reservaRepository: ReservaRepository,
-    private val usuarioService: UsuarioService,
-    private val libroService: LibroService,
+    private val usuarioRepository: UsuarioRepository,
+    private val libroRepository: LibroRepository,
 ) {
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioService.getUsuarioPorId(dto.idLector)
-        val libro = libroService.obtenerActivoPorId(dto.idLibro)
+        val lector = usuarioRepository.findById(dto.idLector)
+            .orElseThrow() { ElementDoesNotExistException("Usuario ${dto.idLector} no encontrado") }
+
+        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
+            .orElseThrow() { ElementDoesNotExistException("Libro ${dto.idLibro} no encontrado") }
+
 
         if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
 
@@ -39,17 +45,19 @@ class ReservaService(
 
         reservaRepository.save(reserva)
 
-        libroService.actualizarLibro(libro)
+        libroRepository.save(libro)
     }
 
     @Transactional
     fun agregarResenia(reservaId: Long, rating: Double, texto: String, autorId: Long) {
-        val libro = libroService.obtenerLibroPorReservaId(reservaId)
+        val libro = libroRepository.findLibroByReservaId(reservaId)
+            .orElseThrow() { ElementDoesNotExistException("Libro para reserva $reservaId no encontrado") }
 
         val reserva = reservaRepository.findById(reservaId)
             .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
-        val autor = usuarioService.getUsuarioPorId(autorId)
+        val autor = usuarioRepository.findById(autorId)
+            .orElseThrow()
 
         //El id también sacar del jwt --- sale del header en controller
         if (reserva.lector.id != autorId)
@@ -66,7 +74,7 @@ class ReservaService(
 
         recalcularRatingPromedio(libro.id!!)
 
-        libroService.actualizarLibro(libro)
+        libroRepository.save(libro)
     }
 
     /*
@@ -111,7 +119,8 @@ class ReservaService(
      */
 
     private fun recalcularRatingPromedio(libroId: ObjectId) {
-        val libro = libroService.obtenerActivoPorId(libroId)
+        val libro = libroRepository.findByIdAndActivoTrue(libroId)
+            .orElseThrow() { ElementDoesNotExistException("Libro $libroId no encontrado") }
 
         val ratings = reservaRepository
             .findByLibroId(libroId)
@@ -121,6 +130,6 @@ class ReservaService(
             if (ratings.isEmpty()) null
             else ratings.average()
 
-        libroService.actualizarLibro(libro)
+        libroRepository.save(libro)
     }
 }
