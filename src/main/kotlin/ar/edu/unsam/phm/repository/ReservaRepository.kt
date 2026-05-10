@@ -16,6 +16,15 @@ import java.util.Optional
 @Repository
 interface ReservaRepository : JpaRepository<Reserva, Long> {
     fun findByLibroId(libroId: ObjectId): List<Reserva>
+
+    @Query("""
+        SELECT r
+        FROM Reserva r
+        WHERE :hoy BETWEEN r.fechaDesde AND r.fechaHasta
+    """)
+    fun findByFechaDesdeAndFechaHasta(
+        @Param("hoy") hoy: LocalDate
+    ): List<Reserva>
 /*
     @Query("""
         SELECT r.resenia
@@ -37,7 +46,6 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         desde: LocalDate
     ): Boolean
 
-
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
@@ -53,7 +61,6 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         pageable: Pageable
     ): Page<Reserva>
 
-
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 
@@ -67,7 +74,6 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
-
 
     @Query("""
     SELECT r.libroId, COUNT(r)

@@ -18,7 +18,7 @@ spring:
     open-in-view: false
     show-sql: true
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     properties:
       hibernate:
         format_sql: true
@@ -26,6 +26,7 @@ spring:
   data:
     mongodb:
       uri: mongodb://0.0.0.0:27017/phm
+      auto-index-creation: true
 
 # Para activar el Trace
 logging:

@@ -37,7 +37,6 @@ class UsuarioController() {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }
 
-    /*
     @GetMapping("/{id}/libros")
     fun getLibrosDeDuenioPaginados(
         @PathVariable id: Long,
@@ -51,5 +50,4 @@ class UsuarioController() {
             libroService.getLibrosDeDuenioPaginados(id, page, size, sortBy, direction, estado)
         )
     }
-     */
 }

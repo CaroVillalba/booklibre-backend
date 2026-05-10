@@ -43,7 +43,7 @@ class LibroService {
         return libro
     }
 
-    fun obtenerLibroPorReservaId(reservaId: Long) = libroRepository.findLibroByReservaId(reservaId)
+    fun obtenerLibroPorReservaId(reservaId: Long): Libro = libroRepository.findLibroByReservaId(reservaId)
         .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -123,23 +123,25 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/*
+
     fun getLibrosDeDuenioPaginados(
-        usuarioId: String,
+        usuarioId: Long,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
-
         usuarioService.getUsuarioPorId(usuarioId)
         val hoy = LocalDate.now()
+
+        val reservasHoy = reservaRepository.findByFechaDesdeAndFechaHasta(hoy)
+        val idsReservados = reservasHoy.map { it.libroId }
 
         return when (estado.uppercase()) {
             "DISPONIBLE" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                hoy = hoy,
+                idsFiltro = idsReservados,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -150,7 +152,7 @@ class LibroService {
 
             "PRESTADO" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                hoy = hoy,
+                idsFiltro = idsReservados,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -167,7 +169,7 @@ class LibroService {
                 )
 
                 val librosPage =
-                    libroRepository.findTodosConDisponibilidadByDuenioId(usuarioId, hoy, pageable)
+                    libroRepository.findTodosByDuenioId(usuarioId, pageable)
 
                 toPageDTO(
                     librosPage.map { row ->
@@ -177,7 +179,7 @@ class LibroService {
                             imgUrl = row.imgUrl,
                             autor = row.autor,
                             genero = row.genero,
-                            disponible = row.disponible,
+                            disponible = !idsReservados.contains(row.id),
                             fechaAgregado = row.fechaAgregado,
                         )
                     }
@@ -188,27 +190,24 @@ class LibroService {
 
     private fun getPageLibrosPorEstado(
         usuarioId: Long,
-        hoy: LocalDate,
+        idsFiltro: List<ObjectId>,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         disponible: Boolean,
-        query: (Long, LocalDate, Pageable) -> Page<Libro>
+        query: (Long, List<ObjectId>, Pageable) -> Page<Libro>
     ): PageDTO<LibroUsuarioDTO> {
-
         val pageable = PageRequest.of(
             page,
             size,
             buildSortParaLibro(sortBy, direction)
         )
 
-        val librosPage = query(usuarioId, hoy, pageable)
+        val librosPage = query(usuarioId, idsFiltro, pageable)
 
         return toPageDTO(
-            librosPage.map { libro ->
-                libro.toLibroUsuarioDTO(disponible)
-            }
+            librosPage.map { it.toLibroUsuarioDTO(disponible) }
         )
     }
 
@@ -220,7 +219,7 @@ class LibroService {
             titulo = this.titulo,
             imgUrl = this.imgUrl,
             autor = this.autor,
-            genero = this.genero!!,
+            genero = this.genero,
             disponible = disponible,
             fechaAgregado = this.fechaAgregado,
         )
@@ -251,7 +250,10 @@ class LibroService {
             else -> "fechaAgregado"
         }
 
-        return Sort.by(sortDirection, property)
+        return Sort.by(
+            Sort.Order(sortDirection, property),
+            Sort.Order(Sort.Direction.ASC, "_id")
+        )
     }
 
     private fun buildSortParaProjection(sortBy: String, direction: String): Sort {
@@ -268,9 +270,11 @@ class LibroService {
             else -> "fechaAgregado"
         }
 
-        return Sort.by(sortDirection, property)
+        return Sort.by(
+            Sort.Order(sortDirection, property),
+            Sort.Order(Sort.Direction.ASC, "_id")
+        )
     }
- */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
