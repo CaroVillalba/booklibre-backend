@@ -9,6 +9,7 @@ import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 //import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.LogService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
@@ -32,6 +33,8 @@ class LibroController {
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var objectMapper: ObjectMapper
+    @Autowired
+    private lateinit var logService: LogService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
@@ -60,6 +63,9 @@ class LibroController {
     ): LibroDTO {
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
+
+        //Dataminer de clicks
+        logService.logDetalleLibroClick(lector, libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
