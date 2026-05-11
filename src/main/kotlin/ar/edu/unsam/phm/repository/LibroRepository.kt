@@ -22,6 +22,10 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     @Query("{ 'reservas.id' : ?0} ")
     fun findLibroByReservaId(reservaId : Long): Optional<Libro>
 
+    fun countByDuenioIdAndActivoTrueAndIdNotIn(duenioId: Long, idsReservados: List<ObjectId>): Long
+
+    fun countByDuenioIdAndActivoTrueAndIdIn(duenioId: Long, idsReservados: List<ObjectId>): Long
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /*

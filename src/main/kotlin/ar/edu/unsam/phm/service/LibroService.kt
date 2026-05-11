@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import kotlin.math.ceil
 
 @Service
 class LibroService {
@@ -162,28 +163,47 @@ class LibroService {
             )
 
             else -> {
-                val pageable = PageRequest.of(
-                    page,
-                    size,
-                    buildSortParaProjection(sortBy, direction)
-                )
+                if (sortBy.lowercase() == "disponibilidad") {
+                    val totalDisponibles = libroRepository.countByDuenioIdAndActivoTrueAndIdNotIn(usuarioId, idsReservados)
+                    val totalPrestados = libroRepository.countByDuenioIdAndActivoTrueAndIdIn(usuarioId, idsReservados)
 
-                val librosPage =
-                    libroRepository.findTodosByDuenioId(usuarioId, pageable)
+                    if (direction.equals("desc", ignoreCase = true)) {
 
-                toPageDTO(
-                    librosPage.map { row ->
-                        LibroUsuarioDTO(
-                            id = row.id,
-                            titulo = row.titulo,
-                            imgUrl = row.imgUrl,
-                            autor = row.autor,
-                            genero = row.genero,
-                            disponible = !idsReservados.contains(row.id),
-                            fechaAgregado = row.fechaAgregado,
+                        buildMergedPage(
+                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            totalFirst = totalDisponibles,
+                            totalSecond = totalPrestados,
+                            firstQuery = libroRepository::findDisponiblesByDuenioId,
+                            secondQuery = libroRepository::findPrestadosByDuenioId,
+                            firstDisponible = true,
+                            secondDisponible = false
+                        )
+                    } else {
+
+                        buildMergedPage(
+                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            totalFirst = totalPrestados,
+                            totalSecond = totalDisponibles,
+                            firstQuery = libroRepository::findPrestadosByDuenioId,
+                            secondQuery = libroRepository::findDisponiblesByDuenioId,
+                            firstDisponible = false,
+                            secondDisponible = true
                         )
                     }
-                )
+                } else {
+
+                    val pageable = PageRequest.of(
+                        page,
+                        size,
+                        buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
+                    )
+
+                    val librosPage = libroRepository.findTodosByDuenioId(usuarioId, pageable)
+
+                    toPageDTO(
+                        librosPage.map { it.toLibroUsuarioDTO(!idsReservados.contains(it.id)) }
+                    )
+                }
             }
         }
     }
@@ -211,6 +231,50 @@ class LibroService {
         )
     }
 
+    private fun buildMergedPage(
+        usuarioId: Long,
+        idsReservados: List<ObjectId>,
+        page: Int,
+        size: Int,
+        sortBy: String,
+        direction: String,
+        totalFirst: Long,
+        totalSecond: Long,
+        firstQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
+        secondQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
+        firstDisponible: Boolean,
+        secondDisponible: Boolean,
+    ): PageDTO<LibroUsuarioDTO> {
+        val offset = (page * size).toLong()
+        val results = mutableListOf<LibroUsuarioDTO>()
+        val sort = buildSortParaLibro(sortBy, direction)
+
+        val firstTake = maxOf(0L, minOf(size.toLong(), totalFirst - offset))
+        if (firstTake > 0) {
+            val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
+            firstQuery(usuarioId, idsReservados, firstPage).content
+                .take(firstTake.toInt())
+                .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
+        }
+
+        val remaining = size - results.size
+        if (remaining > 0) {
+            val secondOffset = maxOf(0L, offset - totalFirst)
+            val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
+            secondQuery(usuarioId, idsReservados, secondPage).content
+                .take(remaining)
+                .mapTo(results) { it.toLibroUsuarioDTO(secondDisponible) }
+        }
+
+        return PageDTO(
+            content = results,
+            page = page,
+            size = size,
+            totalElements = (totalFirst + totalSecond).toInt(),
+            totalPages = ceil((totalFirst + totalSecond) / size.toDouble()).toInt()
+        )
+    }
+
     private fun Libro.toLibroUsuarioDTO(
         disponible: Boolean
     ): LibroUsuarioDTO {
@@ -235,7 +299,6 @@ class LibroService {
         )
     }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
@@ -256,25 +319,6 @@ class LibroService {
         )
     }
 
-    private fun buildSortParaProjection(sortBy: String, direction: String): Sort {
-        val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
-            Sort.Direction.DESC
-        } else {
-            Sort.Direction.ASC
-        }
-
-        val property = when (sortBy.lowercase()) {
-            "titulo" -> "titulo"
-            "fechaagregado" -> "fechaAgregado"
-            "disponibilidad" -> "disponible"
-            else -> "fechaAgregado"
-        }
-
-        return Sort.by(
-            Sort.Order(sortDirection, property),
-            Sort.Order(Sort.Direction.ASC, "_id")
-        )
-    }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
