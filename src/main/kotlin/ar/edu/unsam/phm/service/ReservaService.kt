@@ -1,6 +1,9 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
@@ -11,6 +14,8 @@ import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -50,11 +55,11 @@ class ReservaService(
 
     @Transactional
     fun agregarResenia(reservaId: Long, rating: Double, texto: String, autorId: Long) {
-        val libro = libroRepository.findLibroByReservaId(reservaId)
-            .orElseThrow() { ElementDoesNotExistException("Libro para reserva $reservaId no encontrado") }
-
         val reserva = reservaRepository.findById(reservaId)
             .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
+
+        val libro = libroRepository.findById(reserva.libroId)
+            .orElseThrow() { ElementDoesNotExistException("Libro para reserva $reservaId no encontrado") }
 
         val autor = usuarioRepository.findById(autorId)
             .orElseThrow()
@@ -79,20 +84,27 @@ class ReservaService(
 
     /*
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
-
+    */
     /////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /*
     fun misPrestamos(
         usuarioId: Long,
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
+
         usuarioRepository.findById(usuarioId) //extraerlo acá (jwt)
             .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
+
         val pageable = PageRequest.of(filtros.page, filtros.size)
-        val paginaReservas = when (filtros.tipo.uppercase()) {
-            "PRESTADOS_A_MI" -> reservaRepository.findPrestadosAMi(usuarioId, filtros.busqueda, pageable)
-            "PRESTADOS_POR_MI" -> reservaRepository.findPrestadosPorMi(usuarioId, filtros.busqueda, pageable)
-            else -> Page.empty()
-        }
+
+//        val paginaReservas = when (filtros.tipo.uppercase()) {
+//            "PRESTADOS_A_MI" -> reservaRepository.findPrestadosAMi(usuarioId, filtros.busqueda, pageable)
+//            "PRESTADOS_POR_MI" -> reservaRepository.findPrestadosPorMi(usuarioId, filtros.busqueda, pageable)
+//            else -> Page.empty()
+//        }
+        val paginaReservas = reservaRepository.findByLectorId(usuarioId, pageable)
+
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
 
@@ -110,13 +122,15 @@ class ReservaService(
             totalPages = paginaReservas.totalPages
         )
     }
+    */
 
+    /*
     fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {
         val page = PageRequest.of(pageNumber, pageSize)
         val pageResenia = reservaRepository.findReseniaByLibroId(id, page)
         return pageResenia
-    }
-     */
+    }*/
+
 
     private fun recalcularRatingPromedio(libroId: ObjectId) {
         val libro = libroRepository.findByIdAndActivoTrue(libroId)
