@@ -1,17 +1,13 @@
 package ar.edu.unsam.phm.mapper
-
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
-
 object LibroMapper {
-
-    fun toDTO(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): LibroDTO {
-        val dias = ChronoUnit.DAYS.between(desde, hasta).toInt().coerceAtLeast(1)
-
+    fun toDTO(
+        libro: Libro
+    ): LibroDTO {
         return LibroDTO(
             libro.id,
             libro.imgUrl,
@@ -19,7 +15,7 @@ object LibroMapper {
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            libro.ratingPromedio(),
+            libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
@@ -29,14 +25,9 @@ object LibroMapper {
             libro.estado.name,
             libro.duenio?.id,
             libro.duenio?.nombre ?: "Sin dueño",
-            bibliokarma = if (desde != null && hasta != null) {
-                Reserva(lector, libro, desde, hasta).calcularBibliokarmas()
-            } else {
-                libro.calcularPlus(lector)
-            }
+            bibliokarma = 0 //Se pueden devolver reservas en vez de libros
         )
     }
-
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
         return LibroFormDTO(
             libro.id,
@@ -54,7 +45,6 @@ object LibroMapper {
             libro.descripcion
         )
     }
-
     private fun Libro.tipoToDTO(): String =
         when (this) {
             is LibroComun -> "COMUN"

@@ -16,7 +16,7 @@ class UsuarioIndependienteSpec : DescribeSpec({
     fun crearUsuarioBase(karmaInicial: Int = 0) = Usuario(
         nombre = "Juan", descripcion = "Lector", email = "juan@test.com",
         celular = "123", ciudad = "BsAs", tipoUsuario = TipoUsuario.LECTOR,
-        biblioKarmas = karmaInicial, fotoPerfil = null
+        biblioKarmas = karmaInicial, fotoPerfil = null, _password = "1234"
     )
 
     describe("Tests de Perfil y BiblioKarmas") {

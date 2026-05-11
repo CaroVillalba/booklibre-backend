@@ -1,45 +1,87 @@
 package ar.edu.unsam.phm.config
 
+import ar.edu.unsam.phm.domain.TipoUsuario
+import ar.edu.unsam.phm.security.JWTAuthenticationFilter
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.web.cors.CorsConfiguration
-import org.springframework.web.cors.CorsConfigurationSource
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.web.servlet.config.annotation.CorsRegistry
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import org.springframework.security.config.Customizer
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
+    @Autowired
+    lateinit var jwtAuthenticationFilter: JWTAuthenticationFilter
 
     @Bean
-    fun corsConfigurationSource(): CorsConfigurationSource {
-        val configuration = CorsConfiguration()
-        configuration.allowedOrigins = listOf("http://localhost:5173") // Tu frontend
-        configuration.allowedMethods = listOf("GET","PATCH", "POST", "PUT", "DELETE", "OPTIONS")
-        configuration.allowedHeaders = listOf("*")
-        //configuration.allowCredentials = true // ← ESTO ES CLAVE
-        //configuration.exposedHeaders = listOf("Set-Cookie")
+    fun securityFilterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
+        return httpSecurity
+            .cors(Customizer.withDefaults())
+            .csrf { it.disable() }
+            .authorizeHttpRequests {
+                // públicos
+                it.requestMatchers("/v1/auth/**").permitAll()
+                it.requestMatchers("/error").permitAll()
+                it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-        val source = UrlBasedCorsConfigurationSource()
-        source.registerCorsConfiguration("/**", configuration)
-        return source
+                // Libros → solo publicadores
+                it.requestMatchers("/v1/libros/*/edicion")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                it.requestMatchers(HttpMethod.POST, "/v1/libros")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                it.requestMatchers(HttpMethod.PATCH, "/v1/libros/*")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                it.requestMatchers(HttpMethod.DELETE, "/v1/libros/*")
+                    .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                // Reservas → solo lectores
+                it.requestMatchers(HttpMethod.POST, "/v1/reservas")
+                    .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                it.requestMatchers(HttpMethod.POST, "/v1/reservas/*/resenia")
+                    .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
+
+                // Todo lo demás requiere estar logueado
+                it.anyRequest().authenticated()
+            }
+            .sessionManagement {
+                it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            }
+            // agregado para JWT, si comentás estas dos líneas tendrías Basic Auth
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .formLogin { it.disable() }
+            .logout { it.disable() }
+            .exceptionHandling(Customizer.withDefaults())
+            .build()
     }
 
     @Bean
-    fun securityFilterChain(http: HttpSecurity, corsConfigurationSource: CorsConfigurationSource): SecurityFilterChain {
-        http
-            .cors { it.configurationSource(corsConfigurationSource) }
-            .csrf { it.disable() }
-            .authorizeHttpRequests { auth ->
-                auth.anyRequest().permitAll() // Permite TODO sin autenticación
-            }
-            .formLogin { it.disable() }
-            .logout { it.disable() }
-            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+    fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
 
-        return http.build()
+    @Bean
+    fun corsConfigurer(): WebMvcConfigurer {
+        return object : WebMvcConfigurer {
+            override fun addCorsMappings(registry: CorsRegistry) {
+                registry.addMapping("/**")
+                    .allowedOrigins("http://localhost:5173")
+                    .allowedHeaders("*")
+                    .allowedMethods("POST", "GET", "PATCH", "DELETE")
+                    .allowCredentials(true)
+                    .exposedHeaders("WWW-Authenticate")
+            }
+        }
     }
 }

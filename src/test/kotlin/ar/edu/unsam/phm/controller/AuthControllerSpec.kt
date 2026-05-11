@@ -1,9 +1,11 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.dto.LoginUserDTO
-import ar.edu.unsam.phm.exception.PasswordDoesntMatchException
+import ar.edu.unsam.phm.dto.TokenResponseDTO
+import ar.edu.unsam.phm.exception.InvalidCredentialsException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.service.AuthService
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -19,28 +21,44 @@ class AuthControllerSpec : DescribeSpec({
 
         describe("Login") {
             it("Debe devolver 200 y el userId si las credenciales son válidas") {
-                every { authService.login(any()) } returns "user-123"
+                every { authService.login(any()) } returns TokenResponseDTO("user-123", "token-123")
 
-                val response = controller.login("test@test.com", "1234", false)
+                val response = controller.login(
+                    LoginUserDTO(
+                        "test@test.com",
+                        "1234",
+                        false)
+                )
 
-                response.statusCode shouldBe HttpStatus.OK
-                response.body shouldBe "user-123"
+                response shouldBe TokenResponseDTO("user-123", "token-123")
             }
 
-            it("Debe devolver 404 si el usuario no existe") {
+            it("Debe lanzar un UserNotFoundException si el usuario no existe") {
                 every { authService.login(any()) } throws UserNotFoundException("No existe")
 
-                val response = controller.login("error@test.com", "1234", false)
-
-                response.statusCode shouldBe HttpStatus.NOT_FOUND
+                shouldThrow <UserNotFoundException> {
+                    controller.login(
+                        LoginUserDTO(
+                            "error@test.com",
+                            "1234",
+                            false
+                        )
+                    )
+                }
             }
 
             it("Debe devolver 401 si la contraseña es incorrecta") {
-                every { authService.login(any()) } throws PasswordDoesntMatchException("Error")
+                every { authService.login(any()) } throws InvalidCredentialsException("Error")
 
-                val response = controller.login("test@test.com", "wrong", false)
-
-                response.statusCode shouldBe HttpStatus.UNAUTHORIZED
+                shouldThrow <InvalidCredentialsException> {
+                    controller.login(
+                        LoginUserDTO(
+                            "test@test.com",
+                            "wrong",
+                            false
+                        )
+                    )
+                }
             }
         }
     }

@@ -13,7 +13,7 @@ class ReservaIndependienteSpec : DescribeSpec({
     val ayer = hoy.minusDays(1)
     val maniana = hoy.plusDays(1)
 
-    fun crearUsuario() = Usuario("Juan", "", "", "", "", TipoUsuario.LECTOR, 0, null)
+    fun crearUsuario() = Usuario("Juan", "", "", "", "", TipoUsuario.LECTOR, 0, null, _password = "1234")
     fun crearLibro() = LibroComun("", "Test", "", Genero.DRAMA, "A", 100, "1", Idioma.ESPANOL, "E", hoy, EstadoLibro.BUENO)
 
     describe("Tests de Duración y Fechas") {

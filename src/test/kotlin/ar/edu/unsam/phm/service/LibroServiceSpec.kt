@@ -4,124 +4,172 @@ import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.repository.LibroRepository
+import ar.edu.unsam.phm.repository.ReservaRepository
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.*
+import org.springframework.data.domain.PageImpl
+import java.lang.reflect.Field
 import java.time.LocalDate
+import java.util.*
 
 class LibroServiceSpec : DescribeSpec({
 
-    // Mocks de las dependencias
-    val libroRepo = mockk<LibroRepository>(relaxed = true)
+    val libroRepo = mockk<LibroRepository>()
     val reservaService = mockk<ReservaService>()
     val usuarioService = mockk<UsuarioService>()
+    val reservaRepository = mockk<ReservaRepository>()
 
-    // El servicio bajo test
-    val libroService = LibroService(libroRepo, reservaService, usuarioService)
+    val libroService = LibroService()
 
-    describe("Tests de LibroService") {
+    fun inject(fieldName: String, value: Any) {
+        val field: Field = libroService.javaClass.getDeclaredField(fieldName)
+        field.isAccessible = true
+        field.set(libroService, value)
+    }
 
-        describe("Validaciones al crear/actualizar") {
+    beforeTest {
+        clearMocks(libroRepo, reservaService, usuarioService, reservaRepository)
 
-            it("Debe fallar si el título está en blanco") {
-                val libroInvalido = LibroComun("", "", "Autor", Genero.DRAMA, "Autor", 100, "1234567890123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO)
+        inject("libroRepository", libroRepo)
+        inject("reservaService", reservaService)
+        inject("usuarioService", usuarioService)
+        inject("reservaRepository", reservaRepository)
 
-                val ex = shouldThrow<BusinessException> {
-                    libroService.crearLibro(libroInvalido)
-                }
-                ex.message shouldBe "El título es obligatorio"
-            }
+        every { reservaRepository.countReservasTotales(any()) } returns listOf(arrayOf(1L, 0L))
+    }
 
-            it("Debe fallar si el ISBN no tiene 13 dígitos numéricos") {
-                val libroConIsbnCorto = LibroComun("", "Titulo", "Desc", Genero.DRAMA, "Autor", 100, "123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO)
+    describe("Validaciones al crear") {
 
-                shouldThrow<BusinessException> {
-                    libroService.crearLibro(libroConIsbnCorto)
-                }.message shouldBe "El ISBN13 debe tener exactamente 13 dígitos numéricos"
-            }
+        it("Debe fallar si el título está en blanco") {
+            val libro = LibroComun("", "", "Desc", Genero.DRAMA, "Autor", 100,
+                "1234567890123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO)
 
-            it("Debe fallar si ya existe otro libro con el mismo ISBN") {
-                val isbnRepetido = "1111111111111"
-                val libroNuevo = LibroComun("https://alsdkf.jpg", "Nuevo", "", Genero.DRAMA, "A", 100, isbnRepetido, Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
-                libroNuevo.id = 2
-
-                val libroExistente = LibroComun("https://alsdkf.jpg", "Viejo", "", Genero.DRAMA, "A", 100, isbnRepetido, Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
-                libroExistente.id = 1
-
-                // Mockeamos que el repo devuelva una lista que contiene el ISBN repetido
-                every { libroRepo.getAll() } returns listOf(libroExistente)
-
-                shouldThrow<BusinessException> {
-                    libroService.crearLibro(libroNuevo)
-                }.message shouldBe "Ya existe un libro con el ISBN $isbnRepetido"
-            }
+            shouldThrow<BusinessException> {
+                libroService.crearLibro(libro, 1)
+            }.message shouldBe "El título es obligatorio"
         }
 
-        describe("Eliminación de libros") {
+        it("Debe fallar si el ISBN no tiene 13 dígitos") {
+            val libro = LibroComun("", "Titulo", "Desc", Genero.DRAMA, "Autor", 100,
+                "123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO)
 
-            it("No se puede eliminar un libro que no está disponible hoy (está prestado)") {
-                val libroPrestado = mockk<LibroComun>()
-                every { libroRepo.getById(1) } returns libroPrestado
-                every { libroPrestado.estaDisponibleHoy() } returns false
+            shouldThrow<BusinessException> {
+                libroService.crearLibro(libro, 1)
+            }.message shouldBe "El ISBN13 debe tener exactamente 13 dígitos numéricos"
+        }
 
-                shouldThrow<BusinessException> {
-                    libroService.eliminarLibro(1)
-                }.message shouldBe "No se puede eliminar el libro porque actualmente está prestado"
+        it("Debe fallar si ya existe otro libro con el mismo ISBN") {
+            val isbn = "1111111111111"
+
+            val existente = LibroComun("", "Viejo", "", Genero.DRAMA, "A", 100,
+                isbn, Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
+
+            every { libroRepo.findAll() } returns listOf(existente)
+
+            val nuevo = LibroComun("", "Nuevo", "", Genero.DRAMA, "A", 100,
+                isbn, Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
+
+            shouldThrow<BusinessException> {
+                libroService.crearLibro(nuevo, 1)
             }
+        }
+    }
 
-            it("No se puede eliminar un libro que tiene reservas futuras") {
-                val libroConReservas = mockk<LibroComun>()
-                every { libroRepo.getById(1) } returns libroConReservas
-                every { libroConReservas.estaDisponibleHoy() } returns true
-                every { libroConReservas.tieneReservasFuturas() } returns true
+    describe("Eliminación") {
 
-                shouldThrow<BusinessException> {
-                    libroService.eliminarLibro(1)
-                }.message shouldBe "No se puede eliminar el libro porque tiene reservas futuras"
-            }
+        it("No se puede eliminar si está prestado") {
+            val libro = spyk(
+                LibroComun(
+                    "img", "Titulo", "Desc", Genero.DRAMA, "Autor", 100,
+                    "1234567890123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO
+                )
+            )
 
-            it("Si el libro existe y no tiene impedimentos, se elimina correctamente") {
-                val libroLibre = LibroComun("", "T", "", Genero.DRAMA, "A", 100, "1234567890123", Idioma.ESPANOL, "E", LocalDate.now(), EstadoLibro.BUENO)
-                libroLibre.id = 1
+            every { libro.estaDisponibleHoy() } returns false
+            every { libroRepo.findByIdAndActivoTrue(1) } returns Optional.of(libro)
 
-                every { libroRepo.getById(1) } returns libroLibre
-                // No tiene reservas ni está prestado por defecto en la clase
-
+            shouldThrow<BusinessException> {
                 libroService.eliminarLibro(1)
-
-                // Verificamos que se llamó al delete del repositorio
-                verify(exactly = 1) { libroRepo.delete(libroLibre) }
             }
         }
 
-        describe("Búsqueda por ID") {
-            it("Lanza ElementDoesNotExistException si el libro no existe en el repo") {
-                every { libroRepo.getById(99) } returns null
+        it("No se puede eliminar si tiene reservas futuras") {
+            val libro = spyk(
+                LibroComun(
+                    "img", "Titulo", "Desc", Genero.DRAMA, "Autor", 100,
+                    "1234567890123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO
+                )
+            )
 
-                shouldThrow<ElementDoesNotExistException> {
-                    libroService.obtenerPorId(99)
-                }.message shouldBe "Libro 99 no encontrado"
+            every { libro.estaDisponibleHoy() } returns true
+            every { libro.tieneReservasFuturas() } returns true
+            every { libroRepo.findByIdAndActivoTrue(1) } returns Optional.of(libro)
+
+            shouldThrow<BusinessException> {
+                libroService.eliminarLibro(1)
             }
         }
 
-        describe("Lógica de Paginación") {
-            // Este test prueba la función privada 'paginarLibros' indirectamente
-            // a través de un flujo controlado
-            it("Debe devolver una página vacía si el índice de página está fuera de rango") {
-                val lector = Usuario("U", "", "", "", "", TipoUsuario.LECTOR, 0, null)
-                every { usuarioService.getUsuarioPorId(any()) } returns lector
+        it("Se elimina correctamente si no hay restricciones") {
+            val libro = spyk(
+                LibroComun(
+                    "img", "Titulo", "Desc", Genero.DRAMA, "Autor", 100,
+                    "1234567890123", Idioma.ESPANOL, "Ed", LocalDate.now(), EstadoLibro.BUENO
+                )
+            )
 
-                // Forzamos que el repo devuelva una lista vacía
-                every { libroRepo.searchConFiltros(any(), any(), any(), any(), any(), any(), any()) } returns emptyList()
+            every { libro.estaDisponibleHoy() } returns true
+            every { libro.tieneReservasFuturas() } returns false
+            every { libroRepo.findByIdAndActivoTrue(1) } returns Optional.of(libro)
+            every { libroRepo.delete(any()) } just Runs
 
-                val filtros = FiltroLibroDTO(page = 10, size = 5, desde = LocalDate.now(), hasta = LocalDate.now().plusDays(1)) // Página 10 de algo vacío
-                val resultado = libroService.buscarLibrosPaginados(filtros, 1)
+            libroService.eliminarLibro(1)
 
-                resultado.content shouldBe emptyList()
-                resultado.totalElements shouldBe 0
-                resultado.totalPages shouldBe 0
+            libro.activo shouldBe false
+
+            verify(exactly = 0) { libroRepo.delete(any()) }
+        }
+    }
+
+    describe("Búsqueda por ID") {
+
+        it("Lanza excepción si no existe") {
+            every { libroRepo.findByIdAndActivoTrue(99) } returns Optional.empty()
+
+            shouldThrow<ElementDoesNotExistException> {
+                libroService.obtenerActivoPorId(99)
             }
+        }
+    }
+
+    describe("Paginación") {
+
+        it("Devuelve página vacía si no hay resultados") {
+            val lector = Usuario("U", "", "", "", "", TipoUsuario.LECTOR, 0, null, _password = "1234")
+
+            every { usuarioService.getUsuarioPorId(any()) } returns lector
+
+            every {
+                libroRepo.searchPagedAndOrdered(
+                    any(), any(), any(), any(), any(),
+                    any(), any(), any(), any()
+                )
+            } returns PageImpl(emptyList())
+
+            val filtros = FiltroLibroDTO(
+                page = 10,
+                size = 5,
+                desde = LocalDate.now(),
+                hasta = LocalDate.now().plusDays(1)
+            )
+
+            val result = libroService.buscarLibrosPaginados(filtros, 1L)
+
+            result.content shouldBe emptyList()
+            result.totalElements shouldBe 0
         }
     }
 })

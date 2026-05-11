@@ -4,7 +4,7 @@ import ar.edu.unsam.phm.domain.TipoUsuario
 import java.time.LocalDate
 
 data class PerfilUsuarioDTO(
-    var id: Int?,
+    var id: Long?,
     var nombre : String,
     var descripcion : String,
     var email : String,
@@ -14,6 +14,6 @@ data class PerfilUsuarioDTO(
     var biblioKarmas : Int,
     var fotoPerfil : String?,
     var fechaRegistro: LocalDate,
-    val librosPrestados: Int,
-    val librosLeidos: Int
+    val librosPrestados: Long,
+    val librosLeidos: Long
 )

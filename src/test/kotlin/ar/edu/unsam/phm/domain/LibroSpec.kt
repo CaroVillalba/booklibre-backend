@@ -11,7 +11,7 @@ class BibliotecaIndependienteSpec : DescribeSpec({
     // Helper para crear un usuario base rápido
     fun crearUsuario(karma: Int = 100) = Usuario(
         nombre = "Test", descripcion = "", email = "t@t.com", celular = "1",
-        ciudad = "C", tipoUsuario = TipoUsuario.LECTOR, biblioKarmas = karma, fotoPerfil = null
+        ciudad = "C", tipoUsuario = TipoUsuario.LECTOR, biblioKarmas = karma, fotoPerfil = null, _password = "1234"
     )
 
     // Helper para crear un libro común rápido
@@ -68,10 +68,10 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val libro = crearLibroComun()
             val hoy = LocalDate.now()
             val reservaActiva = Reserva(juan, libro, hoy, hoy.plusDays(1))
-            val reseña = Reseña(5.0, "Muy bueno", hoy, juan)
+            val resenia = Resenia(5.0, "Muy bueno", hoy, juan)
 
             val ex = shouldThrow<BusinessException> {
-                reservaActiva.agregarReseña(reseña)
+                reservaActiva.agregarResenia(resenia)
             }
             ex.message shouldBe "Solo podés reseñar un libro ya devuelto"
         }
@@ -83,10 +83,10 @@ class BibliotecaIndependienteSpec : DescribeSpec({
             val hacePoco = LocalDate.now().minusDays(5)
 
             val reservaVencida = Reserva(juan, libro, haceMucho, hacePoco)
-            val reseña = Reseña(4.0, "Ok", LocalDate.now(), juan)
+            val resenia = Resenia(4.0, "Ok", LocalDate.now(), juan)
 
-            reservaVencida.agregarReseña(reseña)
-            reservaVencida.reseña shouldBe reseña
+            reservaVencida.agregarResenia(resenia)
+            reservaVencida.resenia shouldBe resenia
         }
     }
 
@@ -107,9 +107,9 @@ class BibliotecaIndependienteSpec : DescribeSpec({
         it("Un libro identifica correctamente si tiene reservas futuras") {
             val juan = crearUsuario()
             val libro = crearLibroComun()
-            val mañana = LocalDate.now().plusDays(1)
+            val maniana = LocalDate.now().plusDays(1)
 
-            libro.agregarReserva(Reserva(juan, libro, mañana, mañana.plusDays(1)))
+            libro.agregarReserva(Reserva(juan, libro, maniana, maniana.plusDays(1)))
 
             libro.tieneReservasFuturas() shouldBe true
         }
