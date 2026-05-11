@@ -7,6 +7,7 @@ import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 //import ar.edu.unsam.phm.mapper.PrestamoMapper
 //import ar.edu.unsam.phm.mapper.ReservaMapper
@@ -16,6 +17,7 @@ import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -87,7 +89,7 @@ class ReservaService(
     */
     /////////////////////////////////////////////////////////////////////////////////////////////////
 
-    /*
+
     fun misPrestamos(
         usuarioId: Long,
         filtros: FiltroPrestamosDTO
@@ -95,25 +97,42 @@ class ReservaService(
 
         usuarioRepository.findById(usuarioId) //extraerlo acá (jwt)
             .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
-
         val pageable = PageRequest.of(filtros.page, filtros.size)
-
-//        val paginaReservas = when (filtros.tipo.uppercase()) {
-//            "PRESTADOS_A_MI" -> reservaRepository.findPrestadosAMi(usuarioId, filtros.busqueda, pageable)
-//            "PRESTADOS_POR_MI" -> reservaRepository.findPrestadosPorMi(usuarioId, filtros.busqueda, pageable)
-//            else -> Page.empty()
-//        }
-        val paginaReservas = reservaRepository.findByLectorId(usuarioId, pageable)
-
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
 
-        val prestamosDTO = paginaReservas.content.map { reserva ->
-            PrestamoMapper.toDTO(
-                reserva = reserva,
-                esPrestadoAMi = esPrestadoAMi
-            )
+        val idsPorBusqueda = filtros.busqueda?.let {
+            libroRepository.findIdsByBusqueda(it).map { libro -> libro.id!! }
         }
+
+        val paginaReservas: Page<Reserva> = if (esPrestadoAMi) {
+            reservaRepository.findPrestadosAMi(usuarioId, idsPorBusqueda, pageable)
+        } else {
+
+            val misLibrosIds = libroRepository.findByDuenioId(usuarioId).map { it.id!! }
+
+
+            val idsFinales = if (idsPorBusqueda != null) {
+                misLibrosIds.intersect(idsPorBusqueda.toSet()).toList()
+            } else {
+                misLibrosIds
+            }
+
+            if (idsFinales.isEmpty()) Page.empty(pageable)
+            else reservaRepository.findPrestadosPorMi(idsFinales, pageable)
+        }
+
+
+        val libroIdsEnPagina = paginaReservas.content.map { it.libroId }.distinct()
+        val librosMap = libroRepository.findAllById(libroIdsEnPagina).associateBy { it.id }
+
+        val prestamosDTO = paginaReservas.content.map { reserva ->
+            val libro = librosMap[reserva.libroId]
+                ?: throw ElementDoesNotExistException("Libro ${reserva.libroId} no encontrado")
+
+            PrestamoMapper.toDTO(reserva, libro, esPrestadoAMi)
+        }
+
         return PageDTO(
             content = prestamosDTO,
             page = paginaReservas.number,
@@ -122,7 +141,7 @@ class ReservaService(
             totalPages = paginaReservas.totalPages
         )
     }
-    */
+
 
     /*
     fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {

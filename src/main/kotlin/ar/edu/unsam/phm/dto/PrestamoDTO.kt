@@ -9,7 +9,7 @@ enum class EstadoPrestamo {
 }
 
 data class PrestamoDTO(
-    val id: String?,
+    val id: Long?,
     val tituloLibro: String,
     val autorLibro: String,
     val imgUrlLibro: String,

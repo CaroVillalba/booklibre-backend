@@ -1,5 +1,8 @@
 package ar.edu.unsam.phm.controller
 
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.dto.ReseniaDTO
 import ar.edu.unsam.phm.service.ReservaService
@@ -23,7 +26,7 @@ class ReservaController(private val reservaService: ReservaService) {
     }
 
     /////////////////////////////////////////////PRESTAMOS////////////////////////////////////////////////////
-
+*/
     @GetMapping("/mis-prestamos")
     fun misPrestamos(
         @RequestParam usuarioId: Long, //Sacar del jwt
@@ -46,7 +49,7 @@ class ReservaController(private val reservaService: ReservaService) {
 
         return reservaService.misPrestamos(usuarioId, filtros)
     }
- */
+
     @PostMapping("/{id}/resenia")
     fun agregarResenia(
             @PathVariable id: Long,
