@@ -10,7 +10,7 @@ object ReseniaMapper {
         rating = resenia.rating,
         texto = resenia.texto,
         fecha = resenia.fecha.toString(),
-        autorNombre = resenia.autor.nombre
+        autorNombre = resenia.calculatedUsuarioNombre
     )
 
     fun toPageDTO(resenias: Page<Resenia>) = ReseniaPageDTO(
@@ -18,7 +18,6 @@ object ReseniaMapper {
         totalPages = resenias.totalPages,
         size = resenias.size,
         pageNumber = resenias.number,
-        reseniaList = resenias.content.toMutableList()
-            .map { toDTO(it) } //TODO idealmente esto deberia ser filtrado en el query
+        reseniaList = resenias.content.toMutableList().map { toDTO(it) }
     )
 }
