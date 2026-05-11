@@ -4,7 +4,7 @@ import ar.edu.unsam.phm.domain.Genero
 import java.time.LocalDate
 
 data class LibroUsuarioDTO(
-    val id: Long?,
+    val id: String?,
     val titulo: String,
     val imgUrl: String,
     val autor: String,

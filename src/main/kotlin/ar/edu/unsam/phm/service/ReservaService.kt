@@ -1,59 +1,77 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.*
-import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
-import ar.edu.unsam.phm.dto.PageDTO
-import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
-import ar.edu.unsam.phm.dto.ReseñaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
-import ar.edu.unsam.phm.mapper.PrestamoMapper
-import ar.edu.unsam.phm.mapper.ReservaMapper
-import ar.edu.unsam.phm.repository.LibroRepository
+//import ar.edu.unsam.phm.mapper.PrestamoMapper
+//import ar.edu.unsam.phm.mapper.ReservaMapper
 import ar.edu.unsam.phm.repository.ReservaRepository
-import ar.edu.unsam.phm.repository.UsuarioRepository
 import jakarta.transaction.Transactional
-import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties
+import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
 @Service
 class ReservaService(
     private val reservaRepository: ReservaRepository,
-    private val usuarioRepository: UsuarioRepository,
-    private val libroRepository: LibroRepository,
+    private val usuarioService: UsuarioService,
+    private val libroService: LibroService,
 ) {
-
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioRepository.findById(dto.idLector)
-            .orElseThrow { ElementDoesNotExistException("Usuario no encontrado") }
+        val lector = usuarioService.getUsuarioPorId(dto.idLector)
+        val libro = libroService.obtenerActivoPorId(dto.idLibro)
 
-        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
-            .orElseThrow { ElementDoesNotExistException("Libro no encontrado") }
+        if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
 
-        if (libro.duenio?.id == lector.id) {
-            throw BusinessException("No podés reservar un libro que es tuyo")
+        val reservas = reservaRepository.findByLibroId(libro.id!!)
+
+        val noDisponible = reservas.any {
+            it.seSuperponeConRango(dto.fechaDesde, dto.fechaHasta)
         }
 
-        val noDisponible = reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(dto.idLibro, dto.fechaHasta, dto.fechaDesde)
-        if( noDisponible ) { throw BusinessException("El libro no se encuentra disponible")}
+        if (noDisponible) throw BusinessException("El libro no se encuentra disponible")
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
 
-        if(reserva.fechasPasadas()){
-            throw BusinessException("No se pueden realizar reservas para fechas pasadas")
-        }
+        if (reserva.fechasPasadas()) throw BusinessException("No se pueden realizar reservas para fechas pasadas")
 
         reservaRepository.save(reserva)
-        usuarioRepository.save(lector)
 
+        libroService.actualizarLibro(libro)
     }
 
+    @Transactional
+    fun agregarResenia(reservaId: Long, rating: Double, texto: String, autorId: Long) {
+        val libro = libroService.obtenerLibroPorReservaId(reservaId)
+
+        val reserva = reservaRepository.findById(reservaId)
+            .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
+
+        val autor = usuarioService.getUsuarioPorId(autorId)
+
+        //El id también sacar del jwt --- sale del header en controller
+        if (reserva.lector.id != autorId)
+            throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
+
+        reserva.agregarResenia(
+            Resenia(
+                rating = rating,
+                texto = texto,
+                fecha = LocalDate.now(),
+                autor = autor
+            )
+        )
+
+        recalcularRatingPromedio(libro.id!!)
+
+        libroService.actualizarLibro(libro)
+    }
+
+    /*
     fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -86,36 +104,26 @@ class ReservaService(
             totalPages = paginaReservas.totalPages
         )
     }
+    */
 
-
-    @Transactional
-    fun agregarReseña(reservaId: Long, rating: Double, texto: String, autorId: Long) {
-        val reserva = reservaRepository.findByIdWithLibroAndReservas(reservaId)
-            .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
-
-        //El id también sacar del jwt --- sale del header en controller
-        if (reserva.lector.id != autorId)
-            throw BusinessException("Solo el lector de la reserva puede dejar una reseña")
-
-        reserva.agregarResenia(Resenia(
-            rating = rating,
-            texto = texto,
-            fecha = LocalDate.now(),
-            autor = reserva.lector 
-        ))
-
-        val libro = reserva.libro
-        libro.recalcularRatingPromedio()
-
-        reservaRepository.save(reserva)
-        libroRepository.save(libro)
-    }
-
-    fun obtenerReseñasPaginadasPorId(id: Long, pageNumber: Int, pageSize: Int): Page<Resenia> {
+    fun obtenerReseñasPaginadasPorId(id: ObjectId, pageNumber: Int, pageSize: Int): Page<Resenia> {
         val page = PageRequest.of(pageNumber, pageSize)
         val pageResenia = reservaRepository.findReseniaByLibroId(id, page)
         return pageResenia
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////
+
+    private fun recalcularRatingPromedio(libroId: ObjectId) {
+        val libro = libroService.obtenerActivoPorId(libroId)
+
+        val ratings = reservaRepository
+            .findByLibroId(libroId)
+            .mapNotNull { it.resenia?.rating }
+
+        libro.ratingPromedio =
+            if (ratings.isEmpty()) null
+            else ratings.average()
+
+        libroService.actualizarLibro(libro)
+    }
 }

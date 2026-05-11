@@ -1,10 +1,7 @@
 package ar.edu.unsam.phm.controller
 
-import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
-import ar.edu.unsam.phm.dto.PageDTO
-import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
-import ar.edu.unsam.phm.dto.ReseñaDTO
+import ar.edu.unsam.phm.dto.ReseniaDTO
 import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.ReservaService
 import org.springframework.http.ResponseEntity
@@ -15,12 +12,12 @@ import org.springframework.web.bind.annotation.*
 @CrossOrigin(origins = ["http://localhost:5173"])
 class ReservaController(private val reservaService: ReservaService) {
 
-
     @PostMapping
     fun realizarReserva(@RequestBody dto: ReservaDTO) {
         reservaService.crearReserva(dto)
     }
 
+    /*
     @GetMapping("/buscar")
     fun buscar(@RequestParam value: String): List<ReservaDTO> {
         return reservaService.buscar(value)
@@ -52,15 +49,14 @@ class ReservaController(private val reservaService: ReservaService) {
 
         return reservaService.misPrestamos(usuarioId, filtros)
     }
-
+ */
     @PostMapping("/{id}/resenia")
     fun agregarResenia(
-        @PathVariable id: Long,
-        @RequestBody dto: ReseñaDTO,
-        @RequestParam autorId: Long
+            @PathVariable id: Long,
+        @RequestBody dto: ReseniaDTO,
     ): ResponseEntity<Void> {
         val autorId = SecurityUtils.getCurrentUserId()
-        reservaService.agregarReseña(id, dto.rating, dto.texto, autorId)
+        reservaService.agregarResenia(id, dto.rating, dto.texto, autorId)
         return ResponseEntity.status(201).build()
     }
 }

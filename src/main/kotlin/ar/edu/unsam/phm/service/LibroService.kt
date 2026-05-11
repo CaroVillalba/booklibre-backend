@@ -1,7 +1,6 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
@@ -13,6 +12,7 @@ import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
+import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -20,39 +20,35 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
-import kotlin.jvm.optionals.getOrNull
 
 @Service
 class LibroService {
     @Autowired
     private lateinit var libroRepository: LibroRepository
     @Autowired
-    private lateinit var reservaRepository: ReservaRepository
-    @Autowired
     private lateinit var usuarioService: UsuarioService
-
+    @Autowired
+    private lateinit var reservaRepository: ReservaRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun obtenerActivoPorId(id: Long): Libro {
-        val libro = libroRepository.findLibroByIdAndActivo(id).orElseThrow{ ElementDoesNotExistException("Libro $id no encontrado") }
+    fun obtenerActivoPorId(id: ObjectId): Libro = libroRepository.findByIdAndActivoTrue(id)
+            .orElseThrow { ElementDoesNotExistException("Libro $id no encontrado") }
+
+    fun obtenerLibroParaEdicion(id: ObjectId, userId: Long): Libro {
+        val libro = obtenerActivoPorId(id)
+
+        if (libro.duenioId != userId) throw BusinessException("No tenés permisos para editar este libro")
 
         return libro
     }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    fun obtenerLibroParaEdicion(id: Long, userId: Long): Libro {
-        val libro: Libro = obtenerActivoPorId(id)
-
-        if (libro.duenio?.id != userId) throw BusinessException("No tenés permisos para editar este libro")
-
-        return libro
-    }
+    fun obtenerLibroPorReservaId(reservaId: Long) = libroRepository.findLibroByReservaId(reservaId)
+        .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    //Ver Json view
+/*
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
         val sortField = when (filtros.sortBy.lowercase()) {
@@ -110,17 +106,13 @@ class LibroService {
             totalPages = librosPage.totalPages
         )
     }
-
-
+*/
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional
     fun crearLibro(libro: Libro, userId: Long) {
         libro.validar()
-
-        val duenio = usuarioService.getUsuarioPorId(userId)
-        libro.duenio = duenio
-
+        libro.duenioId = userId
         libroRepository.save(libro)
     }
 
@@ -131,9 +123,9 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+/*
     fun getLibrosDeDuenioPaginados(
-        usuarioId: Long,
+        usuarioId: String,
         page: Int,
         size: Int,
         sortBy: String,
@@ -278,24 +270,33 @@ class LibroService {
 
         return Sort.by(sortDirection, property)
     }
-
+ */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional(rollbackOn = [Exception::class])
-    fun eliminarLibro(idLibro : Long) {
-        val libro = obtenerActivoPorId(idLibro)
+    fun eliminarLibro(libroId: ObjectId) {
+        val libro = obtenerActivoPorId(libroId)
 
-        if(!libro.estaDisponibleHoy()){
-            throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
-        }
+        if (!estaDisponibleHoy(libroId)) throw BusinessException("No se puede eliminar el libro porque actualmente está prestado")
 
-        if(libro.tieneReservasFuturas()) {
-            throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
-        }
+        if (tieneReservasFuturas(libroId)) throw BusinessException("No se puede eliminar el libro porque tiene reservas futuras")
 
         libro.activo = false
+
+        libroRepository.save(libro)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    private fun estaDisponibleHoy(libroId: ObjectId): Boolean {
+
+        val hoy = LocalDate.now()
+
+        val reservas = reservaRepository.findByLibroId(libroId)
+
+        return reservas.none { it.seSuperponeConRango(hoy, hoy) }
+    }
+
+    private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.findByLibroId(libroId).any { it.esFutura() }
 }

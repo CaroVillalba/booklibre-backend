@@ -1,8 +1,8 @@
 package ar.edu.unsam.phm.repository
+import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Resenia
 import ar.edu.unsam.phm.domain.Reserva
-import ar.edu.unsam.phm.dto.ReseñaDTO
-import ar.edu.unsam.phm.repository.projections.ReseñaProjection
+import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
@@ -15,32 +15,32 @@ import java.util.Optional
 
 @Repository
 interface ReservaRepository : JpaRepository<Reserva, Long> {
-    @EntityGraph(attributePaths = ["libro", "lector"])
-    fun findByLibroTituloContainingIgnoreCase(titulo: String): List<Reserva>
-    fun findByLibroId(libroId: Long): List<Reserva>
+    fun findByLibroId(libroId: ObjectId): List<Reserva>
 
     @Query("""
         SELECT r.resenia
         FROM Reserva r
-        WHERE r.libro.id = :id
+        WHERE r.libroId = :id
     """)
-    fun findReseniaByLibroId(@Param("id") libroId: Long, pageable: Pageable): Page<Resenia>
+    fun findReseniaByLibroId(@Param("id") libroId: ObjectId, pageable: Pageable): Page<Resenia>
 
     @EntityGraph(attributePaths = ["libro", "libro.reservas"])
     fun findByLectorId(lectorId: Long): List<Reserva>
 
-    fun findByLibroDuenioId(duenioId: Long): List<Reserva>
+    //fun findByLibroDuenioId(duenioId: Long): List<Reserva>
     fun countByLectorId(lectorId: Long): Long
-    fun countByLibroDuenioId(duenioId: Long): Long
+    //fun countByLibroDuenioId(duenioId: Long): Long
 
     fun existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
-        libroId: Long,
+        libroId: ObjectId,
         hasta: LocalDate,
         desde: LocalDate
     ): Boolean
 
 
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
+
+    /*
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 
@@ -54,8 +54,9 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
+     */
 
-
+    /*
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""
         SELECT r FROM Reserva r 
@@ -69,16 +70,17 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
-
+    */
 
     @Query("""
-    SELECT r.libro.id, COUNT(r)
+    SELECT r.libroId, COUNT(r)
     FROM Reserva r
-    WHERE r.libro.id IN :ids
-    GROUP BY r.libro.id
+    WHERE r.libroId IN :ids
+    GROUP BY r.libroId
 """)
     fun countReservasTotales(ids: List<Long>): List<Array<Any>>
 
+    /*
     @Query("""
     SELECT r FROM Reserva r
     JOIN FETCH r.lector
@@ -88,4 +90,5 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     WHERE r.id = :reservaId
 """)
     fun findByIdWithLibroAndReservas(reservaId: Long): Optional<Reserva>
+    */
 }

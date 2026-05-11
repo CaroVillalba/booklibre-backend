@@ -12,14 +12,15 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToOne
+import org.bson.types.ObjectId
 
 @Entity
 class Reserva(
     @ManyToOne(fetch = FetchType.LAZY)
     var lector: Usuario,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    val libro: Libro,
+    @Column(nullable = false)
+    val libroId: ObjectId,
 
     @Column(nullable=false)
     val fechaDesde: LocalDate,
@@ -48,7 +49,7 @@ class Reserva(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
 
-    fun calcularBibliokarmas(): Int {
+    fun calcularBibliokarmas(libro: Libro): Int {
         val puntosPorDias = diasDeReserva() * 5
 
         val plusDeLibro = libro.calcularPlus(lector)
@@ -58,11 +59,6 @@ class Reserva(
 
     fun fechasPasadas() : Boolean {
         return fechaDesde.isBefore(LocalDate.now())
-    }
-
-
-    fun seSuperpone(otra: Reserva): Boolean {
-        return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
     }
 
     fun seSuperponeConRango(desde: LocalDate, hasta: LocalDate): Boolean {
@@ -91,9 +87,6 @@ class Reserva(
         return !estaActiva() && !estaVencida()
     }
 
-
-    //traer acá la otra validación
-    // TODO: no está validando que tenga puntaje o texto
     fun agregarResenia(resenia: Resenia) {
         if (this.resenia != null)
             throw BusinessException("Esta reserva ya tiene una reseña")

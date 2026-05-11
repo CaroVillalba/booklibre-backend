@@ -7,13 +7,16 @@ import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
-import ar.edu.unsam.phm.mapper.ReseñaMapper
+import ar.edu.unsam.phm.mapper.ReseniaMapper
+//import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.LogService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
@@ -33,11 +36,13 @@ class LibroController {
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var objectMapper: ObjectMapper
+    @Autowired
+    private lateinit var logService: LogService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
     //Búsqueda de Libros desde Home:
-
+/*
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
@@ -47,24 +52,30 @@ class LibroController {
         return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
 
+ */
+
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
 
     //Búsqueda de Libro por ID desde detalle
 
     @GetMapping("detalle-libro/{id}")
     fun obtenerPorId(
-        @PathVariable id: Long,
+        @PathVariable id: ObjectId,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
         @RequestParam userId: Long
     ): LibroDTO {
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
+        val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
+
+        //Dataminer de clicks
+        logService.logDetalleLibroClick(lector, libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
 
-        val reservasTotales = libro.reservas.size
+        val reservasTotales = libro.cantidadDeReservas
 
         val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
             libro,
@@ -75,16 +86,17 @@ class LibroController {
         )
 
         return LibroMapper.toDTO(libro).copy(
-            bibliokarma = bibliokarmaCalculado
+            bibliokarma = bibliokarmaCalculado,
+            duenioNombre = duenio.nombre
         )
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
 
     @GetMapping("/{id}/resenias/{pageNumber}")
-    fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
+    fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
-        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
+        return ResponseEntity.ok(ReseniaMapper.toPageDTO(resenias) )
     }
 
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
@@ -93,7 +105,7 @@ class LibroController {
 
     @GetMapping("/{id}/edicion")
     fun obtenerParaEdicion(
-        @PathVariable id: Long,
+        @PathVariable id: ObjectId,
         @RequestParam userId: Long
     ): LibroFormDTO {
         val libro = libroService.obtenerLibroParaEdicion(id, userId)
@@ -115,7 +127,7 @@ class LibroController {
 
     @PatchMapping("/{id}")
     fun actualizar(
-        @PathVariable id: Long,
+        @PathVariable id: ObjectId,
         @RequestBody jsonActualizacion: String
     ) {
         val libroExistente = libroService.obtenerActivoPorId(id)
@@ -128,7 +140,7 @@ class LibroController {
     //Eliminación del Libro
 
     @DeleteMapping("/{id}")
-    fun eliminarLibro(@PathVariable id: Long) : ResponseEntity<Void>{
+    fun eliminarLibro(@PathVariable id: ObjectId) : ResponseEntity<Void>{
         libroService.eliminarLibro(id)
         return ResponseEntity.noContent().build()
     }
