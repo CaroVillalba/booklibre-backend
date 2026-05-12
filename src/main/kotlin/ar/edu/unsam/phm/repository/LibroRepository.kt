@@ -19,9 +19,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
-    @Query("{ 'reservas.id' : ?0} ")
-    fun findLibroByReservaId(reservaId : Long): Optional<Libro>
-
     fun countByDuenioIdAndActivoTrueAndIdNotIn(duenioId: Long, idsReservados: List<ObjectId>): Long
 
     fun countByDuenioIdAndActivoTrueAndIdIn(duenioId: Long, idsReservados: List<ObjectId>): Long

@@ -44,9 +44,6 @@ class LibroService {
         return libro
     }
 
-    fun obtenerLibroPorReservaId(reservaId: Long): Libro = libroRepository.findLibroByReservaId(reservaId)
-        .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
-
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /*
@@ -299,7 +296,6 @@ class LibroService {
         )
     }
 
-
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
             Sort.Direction.DESC
@@ -318,7 +314,6 @@ class LibroService {
             Sort.Order(Sort.Direction.ASC, "_id")
         )
     }
-
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
