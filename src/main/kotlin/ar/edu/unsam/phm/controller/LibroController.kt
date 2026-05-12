@@ -1,15 +1,13 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
-import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseniaMapper
-//import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.security.SecurityUtils
+//import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.LogService
 import ar.edu.unsam.phm.service.ReservaService
@@ -19,7 +17,9 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.time.LocalDate
 
@@ -29,7 +29,6 @@ import java.time.LocalDate
 class LibroController {
     @Autowired
     private lateinit var reservaService: ReservaService
-
     @Autowired
     private lateinit var libroService: LibroService
     @Autowired
@@ -45,13 +44,11 @@ class LibroController {
 /*
     @PostMapping("/busqueda")
     fun buscarLibros(
-        @RequestBody filtros: FiltroLibroDTO,
-        @RequestParam userId: Long //TODO: Borrar acá y del front también
+        @RequestBody filtros: FiltroLibroDTO
     ): PageDTO<LibroDTO> {
         val usuarioId = SecurityUtils.getCurrentUserId()
         return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
-
  */
 
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
@@ -63,8 +60,9 @@ class LibroController {
         @PathVariable id: ObjectId,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
-        @RequestParam userId: Long
     ): LibroDTO {
+        val userId = SecurityUtils.getCurrentUserId()
+
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
         val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
@@ -95,7 +93,7 @@ class LibroController {
 
     @GetMapping("/{id}/resenias/{pageNumber}")
     fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
-        val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
+        val resenias = reservaService.obtenerReseniasPaginadasPorId(id, pageNumber, 5)
         return ResponseEntity.ok(ReseniaMapper.toPageDTO(resenias) )
     }
 
@@ -104,10 +102,12 @@ class LibroController {
     //Obtención del Libro por ID para edición
 
     @GetMapping("/{id}/edicion")
+    @PreAuthorize("@libroSecurity.esDuenio(#id)")
     fun obtenerParaEdicion(
-        @PathVariable id: ObjectId,
-        @RequestParam userId: Long
+        @PathVariable id: ObjectId
     ): LibroFormDTO {
+        val userId = SecurityUtils.getCurrentUserId()
+
         val libro = libroService.obtenerLibroParaEdicion(id, userId)
 
         return LibroMapper.toLibroAEditarDTO(libro)
@@ -116,16 +116,18 @@ class LibroController {
     //Creación del Libro
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     fun crearLibro(
-        @RequestBody libro: Libro,
-        @RequestParam userId: Long
+        @RequestBody libro: Libro
     ) {
+        val userId = SecurityUtils.getCurrentUserId()
         libroService.crearLibro(libro, userId)
     }
 
     //Actualización del Libro
 
     @PatchMapping("/{id}")
+    @PreAuthorize("@libroSecurity.esDuenio(#id)")
     fun actualizar(
         @PathVariable id: ObjectId,
         @RequestBody jsonActualizacion: String
@@ -140,6 +142,7 @@ class LibroController {
     //Eliminación del Libro
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@libroSecurity.esDuenio(#id)")
     fun eliminarLibro(@PathVariable id: ObjectId) : ResponseEntity<Void>{
         libroService.eliminarLibro(id)
         return ResponseEntity.noContent().build()
