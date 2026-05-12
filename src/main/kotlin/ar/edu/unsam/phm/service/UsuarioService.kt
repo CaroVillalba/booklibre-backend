@@ -58,10 +58,6 @@ class UsuarioService {
         if (dto.celular.isBlank()) throw IllegalArgumentException("El celular no puede quedar vacio")
     }
 
-    fun getUsuarios(): List<Usuario> {
-        return usuarioRepository.findAll().toList()
-    }
-
     fun getUsuarioPorId(id: Long): Usuario {
        return usuarioRepository.findById(id).orElseThrow { UserNotFoundException("Usuario $id no encontrado") }
     }

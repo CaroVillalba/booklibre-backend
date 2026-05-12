@@ -24,3 +24,11 @@ class ReservaSecurity(private val reservaRepository: ReservaRepository) {
             .orElse(false)
     }
 }
+
+@Component("userSecurity")
+class UserSecurity {
+    fun esElMismo(id: Long): Boolean {
+        val currentUserId = SecurityUtils.getCurrentUserId()
+        return id == currentUserId
+    }
+}
