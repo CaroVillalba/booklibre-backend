@@ -5,6 +5,7 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.dto.ReseniaDTO
+import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.ReservaService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -38,6 +39,8 @@ class ReservaController(private val reservaService: ReservaService) {
         @RequestParam(defaultValue = "desc") direction: String
     ): PageDTO<PrestamoDTO> {
 
+        val usuarioId = SecurityUtils.getCurrentUserId()
+
         val filtros = FiltroPrestamosDTO(
             busqueda = busqueda.ifBlank { null },
             tipo = tipo,
@@ -54,10 +57,9 @@ class ReservaController(private val reservaService: ReservaService) {
     fun agregarResenia(
             @PathVariable id: Long,
         @RequestBody dto: ReseniaDTO,
-        @RequestParam autorId: Long
     ): ResponseEntity<Void> {
+        val autorId = SecurityUtils.getCurrentUserId()
         reservaService.agregarResenia(id, dto.rating, dto.texto, autorId)
         return ResponseEntity.status(201).build()
     }
-
 }

@@ -70,6 +70,7 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         desde: LocalDate
     ): Boolean
 
+
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
     @EntityGraph(attributePaths = ["libro", "libro.duenio", "lector", "resenia"])
     @Query("""

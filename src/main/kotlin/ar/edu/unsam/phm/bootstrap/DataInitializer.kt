@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.bootstrap
 
 import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
@@ -11,11 +12,19 @@ import java.time.LocalDate
 @Component
 class DataInitializer(
     private val libroRepository: LibroRepository,
-    private val reservaRepository: ReservaRepository,
-    private val usuarioRepository: UsuarioRepository
+    private val usuarioRepository: UsuarioRepository,
+    private val analyticsRepository: AnalyticsRepository,
+    private val reservaRepository: ReservaRepository
 ) {
     //Cambiar esto si se corren los test de integracion
     val TESTING: Boolean = false
+
+    //para crear un user + un useranalytics
+    fun crearUsuario(usuario: Usuario): Usuario {
+        var u = usuarioRepository.save(usuario)
+        analyticsRepository.save(UserAnalytics(usuario.id!!))
+        return u
+    }
 
     @PostConstruct
     fun init() {
@@ -26,21 +35,24 @@ class DataInitializer(
 
         println("Inicializando base de datos con datos de prueba...")
 
+        //Si la DB esta vacia, puede que el mongo todavia tenga cosas. Borra la coleccion de analytics por las dudas.
+        analyticsRepository.deleteAll()
+
         // ----------------------- USUARIOS ------------------------------------
-        val ana = usuarioRepository.save(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15), password = "password123"))
-        val carlos = usuarioRepository.save(Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=17", fechaRegistro = LocalDate.of(2022, 7, 29), password = "contraseñasegura"))
-        val laura = usuarioRepository.save(Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=21", fechaRegistro = LocalDate.of(2019, 11, 9), password = "perritoslindos1"))
-        val marcos = usuarioRepository.save(Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=12", fechaRegistro = LocalDate.of(2024, 2, 21), password = "muchalucha"))
-        val sofia = usuarioRepository.save(Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24", password = "123456789"))
-        val pablo = usuarioRepository.save(Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null, password = "hacker123"))
-        val yuki = usuarioRepository.save(Usuario("PepitaAA", "Otaku empedernida, fan de light novels y anime", "yuki@example.com", "1189012345", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=45", fechaRegistro = LocalDate.of(2020, 5, 12), password = "kawaii123"))
-        val diego = usuarioRepository.save(Usuario("Diego Morales", "Lector de fantasía épica y saga de hielo y fuego", "diego@example.com", "1190123456", "Tucumán", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=14", fechaRegistro = LocalDate.of(2018, 9, 3), password = "winter123"))
-        val marina = usuarioRepository.save(Usuario("Marina Sánchez", "Filósofa aficionada, lectora de existencialismo", "marina@example.com", "1101234567", "Salta", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=26", fechaRegistro = LocalDate.of(2023, 1, 18), password = "filosofia"))
-        val ricardo = usuarioRepository.save(Usuario("Ricardo Blanco", "Profesor de literatura, especialista en Kafka y Dostoievski", "ricardo@example.com", "1112345678", "Neuquén", TipoUsuario.PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=51", fechaRegistro = LocalDate.of(2017, 4, 7), password = "literatura"))
-        val lucia = usuarioRepository.save(Usuario("Lucía Vega", "Amante de los clásicos universales", "lucia@example.com", "1123456780", "Mar del Plata", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=29", fechaRegistro = LocalDate.of(2021, 11, 22), password = "clasicos"))
-        val mateo = usuarioRepository.save(Usuario("Mateo Ruiz", "Fan del terror japonés y novelas visuales", "mateo@example.com", "1134567891", "Santa Fe", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=15", fechaRegistro = LocalDate.of(2022, 3, 30), password = "horror123"))
-        val valentina = usuarioRepository.save(Usuario("Valentina Ortiz", "Lectora de filosofía moderna y contemporánea", "valentina@example.com", "1145678902", "Corrientes", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=47", fechaRegistro = LocalDate.of(2020, 8, 14), password = "nietzsche"))
-        val jorge = usuarioRepository.save(Usuario("Jorge Paz", "Coleccionista de primeras ediciones de Borges", "jorge@example.com", "1156789023", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=33", fechaRegistro = LocalDate.of(2016, 2, 9), password = "aleph123"))
+        val ana = crearUsuario(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15), password = "password123"))
+        val carlos = crearUsuario(Usuario("Carlos Méndez", "Fanático de la ciencia ficción", "carlos@example.com", "1134567890", "Rosario", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=17", fechaRegistro = LocalDate.of(2022, 7, 29), password = "contraseñasegura"))
+        val laura = crearUsuario(Usuario("Laura Romero", "Apasionada por los clásicos", "laura@example.com", "1145678901", "Córdoba", TipoUsuario.PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=21", fechaRegistro = LocalDate.of(2019, 11, 9), password = "perritoslindos1"))
+        val marcos = crearUsuario(Usuario("Marcos Díaz", "Le gustan los libros de diseño", "marcos@example.com", "1156789012", "Mendoza", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=12", fechaRegistro = LocalDate.of(2024, 2, 21), password = "muchalucha"))
+        val sofia = crearUsuario(Usuario("Sofía Torres", "Lectora de romance y drama", "sofia@example.com", "1167890123", "La Plata", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=24", password = "123456789"))
+        val pablo = crearUsuario(Usuario("Pablo Fernández", "Coleccionista de literatura clásica", "pablo@example.com", "1178901234", "San Martín", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = null, password = "hacker123"))
+        val yuki = crearUsuario(Usuario("PepitaAA", "Otaku empedernida, fan de light novels y anime", "yuki@example.com", "1189012345", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=45", fechaRegistro = LocalDate.of(2020, 5, 12), password = "kawaii123"))
+        val diego = crearUsuario(Usuario("Diego Morales", "Lector de fantasía épica y saga de hielo y fuego", "diego@example.com", "1190123456", "Tucumán", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=14", fechaRegistro = LocalDate.of(2018, 9, 3), password = "winter123"))
+        val marina = crearUsuario(Usuario("Marina Sánchez", "Filósofa aficionada, lectora de existencialismo", "marina@example.com", "1101234567", "Salta", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=26", fechaRegistro = LocalDate.of(2023, 1, 18), password = "filosofia"))
+        val ricardo = crearUsuario(Usuario("Ricardo Blanco", "Profesor de literatura, especialista en Kafka y Dostoievski", "ricardo@example.com", "1112345678", "Neuquén", TipoUsuario.PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=51", fechaRegistro = LocalDate.of(2017, 4, 7), password = "literatura"))
+        val lucia = crearUsuario(Usuario("Lucía Vega", "Amante de los clásicos universales", "lucia@example.com", "1123456780", "Mar del Plata", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=29", fechaRegistro = LocalDate.of(2021, 11, 22), password = "clasicos"))
+        val mateo = crearUsuario(Usuario("Mateo Ruiz", "Fan del terror japonés y novelas visuales", "mateo@example.com", "1134567891", "Santa Fe", TipoUsuario.LECTOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=15", fechaRegistro = LocalDate.of(2022, 3, 30), password = "horror123"))
+        val valentina = crearUsuario(Usuario("Valentina Ortiz", "Lectora de filosofía moderna y contemporánea", "valentina@example.com", "1145678902", "Corrientes", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=47", fechaRegistro = LocalDate.of(2020, 8, 14), password = "nietzsche"))
+        val jorge = crearUsuario(Usuario("Jorge Paz", "Coleccionista de primeras ediciones de Borges", "jorge@example.com", "1156789023", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=33", fechaRegistro = LocalDate.of(2016, 2, 9), password = "aleph123"))
 
         // ----------------------- LIBROS ------------------------------------
         val libro1 = LibroComun("https://images.cdn2.buscalibre.com/fit-in/360x360/50/a6/50a6be83ca56322a70e2d07c4bcfed3e.jpg", "Dune", "Épica de ciencia ficción en Arrakis", Genero.CIENCIA_FICCION, "Frank Herbert", 688, "9780441172719", Idioma.INGLES, "Ace Books", LocalDate.of(1965, 8, 1), EstadoLibro.EXCELENTE, ana.id)

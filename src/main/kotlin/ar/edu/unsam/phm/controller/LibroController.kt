@@ -7,8 +7,11 @@ import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.mapper.ReseniaMapper
 //import ar.edu.unsam.phm.mapper.ReseñaMapper
+import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.LibroService
+import ar.edu.unsam.phm.service.LogService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
@@ -33,6 +36,8 @@ class LibroController {
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var objectMapper: ObjectMapper
+    @Autowired
+    private lateinit var logService: LogService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
@@ -41,9 +46,10 @@ class LibroController {
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
-        @RequestParam userId: Long
+        @RequestParam userId: Long //TODO: Borrar acá y del front también
     ): PageDTO<LibroDTO> {
-        return libroService.buscarLibrosPaginados(filtros, userId)
+        val usuarioId = SecurityUtils.getCurrentUserId()
+        return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
 
  */
@@ -61,6 +67,10 @@ class LibroController {
     ): LibroDTO {
         val libro = libroService.obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(userId)
+        val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
+
+        //Dataminer de clicks
+        logService.logDetalleLibroClick(lector, libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
@@ -76,18 +86,19 @@ class LibroController {
         )
 
         return LibroMapper.toDTO(libro).copy(
-            bibliokarma = bibliokarmaCalculado
+            bibliokarma = bibliokarmaCalculado,
+            duenioNombre = duenio.nombre
         )
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
-/*
+
     @GetMapping("/{id}/resenias/{pageNumber}")
-    fun obtenerResenias(@PathVariable id: Long, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
+    fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseñasPaginadasPorId(id, pageNumber, 5)
-        return ResponseEntity.ok(ReseñaMapper.toPageDTO(resenias) )
+        return ResponseEntity.ok(ReseniaMapper.toPageDTO(resenias) )
     }
- */
+
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
 
     //Obtención del Libro por ID para edición
