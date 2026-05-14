@@ -1,7 +1,5 @@
 package ar.edu.unsam.phm.domain
 
-import jakarta.persistence.Entity
-import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.index.Indexed

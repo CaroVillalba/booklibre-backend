@@ -4,7 +4,6 @@ import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RefreshTokenRequestDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.dto.TokenResponseDTO
-import ar.edu.unsam.phm.exception.*
 import ar.edu.unsam.phm.exception.UserConflictError
 import ar.edu.unsam.phm.service.AuthService
 import org.springframework.http.ResponseEntity

@@ -92,17 +92,11 @@ abstract class Libro (
     fun validar() {
         if (titulo.isBlank()) throw BusinessException("El título es obligatorio")
         if (autor.isBlank()) throw BusinessException("El autor es obligatorio")
-        if (isbn13.length != 13 || !isbn13.all { it.isDigit() }) {
-            throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
-        }
-        if (cantidadPaginas <= 0) {
-            throw BusinessException("La cantidad de páginas debe ser mayor a 0")
-        }
+        if (isbn13.length != 13 || !isbn13.all { it.isDigit() }) throw BusinessException("El ISBN13 debe tener exactamente 13 dígitos numéricos")
+        if (cantidadPaginas <= 0) throw BusinessException("La cantidad de páginas debe ser mayor a 0")
         if (imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
         if (editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
-        if (fechaPublicacion.isAfter(LocalDate.now())) {
-            throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
-        }
+        if (fechaPublicacion.isAfter(LocalDate.now())) throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
     }
 }
 

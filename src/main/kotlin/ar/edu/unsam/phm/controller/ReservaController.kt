@@ -1,10 +1,14 @@
 package ar.edu.unsam.phm.controller
 
+import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
+import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.dto.ReseniaDTO
 import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.ReservaService
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -17,17 +21,17 @@ class ReservaController(private val reservaService: ReservaService) {
         reservaService.crearReserva(dto)
     }
 
-    /*
+/*
     @GetMapping("/buscar")
     fun buscar(@RequestParam value: String): List<ReservaDTO> {
         return reservaService.buscar(value)
     }
+ */
 
     /////////////////////////////////////////////PRESTAMOS////////////////////////////////////////////////////
 
     @GetMapping("/mis-prestamos")
     fun misPrestamos(
-        @RequestParam usuarioId: Long, //Sacar del jwt
         @RequestParam(defaultValue = "") busqueda: String,
         @RequestParam(defaultValue = "PRESTADOS_A_MI") tipo: String,
         @RequestParam(defaultValue = "0") page: Int,
@@ -49,10 +53,11 @@ class ReservaController(private val reservaService: ReservaService) {
 
         return reservaService.misPrestamos(usuarioId, filtros)
     }
- */
+
     @PostMapping("/{id}/resenia")
+    @PreAuthorize("@reservaSecurity.esTitularDeLaReserva(#id)")
     fun agregarResenia(
-            @PathVariable id: Long,
+        @PathVariable id: Long,
         @RequestBody dto: ReseniaDTO,
     ): ResponseEntity<Void> {
         val autorId = SecurityUtils.getCurrentUserId()

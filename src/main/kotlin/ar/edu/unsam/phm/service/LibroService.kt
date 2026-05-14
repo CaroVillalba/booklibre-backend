@@ -22,7 +22,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+
+import kotlin.math.ceil
+=======
 import java.time.temporal.ChronoUnit
+
 
 @Service
 class LibroService {
@@ -47,9 +51,6 @@ class LibroService {
 
         return libro
     }
-
-    fun obtenerLibroPorReservaId(reservaId: Long) = libroRepository.findLibroByReservaId(reservaId)
-        .orElseThrow { ElementDoesNotExistException("Reserva $reservaId no encontrada") }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -160,23 +161,25 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/*
+
     fun getLibrosDeDuenioPaginados(
-        usuarioId: String,
+        usuarioId: Long,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
-
         usuarioService.getUsuarioPorId(usuarioId)
         val hoy = LocalDate.now()
+
+        val reservasHoy = reservaRepository.findByFechaDesdeAndFechaHasta(hoy)
+        val idsReservados = reservasHoy.map { it.libroId }
 
         return when (estado.uppercase()) {
             "DISPONIBLE" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                hoy = hoy,
+                idsFiltro = idsReservados,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -187,7 +190,7 @@ class LibroService {
 
             "PRESTADO" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                hoy = hoy,
+                idsFiltro = idsReservados,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -197,55 +200,115 @@ class LibroService {
             )
 
             else -> {
-                val pageable = PageRequest.of(
-                    page,
-                    size,
-                    buildSortParaProjection(sortBy, direction)
-                )
+                if (sortBy.lowercase() == "disponibilidad") {
+                    val totalDisponibles = libroRepository.countByDuenioIdAndActivoTrueAndIdNotIn(usuarioId, idsReservados)
+                    val totalPrestados = libroRepository.countByDuenioIdAndActivoTrueAndIdIn(usuarioId, idsReservados)
 
-                val librosPage =
-                    libroRepository.findTodosConDisponibilidadByDuenioId(usuarioId, hoy, pageable)
+                    if (direction.equals("desc", ignoreCase = true)) {
 
-                toPageDTO(
-                    librosPage.map { row ->
-                        LibroUsuarioDTO(
-                            id = row.id,
-                            titulo = row.titulo,
-                            imgUrl = row.imgUrl,
-                            autor = row.autor,
-                            genero = row.genero,
-                            disponible = row.disponible,
-                            fechaAgregado = row.fechaAgregado,
+                        buildMergedPage(
+                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            totalFirst = totalDisponibles,
+                            totalSecond = totalPrestados,
+                            firstQuery = libroRepository::findDisponiblesByDuenioId,
+                            secondQuery = libroRepository::findPrestadosByDuenioId,
+                            firstDisponible = true,
+                            secondDisponible = false
+                        )
+                    } else {
+
+                        buildMergedPage(
+                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            totalFirst = totalPrestados,
+                            totalSecond = totalDisponibles,
+                            firstQuery = libroRepository::findPrestadosByDuenioId,
+                            secondQuery = libroRepository::findDisponiblesByDuenioId,
+                            firstDisponible = false,
+                            secondDisponible = true
                         )
                     }
-                )
+                } else {
+
+                    val pageable = PageRequest.of(
+                        page,
+                        size,
+                        buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
+                    )
+
+                    val librosPage = libroRepository.findTodosByDuenioId(usuarioId, pageable)
+
+                    toPageDTO(
+                        librosPage.map { it.toLibroUsuarioDTO(!idsReservados.contains(it.id)) }
+                    )
+                }
             }
         }
     }
 
     private fun getPageLibrosPorEstado(
         usuarioId: Long,
-        hoy: LocalDate,
+        idsFiltro: List<ObjectId>,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         disponible: Boolean,
-        query: (Long, LocalDate, Pageable) -> Page<Libro>
+        query: (Long, List<ObjectId>, Pageable) -> Page<Libro>
     ): PageDTO<LibroUsuarioDTO> {
-
         val pageable = PageRequest.of(
             page,
             size,
             buildSortParaLibro(sortBy, direction)
         )
 
-        val librosPage = query(usuarioId, hoy, pageable)
+        val librosPage = query(usuarioId, idsFiltro, pageable)
 
         return toPageDTO(
-            librosPage.map { libro ->
-                libro.toLibroUsuarioDTO(disponible)
-            }
+            librosPage.map { it.toLibroUsuarioDTO(disponible) }
+        )
+    }
+
+    private fun buildMergedPage(
+        usuarioId: Long,
+        idsReservados: List<ObjectId>,
+        page: Int,
+        size: Int,
+        sortBy: String,
+        direction: String,
+        totalFirst: Long,
+        totalSecond: Long,
+        firstQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
+        secondQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
+        firstDisponible: Boolean,
+        secondDisponible: Boolean,
+    ): PageDTO<LibroUsuarioDTO> {
+        val offset = (page * size).toLong()
+        val results = mutableListOf<LibroUsuarioDTO>()
+        val sort = buildSortParaLibro(sortBy, direction)
+
+        val firstTake = maxOf(0L, minOf(size.toLong(), totalFirst - offset))
+        if (firstTake > 0) {
+            val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
+            firstQuery(usuarioId, idsReservados, firstPage).content
+                .take(firstTake.toInt())
+                .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
+        }
+
+        val remaining = size - results.size
+        if (remaining > 0) {
+            val secondOffset = maxOf(0L, offset - totalFirst)
+            val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
+            secondQuery(usuarioId, idsReservados, secondPage).content
+                .take(remaining)
+                .mapTo(results) { it.toLibroUsuarioDTO(secondDisponible) }
+        }
+
+        return PageDTO(
+            content = results,
+            page = page,
+            size = size,
+            totalElements = (totalFirst + totalSecond).toInt(),
+            totalPages = ceil((totalFirst + totalSecond) / size.toDouble()).toInt()
         )
     }
 
@@ -257,7 +320,7 @@ class LibroService {
             titulo = this.titulo,
             imgUrl = this.imgUrl,
             autor = this.autor,
-            genero = this.genero!!,
+            genero = this.genero,
             disponible = disponible,
             fechaAgregado = this.fechaAgregado,
         )
@@ -273,8 +336,6 @@ class LibroService {
         )
     }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
             Sort.Direction.DESC
@@ -288,26 +349,11 @@ class LibroService {
             else -> "fechaAgregado"
         }
 
-        return Sort.by(sortDirection, property)
+        return Sort.by(
+            Sort.Order(sortDirection, property),
+            Sort.Order(Sort.Direction.ASC, "_id")
+        )
     }
-
-    private fun buildSortParaProjection(sortBy: String, direction: String): Sort {
-        val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
-            Sort.Direction.DESC
-        } else {
-            Sort.Direction.ASC
-        }
-
-        val property = when (sortBy.lowercase()) {
-            "titulo" -> "titulo"
-            "fechaagregado" -> "fechaAgregado"
-            "disponibilidad" -> "disponible"
-            else -> "fechaAgregado"
-        }
-
-        return Sort.by(sortDirection, property)
-    }
- */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

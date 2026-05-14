@@ -15,10 +15,12 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.springframework.security.config.Customizer
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 class SecurityConfig {
     @Autowired
     lateinit var jwtAuthenticationFilter: JWTAuthenticationFilter
@@ -54,7 +56,6 @@ class SecurityConfig {
                 it.requestMatchers(HttpMethod.POST, "/v1/reservas/*/resenia")
                     .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
-                // Todo lo demás requiere estar logueado
                 it.anyRequest().authenticated()
             }
             .sessionManagement {
