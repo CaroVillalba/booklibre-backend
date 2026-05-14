@@ -47,20 +47,7 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 
-data class ReservaEmbebida(
-    var lectorId: Long,
-    var fechaDesde: LocalDate,
-    var fechaHasta: LocalDate,
-    var resenia: ReseniaEmbebida? = null,
-    var bibliokarmasCalculados: Int = 0
-)
 
-data class ReseniaEmbebida(
-    var autorId: Long,
-    var rating: Int,
-    var texto: String,
-    var fecha: LocalDate
-)
 
 @Document(collection = "libros")
 abstract class Libro (
@@ -85,7 +72,6 @@ abstract class Libro (
     open var fechaAgregado: LocalDate = LocalDate.now()
     open var ratingPromedio: Double? = null
 
-    open var reservas: MutableList<ReservaEmbebida> = mutableListOf()
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
