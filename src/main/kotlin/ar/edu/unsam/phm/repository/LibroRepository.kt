@@ -139,32 +139,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         pageable: Pageable
     ): Page<Libro>
 
-    /*
-    @Query(
-        $$"""{
-        'activo': true,
-        $and: [
-            { $or: [
-                { 'titulo': { $regex: ?0, $options: 'i' } },
-                { 'autor': { $regex: ?0, $options: 'i' } }
-            ]},
-            { 'genero': { $in: ?1 } },
-            { 'cantidadPaginas': { $gte: ?2, $lte: ?3 } }
-        ]
-    }"""
-    )
-    fun searchPagedAndOrdered(
-        titulo: String?,
-        generos: List<Genero>?,
-        paginasMin: Int?,
-        paginasMax: Int?,
-        isbn13: String?,
-        prestadoPorUsuario: String?,
-        desde: LocalDate,
-        hasta: LocalDate,
-        pageable: Pageable
-    ): Page<Libro>
-*/
+
 
     @Query($$"{ 'duenioId': ?0, 'activo': true, '_id': { '$nin': ?1 } }")
     fun findDisponiblesByDuenioId(
