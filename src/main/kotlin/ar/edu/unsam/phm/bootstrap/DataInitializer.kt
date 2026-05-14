@@ -1,7 +1,7 @@
 package ar.edu.unsam.phm.bootstrap
 
 import ar.edu.unsam.phm.domain.*
-import ar.edu.unsam.phm.repository.AnalyticsRepository
+//import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
@@ -13,7 +13,7 @@ import java.time.LocalDate
 class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
-    private val analyticsRepository: AnalyticsRepository,
+    //private val analyticsRepository: AnalyticsRepository,
     private val reservaRepository: ReservaRepository
 ) {
     //Cambiar esto si se corren los test de integracion
@@ -22,7 +22,7 @@ class DataInitializer(
     //para crear un user + un useranalytics
     fun crearUsuario(usuario: Usuario): Usuario {
         var u = usuarioRepository.save(usuario)
-        analyticsRepository.save(UserAnalytics(usuario.id!!))
+        //analyticsRepository.save(UserAnalytics(usuario.id!!))
         return u
     }
 
@@ -36,7 +36,7 @@ class DataInitializer(
         println("Inicializando base de datos con datos de prueba...")
 
         //Si la DB esta vacia, puede que el mongo todavia tenga cosas. Borra la coleccion de analytics por las dudas.
-        analyticsRepository.deleteAll()
+        //analyticsRepository.deleteAll()
 
         // ----------------------- USUARIOS ------------------------------------
         val ana = crearUsuario(Usuario("Ana García", "Lectora ávida y coleccionista", "ana@example.com", "1123456789", "Buenos Aires", TipoUsuario.LECTOR_PUBLICADOR, 0, fotoPerfil = "https://i.pravatar.cc/150?img=32", fechaRegistro = LocalDate.of(2021, 3, 15), password = "password123"))

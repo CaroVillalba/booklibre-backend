@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
@@ -10,6 +11,7 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
+import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
@@ -20,12 +22,18 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+
 import kotlin.math.ceil
+=======
+import java.time.temporal.ChronoUnit
+
 
 @Service
 class LibroService {
     @Autowired
     private lateinit var libroRepository: LibroRepository
+    @Autowired
+    private lateinit var usuarioRepository: UsuarioRepository
     @Autowired
     private lateinit var usuarioService: UsuarioService
     @Autowired
@@ -46,56 +54,82 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-/*
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
+
+
+        var duenioIdFiltro: Long? = null
+        if (!filtros.prestadoPorUsuario.isNullOrBlank()) {
+            val usuario = usuarioRepository.findByNombreContainingIgnoreCase(filtros.prestadoPorUsuario)
+            duenioIdFiltro = usuario?.id
+        }
+
+
+        val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
+        val isbnQuery = if (filtros.isbn.isNullOrBlank()) ".*" else filtros.isbn
+
+
         val sortField = when (filtros.sortBy.lowercase()) {
-            "duenionombre" -> "duenio.nombre"
             "autor" -> "autor"
             "titulo" -> "titulo"
+            "duenionombre" -> "titulo"
             else -> "titulo"
         }
-        val sort: Sort = if (filtros.direction.equals("desc", ignoreCase = true)) {
-            Sort.by(Sort.Order.desc(sortField))
+
+        val direction = if (filtros.direction.equals("desc", ignoreCase = true)) {
+            Sort.Direction.DESC
         } else {
-            Sort.by(Sort.Order.asc(sortField))
+            Sort.Direction.ASC
         }
-        val pageRequest: Pageable = PageRequest.of(filtros.page, filtros.size, sort)
 
-        val librosPage = libroRepository.searchPagedAndOrdered(
-            filtros.titulo,
-            filtros.generos,
-            filtros.paginasMin,
-            filtros.paginasMax,
-            filtros.isbn,
-            filtros.prestadoPorUsuario,
-            filtros.desde,
-            filtros.hasta,
-            pageRequest
-        )
-        val ids = librosPage.content.map { it.id!! }
+        val sort = Sort.by(direction, sortField)
+        val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
 
-        val reservasPorLibro = reservaRepository.countReservasTotales(ids)
-            .associate { (id, count) ->
-                id as Long to (count as Long).toInt()
-            }
+
+        val librosPage = if (filtros.generos.isNullOrEmpty()) {
+            libroRepository.searchPagedWithoutGeneros(
+                tituloQuery,
+                filtros.paginasMin,
+                filtros.paginasMax,
+                isbnQuery,
+                duenioIdFiltro,
+                filtros.desde,
+                filtros.hasta,
+                pageRequest
+            )
+        } else {
+            libroRepository.searchPagedWithGeneros(
+                tituloQuery,
+                filtros.generos,
+                filtros.paginasMin,
+                filtros.paginasMax,
+                isbnQuery,
+                duenioIdFiltro,
+                filtros.desde,
+                filtros.hasta,
+                pageRequest
+            )
+        }
+
+
+        val duenioIds = librosPage.content.mapNotNull { it.duenioId }.distinct()
+        val duenios = if (duenioIds.isNotEmpty()) {
+            usuarioRepository.findAllById(duenioIds).associateBy { it.id }
+        } else {
+            emptyMap()
+        }
+
 
         val librosDTO = librosPage.content.map { libro ->
+            val duenioNombre = duenios[libro.duenioId]?.nombre ?: "Desconocido"
+            val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
 
-            val reservasTotales = reservasPorLibro[libro.id] ?: 0
-
-            //metodo en el libro que traiga la cantidad de reservas @calculated
-            val bibliokarma = BibliokarmaCalculator.calcular(
-                libro,
-                lector,
-                reservasTotales,
-                filtros.desde,
-                filtros.hasta
+            LibroMapper.toDTO(libro).copy(
+                duenioNombre = duenioNombre,
+                bibliokarma = bibliokarma
             )
-
-            LibroMapper.toDTO(libro)
-                .copy(bibliokarma = bibliokarma)
         }
+
         return PageDTO(
             content = librosDTO,
             page = librosPage.number,
@@ -104,7 +138,13 @@ class LibroService {
             totalPages = librosPage.totalPages
         )
     }
-*/
+
+    private fun calcularBibliokarma(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): Int {
+        val puntosPorDias = ChronoUnit.DAYS.between(desde, hasta).toInt() + 1
+        val puntosDias = puntosPorDias * 5
+        val plus = libro.calcularPlus(lector)
+        return puntosDias + plus
+    }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional

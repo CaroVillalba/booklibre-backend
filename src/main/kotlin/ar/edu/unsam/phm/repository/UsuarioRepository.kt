@@ -20,4 +20,11 @@ interface UsuarioRepository : JpaRepository<Usuario, Long> {
     fun searchByExactUsername(nombre: String): Usuario? = findByNombre(nombre)
 
     fun searchByExactEmail(email: String): Usuario? = findByEmail(email)
+
+
+    fun findByNombreContainingIgnoreCase(nombre: String): Usuario?
+
+    @Query(value = "SELECT * FROM usuariosConMuchasReservas(:n)",nativeQuery = true)
+    fun buscarLectoresConMuchasReservas(n: Int): List<Usuario>
+
 }
