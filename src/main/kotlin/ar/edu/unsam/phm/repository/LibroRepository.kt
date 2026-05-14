@@ -25,6 +25,115 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    @Query("""
+        {
+            'activo': true,
+            ${'$'}and: [
+                {
+                    ${'$'}or: [
+                        { 'titulo': { ${'$'}regex: ?0, ${'$'}options: 'i' } },
+                        { 'autor': { ${'$'}regex: ?0, ${'$'}options: 'i' } }
+                    ]
+                },
+                { 'genero': { ${'$'}in: ?1 } },
+                {
+                    ${'$'}or: [
+                        { 'cantidadPaginas': { ${'$'}gte: ?2 } },
+                        { ${'$'}expr: { ${'$'}eq: [?2, null] } }
+                    ]
+                },
+                {
+                    ${'$'}or: [
+                        { 'cantidadPaginas': { ${'$'}lte: ?3 } },
+                        { ${'$'}expr: { ${'$'}eq: [?3, null] } }
+                    ]
+                },
+                { 'isbn13': { ${'$'}regex: ?4, ${'$'}options: 'i' } },
+                {
+                    ${'$'}or: [
+                        { 'duenioId': ?5 },
+                        { ${'$'}expr: { ${'$'}eq: [?5, null] } }
+                    ]
+                }
+            ],
+            'reservas': {
+                ${'$'}not: {
+                    ${'$'}elemMatch: {
+                        ${'$'}and: [
+                            { 'fechaDesde': { ${'$'}lte: ?7 } },
+                            { 'fechaHasta': { ${'$'}gte: ?6 } }
+                        ]
+                    }
+                }
+            }
+        }
+    """)
+    fun searchPagedWithGeneros(
+        titulo: String,
+        generos: List<Genero>,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn13: String,
+        duenioId: Long?,
+        desde: LocalDate,
+        hasta: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
+
+
+    @Query("""
+        {
+            'activo': true,
+            ${'$'}and: [
+                {
+                    ${'$'}or: [
+                        { 'titulo': { ${'$'}regex: ?0, ${'$'}options: 'i' } },
+                        { 'autor': { ${'$'}regex: ?0, ${'$'}options: 'i' } }
+                    ]
+                },
+                {
+                    ${'$'}or: [
+                        { 'cantidadPaginas': { ${'$'}gte: ?1 } },
+                        { ${'$'}expr: { ${'$'}eq: [?1, null] } }
+                    ]
+                },
+                {
+                    ${'$'}or: [
+                        { 'cantidadPaginas': { ${'$'}lte: ?2 } },
+                        { ${'$'}expr: { ${'$'}eq: [?2, null] } }
+                    ]
+                },
+                { 'isbn13': { ${'$'}regex: ?3, ${'$'}options: 'i' } },
+                {
+                    ${'$'}or: [
+                        { 'duenioId': ?4 },
+                        { ${'$'}expr: { ${'$'}eq: [?4, null] } }
+                    ]
+                }
+            ],
+            'reservas': {
+                ${'$'}not: {
+                    ${'$'}elemMatch: {
+                        ${'$'}and: [
+                            { 'fechaDesde': { ${'$'}lte: ?6 } },
+                            { 'fechaHasta': { ${'$'}gte: ?5 } }
+                        ]
+                    }
+                }
+            }
+        }
+    """)
+    fun searchPagedWithoutGeneros(
+        titulo: String,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn13: String,
+        duenioId: Long?,
+        desde: LocalDate,
+        hasta: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
+
     /*
     @Query(
         $$"""{

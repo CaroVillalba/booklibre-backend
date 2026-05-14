@@ -42,7 +42,6 @@ class LibroController {
     /////////////////////////////////////HOME/////////////////////////////////////
 
     //Búsqueda de Libros desde Home:
-/*
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO,
@@ -52,7 +51,6 @@ class LibroController {
         return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
 
- */
 
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
 
