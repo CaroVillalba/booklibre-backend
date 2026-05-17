@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.TipoUsuario
+//import ar.edu.unsam.phm.domain.UserAnalytics
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
@@ -9,6 +10,7 @@ import ar.edu.unsam.phm.dto.UsuarioDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.UserNotFoundException
 import ar.edu.unsam.phm.mapper.UsuarioMapper
+//import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import jakarta.transaction.Transactional
@@ -22,8 +24,14 @@ class UsuarioService {
     lateinit var usuarioRepository: UsuarioRepository
     @Autowired
     lateinit var libroRepository: LibroRepository
+
     @Autowired
     lateinit var reservaRepository: ReservaRepository
+
+
+    //@Autowired
+    //lateinit var analyticsRepository: AnalyticsRepository
+
 
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario

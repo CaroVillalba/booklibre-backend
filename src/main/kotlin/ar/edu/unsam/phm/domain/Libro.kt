@@ -47,6 +47,19 @@ enum class Idioma {
     JsonSubTypes.Type(value = LibroColeccionable::class, name = "COLECCIONABLE")
 )
 
+data class ReservaEmbebida(
+    val reservaId: Long,
+    val fechaDesde: LocalDate,
+    val fechaHasta: LocalDate,
+)
+
+data class ReseniaEmbebida(
+    val autorId: Long,
+    val autorNombre: String,
+    var rating: Double,
+    var texto: String
+)
+
 @Document(collection = "libros")
 abstract class Libro (
     open var imgUrl: String,
@@ -61,6 +74,7 @@ abstract class Libro (
     open var fechaPublicacion: LocalDate,
     open var estado: EstadoLibro,
     open var duenioId: Long? = null,
+    open var duenioNombre: String? = null,
     open var cantidadDeReservas: Int = 0,
     open var activo: Boolean = true,
 ){
@@ -68,8 +82,11 @@ abstract class Libro (
     open var id: ObjectId? = null
 
     open var fechaAgregado: LocalDate = LocalDate.now()
-
     open var ratingPromedio: Double? = null
+
+    open var reservas: MutableList<ReservaEmbebida> = mutableListOf()
+
+    open var resenias: MutableList<ReseniaEmbebida> = mutableListOf()
 
     abstract fun calcularPlus(usuario: Usuario): Int
 
@@ -81,6 +98,21 @@ abstract class Libro (
         if (imgUrl.isBlank()) throw BusinessException("La URL de la imagen es obligatoria")
         if (editorial.isBlank()) throw BusinessException("La editorial es obligatoria")
         if (fechaPublicacion.isAfter(LocalDate.now())) throw BusinessException("La fecha de publicación no puede ser posterior a hoy")
+    }
+
+    fun agregarReservaEmbebida(reserva: ReservaEmbebida) {
+        reservas.add(reserva)
+    }
+
+    fun agregarReseniaEmbebida(resenia: ReseniaEmbebida) {
+        resenias.add(resenia)
+        if (resenias.size > 3) {
+            resenias.removeAt(0)
+        }
+    }
+
+    fun limpiarReservasPasadas(){
+        reservas.removeIf { it.fechaHasta.isBefore(LocalDate.now()) }
     }
 }
 
@@ -97,7 +129,8 @@ class LibroComun(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenioId: Long? = null
+    duenioId: Long? = null,
+    duenioNombre: String? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
@@ -117,7 +150,8 @@ class LibroConDedicatoria(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenioId: Long? = null
+    duenioId: Long? = null,
+    duenioNombre: String? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * cantidadDeReservas)
@@ -136,7 +170,8 @@ class LibroColeccionable(
     editorial: String,
     fechaPublicacion: LocalDate,
     estado: EstadoLibro,
-    duenioId: Long? = null
+    duenioId: Long? = null,
+    duenioNombre: String? = null
 ) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()

@@ -1,15 +1,19 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseniaMapper
+
 import ar.edu.unsam.phm.security.SecurityUtils
+
 //import ar.edu.unsam.phm.mapper.ReseñaMapper
 import ar.edu.unsam.phm.service.LibroService
-import ar.edu.unsam.phm.service.LogService
+import ar.edu.unsam.phm.service.AnalyticsService
 import ar.edu.unsam.phm.service.ReservaService
 import ar.edu.unsam.phm.service.UsuarioService
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
@@ -36,12 +40,11 @@ class LibroController {
     @Autowired
     private lateinit var objectMapper: ObjectMapper
     @Autowired
-    private lateinit var logService: LogService
+    private lateinit var analyticsService: AnalyticsService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
     //Búsqueda de Libros desde Home:
-/*
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO
@@ -49,7 +52,7 @@ class LibroController {
         val usuarioId = SecurityUtils.getCurrentUserId()
         return libroService.buscarLibrosPaginados(filtros, usuarioId)
     }
- */
+
 
     /////////////////////////////////////DETALLE-LIBRO/////////////////////////////////////
 
@@ -68,7 +71,7 @@ class LibroController {
         val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
 
         //Dataminer de clicks
-        logService.logDetalleLibroClick(lector, libro)
+        analyticsService.logDetalleLibroClick(lector, libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)

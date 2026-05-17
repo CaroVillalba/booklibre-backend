@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.index.Indexed
 import org.springframework.data.mongodb.core.mapping.Document
 
+/*
 @Document("analytics")
 class UserAnalytics (
     @Indexed(unique = true)
@@ -20,3 +21,4 @@ class UserAnalytics (
         clickLogs.add(log)
     }
 }
+*/

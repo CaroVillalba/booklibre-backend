@@ -13,7 +13,7 @@ object LibroMapper {
         libro: Libro
     ): LibroDTO {
         return LibroDTO(
-            libro.id,
+            libro.id!!.toHexString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
