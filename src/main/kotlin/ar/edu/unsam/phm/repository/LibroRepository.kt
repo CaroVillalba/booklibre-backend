@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.repository
 
-import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
@@ -17,11 +16,13 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
-    fun countByDuenioIdAndActivoTrueAndIdNotIn(duenioId: Long, idsReservados: List<ObjectId>): Long // TODO: ESTOS METODOS HAY QUE SACARLOS CUANDO SE HAGA LO DE LIBROS DEL USUARIO
+    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }", count = true)
+    fun countDisponiblesByDuenioId(duenioId: Long, hoy: LocalDate): Long
 
-    fun countByDuenioIdAndActivoTrueAndIdIn(duenioId: Long, idsReservados: List<ObjectId>): Long // TODO: ESTOS METODOS HAY QUE SACARLOS CUANDO SE HAGA LO DE LIBROS DEL USUARIO
+    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }", count = true)
+    fun countPrestadosByDuenioId(duenioId: Long, hoy: LocalDate): Long
 
-    @Query("{ '\$or': [ { 'titulo': { \$regex: ?0, \$options: 'i' } }, { 'autor': { \$regex: ?0, \$options: 'i' } } ] }", fields = "{ '_id': 1 }")
+    @Query($$"{ '$or': [ { 'titulo': { $regex: ?0, $options: 'i' } }, { 'autor': { $regex: ?0, $options: 'i' } } ] }", fields = "{ '_id': 1 }")
     fun findIdsByBusqueda(busqueda: String): List<Libro>
 
     fun findByDuenioId(duenioId: Long): List<Libro>
@@ -164,23 +165,19 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): Page<Libro>
 */
 
-    @Query("""
-    { 'duenioId': ?0, 'activo': true,
-      'reservas': { ${'$'}not: { ${'$'}elemMatch: {
-          'fechaDesde': { ${'$'}lte: ?1 },
-          'fechaHasta': { ${'$'}gte: ?1 }
-      }}}}
-""")
-    fun findDisponiblesByDuenioId(duenioId: Long, hoy: LocalDate, pageable: Pageable): Page<Libro>
+    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }")
+    fun findDisponiblesByDuenioId(
+        duenioId: Long,
+        hoy: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
 
-    @Query("""
-    { 'duenioId': ?0, 'activo': true,
-      'reservas': { ${'$'}elemMatch: {
-          'fechaDesde': { ${'$'}lte: ?1 },
-          'fechaHasta': { ${'$'}gte: ?1 }
-      }}}
-""")
-    fun findPrestadosByDuenioId(duenioId: Long, hoy: LocalDate, pageable: Pageable): Page<Libro>
+    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }")
+    fun findPrestadosByDuenioId(
+        duenioId: Long,
+        hoy: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
 
     @Query("{ 'duenioId': ?0, 'activo': true }")
     fun findTodosByDuenioId(
