@@ -133,13 +133,10 @@ class LibroService {
         usuarioService.getUsuarioPorId(usuarioId)
         val hoy = LocalDate.now()
 
-        val reservasHoy = reservaRepository.findByFechaDesdeAndFechaHasta(hoy)
-        val idsReservados = reservasHoy.map { it.libroId }
-
         return when (estado.uppercase()) {
             "DISPONIBLE" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                idsFiltro = idsReservados,
+                hoy = hoy,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -150,7 +147,7 @@ class LibroService {
 
             "PRESTADO" -> getPageLibrosPorEstado(
                 usuarioId = usuarioId,
-                idsFiltro = idsReservados,
+                hoy = hoy,
                 page = page,
                 size = size,
                 sortBy = sortBy,
@@ -161,13 +158,13 @@ class LibroService {
 
             else -> {
                 if (sortBy.lowercase() == "disponibilidad") {
-                    val totalDisponibles = libroRepository.countByDuenioIdAndActivoTrueAndIdNotIn(usuarioId, idsReservados)
-                    val totalPrestados = libroRepository.countByDuenioIdAndActivoTrueAndIdIn(usuarioId, idsReservados)
+                    val totalDisponibles = libroRepository.countDisponiblesByDuenioId(usuarioId, hoy)
+                    val totalPrestados = libroRepository.countPrestadosByDuenioId(usuarioId, hoy)
 
                     if (direction.equals("desc", ignoreCase = true)) {
 
                         buildMergedPage(
-                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            usuarioId, hoy, page, size, sortBy, direction,
                             totalFirst = totalDisponibles,
                             totalSecond = totalPrestados,
                             firstQuery = libroRepository::findDisponiblesByDuenioId,
@@ -178,7 +175,7 @@ class LibroService {
                     } else {
 
                         buildMergedPage(
-                            usuarioId, idsReservados, page, size, sortBy, direction,
+                            usuarioId, hoy, page, size, sortBy, direction,
                             totalFirst = totalPrestados,
                             totalSecond = totalDisponibles,
                             firstQuery = libroRepository::findPrestadosByDuenioId,
@@ -198,7 +195,7 @@ class LibroService {
                     val librosPage = libroRepository.findTodosByDuenioId(usuarioId, pageable)
 
                     toPageDTO(
-                        librosPage.map { it.toLibroUsuarioDTO(!idsReservados.contains(it.id)) }
+                        librosPage.map { it.toLibroUsuarioDTO(it.estaDisponible(hoy)) }
                     )
                 }
             }
@@ -207,13 +204,13 @@ class LibroService {
 
     private fun getPageLibrosPorEstado(
         usuarioId: Long,
-        idsFiltro: List<ObjectId>,
+        hoy: LocalDate,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         disponible: Boolean,
-        query: (Long, List<ObjectId>, Pageable) -> Page<Libro>
+        query: (Long, LocalDate, Pageable) -> Page<Libro>
     ): PageDTO<LibroUsuarioDTO> {
         val pageable = PageRequest.of(
             page,
@@ -221,7 +218,7 @@ class LibroService {
             buildSortParaLibro(sortBy, direction)
         )
 
-        val librosPage = query(usuarioId, idsFiltro, pageable)
+        val librosPage = query(usuarioId, hoy, pageable)
 
         return toPageDTO(
             librosPage.map { it.toLibroUsuarioDTO(disponible) }
@@ -230,15 +227,15 @@ class LibroService {
 
     private fun buildMergedPage(
         usuarioId: Long,
-        idsReservados: List<ObjectId>,
+        hoy: LocalDate,
         page: Int,
         size: Int,
         sortBy: String,
         direction: String,
         totalFirst: Long,
         totalSecond: Long,
-        firstQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
-        secondQuery: (Long, List<ObjectId>, Pageable) -> Page<Libro>,
+        firstQuery: (Long, LocalDate, Pageable) -> Page<Libro>,
+        secondQuery: (Long, LocalDate, Pageable) -> Page<Libro>,
         firstDisponible: Boolean,
         secondDisponible: Boolean,
     ): PageDTO<LibroUsuarioDTO> {
@@ -249,7 +246,7 @@ class LibroService {
         val firstTake = maxOf(0L, minOf(size.toLong(), totalFirst - offset))
         if (firstTake > 0) {
             val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
-            firstQuery(usuarioId, idsReservados, firstPage).content
+            firstQuery(usuarioId, hoy, firstPage).content
                 .take(firstTake.toInt())
                 .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
         }
@@ -258,7 +255,7 @@ class LibroService {
         if (remaining > 0) {
             val secondOffset = maxOf(0L, offset - totalFirst)
             val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
-            secondQuery(usuarioId, idsReservados, secondPage).content
+            secondQuery(usuarioId, hoy, secondPage).content
                 .take(remaining)
                 .mapTo(results) { it.toLibroUsuarioDTO(secondDisponible) }
         }
@@ -284,6 +281,13 @@ class LibroService {
             disponible = disponible,
             fechaAgregado = this.fechaAgregado,
         )
+    }
+
+    fun Libro.estaDisponible(hoy: LocalDate): Boolean {
+        return reservas.none {
+            !hoy.isBefore(it.fechaDesde) &&
+                    !hoy.isAfter(it.fechaHasta)
+        }
     }
 
     private fun <T> toPageDTO(page: Page<T>): PageDTO<T> {
