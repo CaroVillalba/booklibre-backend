@@ -34,20 +34,29 @@ class ReservaService(
 
         if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
 
-        val reservas = reservaRepository.findByLibroId(libro.id!!)
 
-        val noDisponible = reservas.any {
-            it.seSuperponeConRango(dto.fechaDesde, dto.fechaHasta)
+
+        val noDisponible = reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(libro.id!!,dto.fechaHasta,dto.fechaDesde)
+
+        if (noDisponible){
+            sincronizarReservasEmbebidas(libro)
+            throw BusinessException("El libro no se encuentra disponible")
         }
-
-        if (noDisponible) throw BusinessException("El libro no se encuentra disponible")
 
         val reserva = lector.realizarReserva(libro, dto.fechaDesde, dto.fechaHasta)
 
         if (reserva.fechasPasadas()) throw BusinessException("No se pueden realizar reservas para fechas pasadas")
 
-        reservaRepository.save(reserva)
+        val reservaGuardada = reservaRepository.save(reserva)
 
+        libro.limpiarReservasPasadas()
+        libro.agregarReservaEmbebida(
+            ReservaEmbebida(
+                reservaId = reservaGuardada.id!!,
+                fechaDesde = reservaGuardada.fechaDesde,
+                fechaHasta = reservaGuardada.fechaHasta,
+            )
+        )
         libroRepository.save(libro)
     }
 
@@ -71,14 +80,24 @@ class ReservaService(
             )
         )
 
+        reservaRepository.save(reserva)
+
         recalcularRatingPromedio(libro.id!!)
 
+        libro.agregarReseniaEmbebida(
+            ReseniaEmbebida(
+                autorId = autor.id!!,
+                autorNombre = autor.nombre,
+                rating = rating,
+                texto = texto
+            )
+        )
         libroRepository.save(libro)
     }
 
-    /*
-    fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
-    */
+
+    // fun buscar(value: String): List<ReservaDTO> = reservaRepository.findByLibroTituloContainingIgnoreCase(value).map { reserva -> ReservaMapper.toDTO(reserva) }
+
     /////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun misPrestamos(
@@ -147,6 +166,24 @@ class ReservaService(
             if (ratings.isEmpty()) null
             else ratings.average()
 
+        libroRepository.save(libro)
+    }
+
+    private fun sincronizarReservasEmbebidas(libro: Libro) {
+        val reservasVigentes  = reservaRepository.findByLibroIdAndFechaHastaGreaterThanEqual(libro.id!!, LocalDate.now())
+        libro.limpiarReservasPasadas()
+        reservasVigentes.forEach { reserva ->
+            if(libro.reservas.none {it.reservaId == reserva.id}) {
+                libro.agregarReservaEmbebida(
+                    ReservaEmbebida(
+                        reservaId = reserva.id!!,
+                        fechaDesde = reserva.fechaDesde,
+                        fechaHasta = reserva.fechaHasta,
+                    )
+                )
+            }
+
+        }
         libroRepository.save(libro)
     }
 }

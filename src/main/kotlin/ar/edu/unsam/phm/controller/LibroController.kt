@@ -1,8 +1,10 @@
 package ar.edu.unsam.phm.controller
 
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
+import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseniaMapper
