@@ -678,6 +678,36 @@ class DataInitializer(
             libro.ratingPromedio = if (ratings.isEmpty()) null else ratings.average()
         }
 
+        todasLasReservas.filter { !it.estaVencida() }.forEach { reserva ->
+            val libro = libros.find { it.id == reserva.libroId }
+            libro?.agregarReservaEmbebida(
+                ReservaEmbebida(
+                    reservaId = reserva.id!!,
+                    fechaDesde = reserva.fechaDesde,
+                    fechaHasta = reserva.fechaHasta
+                )
+            )
+        }
+
+        librosConResenias.forEach { libro ->
+            val reservasDeEsteLibro = todasLasReservas.filter { it.libroId == libro.id }
+            reservasDeEsteLibro.mapNotNull { it.resenia }.takeLast(3).forEach { resenia ->
+                libro.agregarReseniaEmbebida(
+                    ReseniaEmbebida(
+                        autorId = resenia.autor.id!!,
+                        autorNombre = resenia.autor.nombre,
+                        rating = resenia.rating,
+                        texto = resenia.texto
+                    )
+                )
+            }
+        }
+
+        val usuariosMap = listOf(ana, carlos, laura, marcos, sofia, pablo, yuki, diego, marina, ricardo, lucia, mateo, valentina, jorge).associateBy { it.id }
+        libros.forEach { libro ->
+            libro.duenioNombre = usuariosMap[libro.duenioId]?.nombre
+        }
+
         libroRepository.saveAll(libros)
 
         println("Base de datos inicializada correctamente")

@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service
 import java.time.LocalDate
 
 import kotlin.math.ceil
-=======
 import java.time.temporal.ChronoUnit
 
 
@@ -53,7 +52,7 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // TODO: EL NOMBRE DEL USUARIO ES PARTE DE LIBRO AHORA
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
 
@@ -151,6 +150,7 @@ class LibroService {
     fun crearLibro(libro: Libro, userId: Long) {
         libro.validar()
         libro.duenioId = userId
+        libro.duenioNombre = usuarioService.getUsuarioPorId(userId).nombre
         libroRepository.save(libro)
     }
 
@@ -170,81 +170,84 @@ class LibroService {
         direction: String,
         estado: String,
     ): PageDTO<LibroUsuarioDTO> {
-        usuarioService.getUsuarioPorId(usuarioId)
-        val hoy = LocalDate.now()
-
-        val reservasHoy = reservaRepository.findByFechaDesdeAndFechaHasta(hoy)
-        val idsReservados = reservasHoy.map { it.libroId }
-
-        return when (estado.uppercase()) {
-            "DISPONIBLE" -> getPageLibrosPorEstado(
-                usuarioId = usuarioId,
-                idsFiltro = idsReservados,
-                page = page,
-                size = size,
-                sortBy = sortBy,
-                direction = direction,
-                disponible = true,
-                query = libroRepository::findDisponiblesByDuenioId
-            )
-
-            "PRESTADO" -> getPageLibrosPorEstado(
-                usuarioId = usuarioId,
-                idsFiltro = idsReservados,
-                page = page,
-                size = size,
-                sortBy = sortBy,
-                direction = direction,
-                disponible = false,
-                query = libroRepository::findPrestadosByDuenioId
-            )
-
-            else -> {
-                if (sortBy.lowercase() == "disponibilidad") {
-                    val totalDisponibles = libroRepository.countByDuenioIdAndActivoTrueAndIdNotIn(usuarioId, idsReservados)
-                    val totalPrestados = libroRepository.countByDuenioIdAndActivoTrueAndIdIn(usuarioId, idsReservados)
-
-                    if (direction.equals("desc", ignoreCase = true)) {
-
-                        buildMergedPage(
-                            usuarioId, idsReservados, page, size, sortBy, direction,
-                            totalFirst = totalDisponibles,
-                            totalSecond = totalPrestados,
-                            firstQuery = libroRepository::findDisponiblesByDuenioId,
-                            secondQuery = libroRepository::findPrestadosByDuenioId,
-                            firstDisponible = true,
-                            secondDisponible = false
-                        )
-                    } else {
-
-                        buildMergedPage(
-                            usuarioId, idsReservados, page, size, sortBy, direction,
-                            totalFirst = totalPrestados,
-                            totalSecond = totalDisponibles,
-                            firstQuery = libroRepository::findPrestadosByDuenioId,
-                            secondQuery = libroRepository::findDisponiblesByDuenioId,
-                            firstDisponible = false,
-                            secondDisponible = true
-                        )
-                    }
-                } else {
-
-                    val pageable = PageRequest.of(
-                        page,
-                        size,
-                        buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
-                    )
-
-                    val librosPage = libroRepository.findTodosByDuenioId(usuarioId, pageable)
-
-                    toPageDTO(
-                        librosPage.map { it.toLibroUsuarioDTO(!idsReservados.contains(it.id)) }
-                    )
-                }
-            }
-        }
+        // TODO: AHORA LAS FECHAS ESTAN EN LIBRO Y ES MAS FACIL SABER EL ESTADO DE LOS MISMOS PARA LOS PAGINADOS DEL USUARIO
+        throw NotImplementedError("Pendiente de adaptación")
+//        usuarioService.getUsuarioPorId(usuarioId)
+//        val hoy = LocalDate.now()
+//
+//        val reservasHoy = reservaRepository.findByFechaDesdeAndFechaHasta(hoy)
+//        val idsReservados = reservasHoy.map { it.libroId }
+//
+//        return when (estado.uppercase()) {
+//            "DISPONIBLE" -> getPageLibrosPorEstado(
+//                usuarioId = usuarioId,
+//                idsFiltro = idsReservados,
+//                page = page,
+//                size = size,
+//                sortBy = sortBy,
+//                direction = direction,
+//                disponible = true,
+//                query = libroRepository::findDisponiblesByDuenioId
+//            )
+//
+//            "PRESTADO" -> getPageLibrosPorEstado(
+//                usuarioId = usuarioId,
+//                idsFiltro = idsReservados,
+//                page = page,
+//                size = size,
+//                sortBy = sortBy,
+//                direction = direction,
+//                disponible = false,
+//                query = libroRepository::findPrestadosByDuenioId
+//            )
+//
+//            else -> {
+//                if (sortBy.lowercase() == "disponibilidad") {
+//                    val totalDisponibles = libroRepository.countByDuenioIdAndActivoTrueAndIdNotIn(usuarioId, idsReservados)
+//                    val totalPrestados = libroRepository.countByDuenioIdAndActivoTrueAndIdIn(usuarioId, idsReservados)
+//
+//                    if (direction.equals("desc", ignoreCase = true)) {
+//
+//                        buildMergedPage(
+//                            usuarioId, idsReservados, page, size, sortBy, direction,
+//                            totalFirst = totalDisponibles,
+//                            totalSecond = totalPrestados,
+//                            firstQuery = libroRepository::findDisponiblesByDuenioId,
+//                            secondQuery = libroRepository::findPrestadosByDuenioId,
+//                            firstDisponible = true,
+//                            secondDisponible = false
+//                        )
+//                    } else {
+//
+//                        buildMergedPage(
+//                            usuarioId, idsReservados, page, size, sortBy, direction,
+//                            totalFirst = totalPrestados,
+//                            totalSecond = totalDisponibles,
+//                            firstQuery = libroRepository::findPrestadosByDuenioId,
+//                            secondQuery = libroRepository::findDisponiblesByDuenioId,
+//                            firstDisponible = false,
+//                            secondDisponible = true
+//                        )
+//                    }
+//                } else {
+//
+//                    val pageable = PageRequest.of(
+//                        page,
+//                        size,
+//                        buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
+//                    )
+//
+//                    val librosPage = libroRepository.findTodosByDuenioId(usuarioId, pageable)
+//
+//                    toPageDTO(
+//                        librosPage.map { it.toLibroUsuarioDTO(!idsReservados.contains(it.id)) }
+//                    )
+//                }
+//            }
+//        }
     }
 
+    // TODO: UNA VEZ REFACTORIZADO EL METODO DE ARRIBA, VER SI ESTOS METODOS TODAVIA SE USAN
     private fun getPageLibrosPorEstado(
         usuarioId: Long,
         idsFiltro: List<ObjectId>,
@@ -373,13 +376,11 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     private fun estaDisponibleHoy(libroId: ObjectId): Boolean {
-
         val hoy = LocalDate.now()
-
-        val reservas = reservaRepository.findByLibroId(libroId)
-
-        return reservas.none { it.seSuperponeConRango(hoy, hoy) }
+        return !reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+            libroId, hoy, hoy
+        )
     }
 
-    private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.findByLibroId(libroId).any { it.esFutura() }
+    private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 }
