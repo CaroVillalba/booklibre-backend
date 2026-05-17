@@ -52,10 +52,8 @@ class LibroService {
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // TODO: EL NOMBRE DEL USUARIO ES PARTE DE LIBRO AHORA
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
-
 
         var duenioIdFiltro: Long? = null
         if (!filtros.prestadoPorUsuario.isNullOrBlank()) {
@@ -63,10 +61,8 @@ class LibroService {
             duenioIdFiltro = usuario?.id
         }
 
-
         val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
         val isbnQuery = if (filtros.isbn.isNullOrBlank()) ".*" else filtros.isbn
-
 
         val sortField = when (filtros.sortBy.lowercase()) {
             "autor" -> "autor"
@@ -83,7 +79,6 @@ class LibroService {
 
         val sort = Sort.by(direction, sortField)
         val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
-
 
         val librosPage = if (filtros.generos.isNullOrEmpty()) {
             libroRepository.searchPagedWithoutGeneros(
@@ -110,21 +105,11 @@ class LibroService {
             )
         }
 
-
-        val duenioIds = librosPage.content.mapNotNull { it.duenioId }.distinct()
-        val duenios = if (duenioIds.isNotEmpty()) {
-            usuarioRepository.findAllById(duenioIds).associateBy { it.id }
-        } else {
-            emptyMap()
-        }
-
-
         val librosDTO = librosPage.content.map { libro ->
-            val duenioNombre = duenios[libro.duenioId]?.nombre ?: "Desconocido"
             val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
 
             LibroMapper.toDTO(libro).copy(
-                duenioNombre = duenioNombre,
+                duenioNombre = libro.duenioNombre ?: "Desconocido",
                 bibliokarma = bibliokarma
             )
         }
@@ -324,7 +309,7 @@ class LibroService {
         )
     }
 
-    fun Libro.estaDisponible(hoy: LocalDate): Boolean {
+    private fun Libro.estaDisponible(hoy: LocalDate): Boolean {
         return reservas.none {
             !hoy.isBefore(it.fechaDesde) &&
                     !hoy.isAfter(it.fechaHasta)
