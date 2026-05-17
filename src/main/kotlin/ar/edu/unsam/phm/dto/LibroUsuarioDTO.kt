@@ -12,4 +12,5 @@ data class LibroUsuarioDTO(
     val genero: Genero, //TODO: Usa el tipo de dominio directamente, mientras que los otros DTO usan String. Hay que elegir una convencion.
     val disponible: Boolean,
     val fechaAgregado: LocalDate,
+    var clicks: Long = 0
 )
