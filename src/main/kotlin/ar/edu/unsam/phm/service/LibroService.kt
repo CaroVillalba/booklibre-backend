@@ -221,7 +221,13 @@ class LibroService {
                         buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
                     )
 
-                    val librosAggregate = libroRepository.findTodosByDuenioId(usuarioId, pageable.offset, pageable.pageSize.toLong())
+                    val librosAggregate = libroRepository.findTodosByDuenioId(
+                        usuarioId,
+                        pageable.offset,
+                        pageable.pageSize.toLong(),
+                        pageable.sort.first().property,
+                        if (pageable.sort.first().direction == Sort.Direction.ASC) 1 else -1
+                    )
                     val librosTotal = librosAggregate.metadata.first().total
                     val librosPage = librosAggregate.data
 
@@ -250,7 +256,7 @@ class LibroService {
         sortBy: String,
         direction: String,
         disponible: Boolean,
-        query: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks
+        query: (Long, LocalDate, Long, Long, String, Int) -> LibrosPaginadosClicks
     ): PageDTO<LibroUsuarioDTO> {
         val pageable = PageRequest.of(
             page,
@@ -258,7 +264,14 @@ class LibroService {
             buildSortParaLibro(sortBy, direction)
         )
 
-        val librosAggregate = query(usuarioId, hoy, pageable.offset, pageable.pageSize.toLong())
+        val librosAggregate = query(
+            usuarioId,
+            hoy,
+            pageable.offset,
+            pageable.pageSize.toLong(),
+            pageable.sort.first().property,
+            if (pageable.sort.first().direction == Sort.Direction.ASC) 1 else -1
+        )
         val librosTotal = librosAggregate.metadata.first().total
         val librosPage = librosAggregate.data
 
@@ -280,8 +293,8 @@ class LibroService {
         direction: String,
         totalFirst: Long,
         totalSecond: Long,
-        firstQuery: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks,
-        secondQuery: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks,
+        firstQuery: (Long, LocalDate, Long, Long, String, Int) -> LibrosPaginadosClicks,
+        secondQuery: (Long, LocalDate, Long, Long, String, Int) -> LibrosPaginadosClicks,
         firstDisponible: Boolean,
         secondDisponible: Boolean,
     ): PageDTO<LibroUsuarioDTO> {
@@ -293,7 +306,14 @@ class LibroService {
         if (firstTake > 0) {
             val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
 
-            val firstAggregate = firstQuery(usuarioId, hoy, firstPage.offset, firstPage.pageSize.toLong())
+            val firstAggregate = firstQuery(
+                usuarioId,
+                hoy,
+                firstPage.offset,
+                firstPage.pageSize.toLong(),
+                firstPage.sort.first().property,
+                if (firstPage.sort.first().direction == Sort.Direction.ASC) 1 else -1
+            )
             val firstLibros = firstAggregate.data
             val firstTotal = firstAggregate.metadata.first().total
 
@@ -301,11 +321,20 @@ class LibroService {
                 .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
         }
 
+
+
         val remaining = size - results.size
         if (remaining > 0) {
             val secondOffset = maxOf(0L, offset - totalFirst)
             val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
-            val secondAggregate = secondQuery(usuarioId, hoy, secondPage.offset, secondPage.pageSize.toLong())
+            val secondAggregate = secondQuery(
+                usuarioId,
+                hoy,
+                secondPage.offset,
+                secondPage.pageSize.toLong(),
+                secondPage.sort.first().property,
+                if (secondPage.sort.first().direction == Sort.Direction.ASC) 1 else -1
+            )
             val secondLibros = secondAggregate.data
             val secondTotal = secondAggregate.metadata.first().total
 
@@ -413,3 +442,8 @@ class LibroService {
 
     private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 }
+
+data class AggregateSort(
+    val field: String, //Nombre del campo
+    val direction: Int, //1 or -1
+)

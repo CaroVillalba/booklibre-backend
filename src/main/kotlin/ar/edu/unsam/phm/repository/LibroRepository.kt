@@ -180,6 +180,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     @Aggregation(pipeline = [
         $$"{\$match: { 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        "{\$sort: { ?4: ?5 }}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
         "{\$project: { clicks: 0 }}",
         $$$"""{
@@ -205,12 +206,15 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         duenioId: Long,
         hoy: LocalDate,
         skip: Long,
-        limit: Long
+        limit: Long,
+        sortField: String,
+        sortDirection: Int
     ): LibrosPaginadosClicks
 
     @Aggregation(pipeline = [
         $$"{\$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        "{\$sort: { ?4: ?5 }}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
         "{\$project: { clicks: 0 }}",
         $$$"""{
@@ -236,12 +240,15 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         duenioId: Long,
         hoy: LocalDate,
         skip: Long,
-        limit: Long
+        limit: Long,
+        sortField: String,
+        sortDirection: Int
     ): LibrosPaginadosClicks
 
     @Aggregation(pipeline = [
         $$"{\$match: { 'duenioId': ?0, 'activo': true }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        "{\$sort: { ?3: ?4 }}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
         "{\$project: { clicks: 0 }}",
         $$$"""{
@@ -266,7 +273,9 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findTodosByDuenioId(
         duenioId: Long,
         skip: Long,
-        limit: Long
+        limit: Long,
+        sortField: String,
+        sortDirection: Int
     ): LibrosPaginadosClicks
 
     fun countByDuenioId(duenioId: Long): Long
