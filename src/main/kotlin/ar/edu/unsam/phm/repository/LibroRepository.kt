@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Reserva
 import ar.edu.unsam.phm.repository.projections.LibroConClicks
+import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -176,43 +177,97 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 */
 
 
-    //@Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }")
     @Aggregation(pipeline = [
         $$"{\$match: { 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}"
+        "{\$project: { clicks: 0 }}",
+        $$$"""{
+            $facet: {
+                metadata: [{ $count: "total"}],
+                data: [
+                    {$skip: ?2},
+                    {$limit: ?3},
+                    {
+                        $replaceRoot: {
+                            newRoot: {
+                                libro: $$ROOT,
+                                clickCount: "$clickCount"
+                            }
+                        }
+                    }
+                ]   
+            } 
+        }
+        """
     ])
     fun findDisponiblesByDuenioId(
         duenioId: Long,
         hoy: LocalDate,
-        pageable: Pageable
-    ): Slice<LibroConClicks>
+        skip: Long,
+        limit: Long
+    ): LibrosPaginadosClicks
 
-    //@Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }")
     @Aggregation(pipeline = [
         $$"{\$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}"
+        "{\$project: { clicks: 0 }}",
+        $$$"""{
+            $facet: {
+                metadata: [{ $count: "total"}],
+                data: [
+                    {$skip: ?2},
+                    {$limit: ?3},
+                    {
+                        $replaceRoot: {
+                            newRoot: {
+                                libro: $$ROOT,
+                                clickCount: "$clickCount"
+                            }
+                        }
+                    }
+                ]   
+            } 
+        }
+        """
     ])
     fun findPrestadosByDuenioId(
         duenioId: Long,
         hoy: LocalDate,
-        pageable: Pageable
-    ): Slice<LibroConClicks>
+        skip: Long,
+        limit: Long
+    ): LibrosPaginadosClicks
 
-    //@Query("{ 'duenioId': ?0, 'activo': true }")
     @Aggregation(pipeline = [
         $$"{\$match: { 'duenioId': ?0, 'activo': true }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}"
+        "{\$project: { clicks: 0 }}",
+        $$$"""{
+            $facet: {
+                metadata: [{ $count: "total"}],
+                data: [
+                    {$skip: ?1},
+                    {$limit: ?2},
+                    {
+                        $replaceRoot: {
+                            newRoot: {
+                                libro: $$ROOT,
+                                clickCount: "$clickCount"
+                            }
+                        }
+                    }
+                ]   
+            } 
+        }
+        """
     ])
     fun findTodosByDuenioId(
         duenioId: Long,
-        pageable: Pageable
-    ): Slice<LibroConClicks>
+        skip: Long,
+        limit: Long
+    ): LibrosPaginadosClicks
 
     fun countByDuenioId(duenioId: Long): Long
 }

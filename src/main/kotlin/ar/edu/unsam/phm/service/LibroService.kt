@@ -12,24 +12,21 @@ import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
-import ar.edu.unsam.phm.repository.projections.LibroConClicks
+import ar.edu.unsam.phm.repository.projections.LibroClicksDecorator
+import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.mongodb.core.MongoTemplate
-import org.springframework.data.mongodb.core.aggregation.Aggregation
-import org.springframework.data.mongodb.core.aggregation.ArrayOperators
-import org.springframework.data.mongodb.core.query.Criteria
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
 import kotlin.math.ceil
 import java.time.temporal.ChronoUnit
+import kotlin.math.floor
 
 
 @Service
@@ -224,12 +221,16 @@ class LibroService {
                         buildSortParaLibro(sortBy, direction)  // ← cambiás buildSortParaProjection por buildSortParaLibro
                     )
 
-                    val librosSlice = libroRepository.findTodosByDuenioId(usuarioId, pageable).toList()
-                    val librosCount = libroRepository.countByDuenioId(usuarioId)
-                    val librosPage = PageImpl<LibroConClicks>(librosSlice, pageable, librosCount)
+                    val librosAggregate = libroRepository.findTodosByDuenioId(usuarioId, pageable.offset, pageable.pageSize.toLong())
+                    val librosTotal = librosAggregate.metadata.first().total
+                    val librosPage = librosAggregate.data
 
-                    toPageDTO(
-                        librosPage.map { it.toLibroUsuarioDTO(it.estaDisponible(hoy)) }
+                    PageDTO(
+                        librosPage.map { it.toLibroUsuarioDTO(it.libro.estaDisponible(hoy)) },
+                        pageable.pageNumber,
+                        pageable.pageSize,
+                        librosTotal.toInt(),
+                        floor(librosTotal.toDouble()/pageable.pageNumber).toInt()
                     )
                 }
             }
@@ -249,7 +250,7 @@ class LibroService {
         sortBy: String,
         direction: String,
         disponible: Boolean,
-        query: (Long, List<ObjectId>, Pageable) -> Page<LibroConClicks>
+        query: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks
     ): PageDTO<LibroUsuarioDTO> {
         val pageable = PageRequest.of(
             page,
@@ -257,10 +258,16 @@ class LibroService {
             buildSortParaLibro(sortBy, direction)
         )
 
-        val librosPage = query(usuarioId, hoy, pageable)
+        val librosAggregate = query(usuarioId, hoy, pageable.offset, pageable.pageSize.toLong())
+        val librosTotal = librosAggregate.metadata.first().total
+        val librosPage = librosAggregate.data
 
-        return toPageDTO(
-            librosPage.map { it.toLibroUsuarioDTO(disponible) }
+        return PageDTO(
+            librosPage.map { it.toLibroUsuarioDTO(disponible) },
+            page,
+            size,
+            librosTotal.toInt(),
+            floor(librosTotal.toDouble()/pageable.pageNumber).toInt()
         )
     }
 
@@ -273,8 +280,8 @@ class LibroService {
         direction: String,
         totalFirst: Long,
         totalSecond: Long,
-        firstQuery: (Long, List<ObjectId>, Pageable) -> Page<LibroConClicks>,
-        secondQuery: (Long, List<ObjectId>, Pageable) -> Page<LibroConClicks>,
+        firstQuery: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks,
+        secondQuery: (Long, LocalDate, Long, Long) -> LibrosPaginadosClicks,
         firstDisponible: Boolean,
         secondDisponible: Boolean,
     ): PageDTO<LibroUsuarioDTO> {
@@ -285,8 +292,12 @@ class LibroService {
         val firstTake = maxOf(0L, minOf(size.toLong(), totalFirst - offset))
         if (firstTake > 0) {
             val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
-            firstQuery(usuarioId, hoy, firstPage).content
-                .take(firstTake.toInt())
+
+            val firstAggregate = firstQuery(usuarioId, hoy, firstPage.offset, firstPage.pageSize.toLong())
+            val firstLibros = firstAggregate.data
+            val firstTotal = firstAggregate.metadata.first().total
+
+            firstLibros.take(firstTake.toInt())
                 .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
         }
 
@@ -294,8 +305,11 @@ class LibroService {
         if (remaining > 0) {
             val secondOffset = maxOf(0L, offset - totalFirst)
             val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
-            secondQuery(usuarioId, hoy, secondPage).content
-                .take(remaining)
+            val secondAggregate = secondQuery(usuarioId, hoy, secondPage.offset, secondPage.pageSize.toLong())
+            val secondLibros = secondAggregate.data
+            val secondTotal = secondAggregate.metadata.first().total
+
+            secondLibros.take(remaining)
                 .mapTo(results) { it.toLibroUsuarioDTO(secondDisponible) }
         }
 
@@ -308,17 +322,17 @@ class LibroService {
         )
     }
 
-    private fun LibroConClicks.toLibroUsuarioDTO(
+    private fun LibroClicksDecorator.toLibroUsuarioDTO(
         disponible: Boolean
     ): LibroUsuarioDTO {
         return LibroUsuarioDTO(
-            id = this.id,
-            titulo = this.titulo,
-            imgUrl = this.imgUrl,
-            autor = this.autor,
-            genero = this.genero,
+            id = this.libro.id,
+            titulo = this.libro.titulo,
+            imgUrl = this.libro.imgUrl,
+            autor = this.libro.autor,
+            genero = this.libro.genero,
             disponible = disponible,
-            fechaAgregado = this.fechaAgregado,
+            fechaAgregado = this.libro.fechaAgregado,
             clicks = this.clickCount
         )
     }
@@ -339,6 +353,20 @@ class LibroService {
             totalPages = page.totalPages,
         )
     }
+
+    private fun <T> listToPageDTO(
+        list: List<T>,
+        page: Int,
+        size: Int,
+        totalElements: Int,
+        totalPages: Int
+    ): PageDTO<T> = PageDTO(
+        content = list,
+        page = page,
+        size = size,
+        totalElements = totalElements,
+        totalPages = totalPages
+    )
 
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {

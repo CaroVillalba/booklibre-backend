@@ -1,8 +1,8 @@
 package ar.edu.unsam.phm.repository.projections
 
-import ar.edu.unsam.phm.domain.EstadoLibro
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Idioma
+import ar.edu.unsam.phm.domain.Libro
 import org.bson.types.ObjectId
 import java.time.LocalDate
 
@@ -24,5 +24,19 @@ data class LibroConClicks(
     val activo: Boolean,
     val fechaAgregado: LocalDate,
     val ratingPromedio: Double,
-    val clickCount: Int
+    val clickCount: Long
+)
+
+data class LibroClicksDecorator(
+    val libro: Libro,
+    val clickCount: Long
+)
+
+data class LibrosPaginadosClicks(
+    val data: List<LibroClicksDecorator>,
+    val metadata: List<TotalMetadata>
+)
+
+data class TotalMetadata(
+    val total: Long
 )
