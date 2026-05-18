@@ -28,7 +28,7 @@ object LibroMapper {
             libro.fechaPublicacion,
             libro.estado.name,
             libro.duenioId,
-            duenioNombre = "",
+            duenioNombre = libro.duenioNombre ?: "Desconocido",
             bibliokarma = 0
         )
     }

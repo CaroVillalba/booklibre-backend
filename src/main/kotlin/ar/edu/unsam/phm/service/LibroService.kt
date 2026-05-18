@@ -109,7 +109,6 @@ class LibroService {
             val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
 
             LibroMapper.toDTO(libro).copy(
-                duenioNombre = libro.duenioNombre ?: "Desconocido",
                 bibliokarma = bibliokarma
             )
         }

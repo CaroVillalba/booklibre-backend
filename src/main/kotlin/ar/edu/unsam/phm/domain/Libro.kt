@@ -131,7 +131,7 @@ class LibroComun(
     estado: EstadoLibro,
     duenioId: Long? = null,
     duenioNombre: String? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId, duenioNombre) {
     override fun calcularPlus(usuario: Usuario): Int {
         val factor = if (usuario.biblioKarmas < 1000) 5 else 2
         return cantidadPaginas * factor
@@ -152,7 +152,7 @@ class LibroConDedicatoria(
     estado: EstadoLibro,
     duenioId: Long? = null,
     duenioNombre: String? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId, duenioNombre) {
     override fun calcularPlus(usuario: Usuario): Int {
         return 200 + (10 * cantidadDeReservas)
     }
@@ -172,7 +172,7 @@ class LibroColeccionable(
     estado: EstadoLibro,
     duenioId: Long? = null,
     duenioNombre: String? = null
-) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId) {
+) : Libro(imgUrl, titulo, descripcion, genero, autor, cantidadPaginas, isbn13, idioma,  editorial, fechaPublicacion, estado, duenioId, duenioNombre) {
     override fun calcularPlus(usuario: Usuario): Int {
         val quintaParte = ceil(usuario.biblioKarmas / 5.0).toInt()
         return quintaParte + cantidadPaginas
