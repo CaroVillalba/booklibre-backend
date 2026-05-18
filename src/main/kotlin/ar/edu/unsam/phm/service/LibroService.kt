@@ -55,19 +55,14 @@ class LibroService {
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
         val lector = usuarioService.getUsuarioPorId(userId)
 
-        var duenioIdFiltro: Long? = null
-        if (!filtros.prestadoPorUsuario.isNullOrBlank()) {
-            val usuario = usuarioRepository.findByNombreContainingIgnoreCase(filtros.prestadoPorUsuario)
-            duenioIdFiltro = usuario?.id
-        }
-
         val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
         val isbnQuery = if (filtros.isbn.isNullOrBlank()) ".*" else filtros.isbn
+        val duenioNombreFiltro = if (filtros.prestadoPorUsuario.isNullOrBlank()) ".*" else filtros.prestadoPorUsuario
 
         val sortField = when (filtros.sortBy.lowercase()) {
             "autor" -> "autor"
             "titulo" -> "titulo"
-            "duenionombre" -> "titulo"
+            "duenionombre" -> "duenioNombre"
             else -> "titulo"
         }
 
@@ -86,7 +81,7 @@ class LibroService {
                 filtros.paginasMin,
                 filtros.paginasMax,
                 isbnQuery,
-                duenioIdFiltro,
+                duenioNombreFiltro,
                 filtros.desde,
                 filtros.hasta,
                 pageRequest
@@ -98,7 +93,7 @@ class LibroService {
                 filtros.paginasMin,
                 filtros.paginasMax,
                 isbnQuery,
-                duenioIdFiltro,
+                duenioNombreFiltro,
                 filtros.desde,
                 filtros.hasta,
                 pageRequest

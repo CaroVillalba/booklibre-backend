@@ -32,47 +32,47 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
     @Query(
         $$"""
-        {
-            'activo': true,
-            $and: [
-                {
-                    $or: [
-                        { 'titulo': { $regex: ?0, $options: 'i' } },
-                        { 'autor': { $regex: ?0, $options: 'i' } }
+    {
+        'activo': true,
+        $and: [
+            {
+                $or: [
+                    { 'titulo': { $regex: ?0, $options: 'i' } },
+                    { 'autor': { $regex: ?0, $options: 'i' } }
+                ]
+            },
+            { 'genero': { $in: ?1 } },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $gte: ?2 } },
+                    { $expr: { $eq: [?2, null] } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $lte: ?3 } },
+                    { $expr: { $eq: [?3, null] } }
+                ]
+            },
+            { 'isbn13': { $regex: ?4, $options: 'i' } },
+            {
+                $or: [
+                    { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                    { $expr: { $eq: [?5, null] } }
+                ]
+            }
+        ],
+        'reservas': {
+            $not: {
+                $elemMatch: {
+                    $and: [
+                        { 'fechaDesde': { $lte: ?7 } },
+                        { 'fechaHasta': { $gte: ?6 } }
                     ]
-                },
-                { 'genero': { $in: ?1 } },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $gte: ?2 } },
-                        { $expr: { $eq: [?2, null] } }
-                    ]
-                },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $lte: ?3 } },
-                        { $expr: { $eq: [?3, null] } }
-                    ]
-                },
-                { 'isbn13': { $regex: ?4, $options: 'i' } },
-                {
-                    $or: [
-                        { 'duenioId': ?5 },
-                        { $expr: { $eq: [?5, null] } }
-                    ]
-                }
-            ],
-            'reservas': {
-                $not: {
-                    $elemMatch: {
-                        $and: [
-                            { 'fechaDesde': { $lte: ?7 } },
-                            { 'fechaHasta': { $gte: ?6 } }
-                        ]
-                    }
                 }
             }
         }
+    }
     """
     )
     fun searchPagedWithGeneros(
@@ -81,7 +81,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         paginasMin: Int?,
         paginasMax: Int?,
         isbn13: String,
-        duenioId: Long?,
+        duenioNombre: String?,  // ← CAMBIO DE PARÁMETRO
         desde: LocalDate,
         hasta: LocalDate,
         pageable: Pageable
@@ -89,46 +89,46 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
     @Query(
         $$"""
-        {
-            'activo': true,
-            $and: [
-                {
-                    $or: [
-                        { 'titulo': { $regex: ?0, $options: 'i' } },
-                        { 'autor': { $regex: ?0, $options: 'i' } }
+    {
+        'activo': true,
+        $and: [
+            {
+                $or: [
+                    { 'titulo': { $regex: ?0, $options: 'i' } },
+                    { 'autor': { $regex: ?0, $options: 'i' } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $gte: ?1 } },
+                    { $expr: { $eq: [?1, null] } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $lte: ?2 } },
+                    { $expr: { $eq: [?2, null] } }
+                ]
+            },
+            { 'isbn13': { $regex: ?3, $options: 'i' } },
+            {
+                $or: [
+                    { 'duenioNombre': { $regex: ?4, $options: 'i' } },
+                    { $expr: { $eq: [?4, null] } }
+                ]
+            }
+        ],
+        'reservas': {
+            $not: {
+                $elemMatch: {
+                    $and: [
+                        { 'fechaDesde': { $lte: ?6 } },
+                        { 'fechaHasta': { $gte: ?5 } }
                     ]
-                },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $gte: ?1 } },
-                        { $expr: { $eq: [?1, null] } }
-                    ]
-                },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $lte: ?2 } },
-                        { $expr: { $eq: [?2, null] } }
-                    ]
-                },
-                { 'isbn13': { $regex: ?3, $options: 'i' } },
-                {
-                    $or: [
-                        { 'duenioId': ?4 },
-                        { $expr: { $eq: [?4, null] } }
-                    ]
-                }
-            ],
-            'reservas': {
-                $not: {
-                    $elemMatch: {
-                        $and: [
-                            { 'fechaDesde': { $lte: ?6 } },
-                            { 'fechaHasta': { $gte: ?5 } }
-                        ]
-                    }
                 }
             }
         }
+    }
     """
     )
     fun searchPagedWithoutGeneros(
@@ -136,7 +136,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         paginasMin: Int?,
         paginasMax: Int?,
         isbn13: String,
-        duenioId: Long?,
+        duenioNombre: String?,  // ← CAMBIO DE PARÁMETRO
         desde: LocalDate,
         hasta: LocalDate,
         pageable: Pageable
