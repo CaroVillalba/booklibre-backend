@@ -442,8 +442,3 @@ class LibroService {
 
     private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 }
-
-data class AggregateSort(
-    val field: String, //Nombre del campo
-    val direction: Int, //1 or -1
-)

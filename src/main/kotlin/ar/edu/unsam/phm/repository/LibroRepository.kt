@@ -212,7 +212,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): LibrosPaginadosClicks
 
     @Aggregation(pipeline = [
-        $$"{\$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
+        $$"{\$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }}",
         "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
         "{\$sort: { ?4: ?5 }}",
         "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
