@@ -575,6 +575,7 @@ class DataInitializer(
         val reserva83 = reservaRepository.save(Reserva(valentina, libro58.id!!, LocalDate.now().minusDays(60), LocalDate.now().minusDays(55)))
         val reserva84 = reservaRepository.save(Reserva(jorge, libro18.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
         val reserva85 = reservaRepository.save(Reserva(diego, libro81.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
+        val reserva86 = reservaRepository.save(Reserva(sofia, libro2.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
 
         // ----------------------- RESEÑAS -----------------------
         println("Agregando reseñas y recalculando ratings...")
@@ -633,6 +634,7 @@ class DataInitializer(
         reserva82.agregarResenia(Resenia(4.5, "El informe de Brodie es Borges haciendo realismo a su manera. Menos metafísica pero igual de profundo. Cuentos que parecen simples pero no lo son.", LocalDate.now().minusDays(66), mateo))
         reserva83.agregarResenia(Resenia(5.0, "Borges oral me permite escuchar su voz. Las conferencias son lúcidas y llenas de erudición. Como tener una charla con el maestro.", LocalDate.now().minusDays(54), valentina))
         reserva84.agregarResenia(Resenia(5.0, "Esta edición de Ficciones es una joya de coleccionista. Borges es atemporal y esta edición le hace justicia.", LocalDate.now().minusDays(42), jorge))
+        reserva86.agregarResenia(Resenia(3.0, "Clásico innegable, pero me resultó más agotador que iluminador. La atmósfera opresiva es efectiva aunque a veces demasiado densa.", LocalDate.now().minusDays(14), sofia))
 
         reservaRepository.saveAll(listOf(
             reserva13, reserva3, reserva7, reserva14, reserva6, reserva16, reserva15,
@@ -644,7 +646,7 @@ class DataInitializer(
             reserva57, reserva58, reserva59, reserva60, reserva61, reserva62, reserva63,
             reserva65, reserva66, reserva67,
             reserva72, reserva73, reserva74, reserva75, reserva76,
-            reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84
+            reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84,reserva86
         ))
 
         val librosConResenias = listOf(

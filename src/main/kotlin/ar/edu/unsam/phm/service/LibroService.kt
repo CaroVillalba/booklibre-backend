@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
@@ -14,6 +15,7 @@ import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.repository.projections.LibroClicksDecorator
 import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
+import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
@@ -31,6 +33,9 @@ import kotlin.math.floor
 
 @Service
 class LibroService {
+    @Autowired
+    private lateinit var analyticsService: AnalyticsService
+
     @Autowired
     private lateinit var libroRepository: LibroRepository
     @Autowired
@@ -53,6 +58,27 @@ class LibroService {
         if (libro.duenioId != userId) throw BusinessException("No tenés permisos para editar este libro")
 
         return libro
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    fun obtenerDetalle(id: ObjectId,userId: Long,desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
+        val libro = obtenerActivoPorId(id)
+        val lector = usuarioService.getUsuarioPorId(libro.duenioId!!)
+
+        analyticsService.logDetalleLibroClick(lector,libro)
+
+        val fechaDesde = desde ?: LocalDate.now()
+        val fechaHasta = hasta ?: fechaDesde.plusDays(1)
+
+        val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
+            libro,
+            lector,
+            libro.cantidadDeReservas,
+            fechaDesde,
+            fechaHasta
+        )
+
+        return LibroMapper.toDetalleDTO(libro).copy(bibliokarma = bibliokarmaCalculado)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
