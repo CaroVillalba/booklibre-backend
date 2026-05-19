@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.controller
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.ReseniaPageDTO
@@ -63,33 +64,10 @@ class LibroController {
         @PathVariable id: ObjectId,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
-    ): LibroDTO {
+    ): LibroDetalleDTO {
         val userId = SecurityUtils.getCurrentUserId()
 
-        val libro = libroService.obtenerActivoPorId(id)
-        val lector = usuarioService.getUsuarioPorId(userId)
-        val duenio = usuarioService.getUsuarioPorId(libro.duenioId!!)
-
-        //Dataminer de clicks
-        analyticsService.logDetalleLibroClick(lector, libro)
-
-        val fechaDesde = desde ?: LocalDate.now()
-        val fechaHasta = hasta ?: fechaDesde.plusDays(1)
-
-        val reservasTotales = libro.cantidadDeReservas
-
-        val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
-            libro,
-            lector,
-            reservasTotales,
-            fechaDesde,
-            fechaHasta
-        )
-
-        return LibroMapper.toDTO(libro).copy(
-            bibliokarma = bibliokarmaCalculado,
-            duenioNombre = duenio.nombre
-        )
+        return libroService.obtenerDetalle(id,userId,desde,hasta)
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
