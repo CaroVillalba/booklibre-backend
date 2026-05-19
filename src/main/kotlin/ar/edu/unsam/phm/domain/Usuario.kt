@@ -79,7 +79,7 @@ class Usuario(
 
     fun validarCredenciales(newPassword: String) {
         if (!getDefaultEncoder().matches(newPassword, this.password))
-            throw InvalidCredentialsException("Credenciales Invalidas")
+            throw InvalidCredentialsException("Credenciales Inválidas")
     }
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {

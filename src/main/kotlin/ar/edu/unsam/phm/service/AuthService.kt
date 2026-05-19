@@ -71,7 +71,7 @@ class AuthService : UserDetailsService {
 
         //Valida que el usuario exista
         if (usuario == null)
-            throw UserNotFoundException("El correo electrónico o la contraseña son incorrectos.")
+            throw UserNotFoundException("Credenciales Inválidas")
 
         return usuario
     }

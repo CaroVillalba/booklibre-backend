@@ -37,7 +37,7 @@ class AuthControllerWebMvcTest {
 
         //Si intenta logear a un usuario que no existe, debe tirar 404
         Mockito.`when`(authService.login(loginReqNonExistent)).thenAnswer {
-            throw UserNotFoundException("El correo electrónico o la contraseña son incorrectos.")}
+            throw UserNotFoundException("Credenciales Inválidas")}
         mockMvc.perform(MockMvcRequestBuilders.post("/v1/auth/login")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(loginReqNonExistent))
