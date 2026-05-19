@@ -337,7 +337,6 @@ class LibroService {
                 if (sort.first().direction == Sort.Direction.ASC) 1 else -1
             )
             val secondLibros = secondAggregate.data
-            val secondTotal = secondAggregate.metadata.first().total
 
             secondLibros.take(remaining)
                 .mapTo(results) { it.toLibroUsuarioDTO(secondDisponible) }
@@ -373,30 +372,6 @@ class LibroService {
                     !hoy.isAfter(it.fechaHasta)
         }
     }
-
-    private fun <T> toPageDTO(page: Page<T>): PageDTO<T> {
-        return PageDTO(
-            content = page.content,
-            page = page.number,
-            size = page.size,
-            totalElements = page.totalElements.toInt(),
-            totalPages = page.totalPages,
-        )
-    }
-
-    private fun <T> listToPageDTO(
-        list: List<T>,
-        page: Int,
-        size: Int,
-        totalElements: Int,
-        totalPages: Int
-    ): PageDTO<T> = PageDTO(
-        content = list,
-        page = page,
-        size = size,
-        totalElements = totalElements,
-        totalPages = totalPages
-    )
 
     private fun buildSortParaLibro(sortBy: String, direction: String): Sort {
         val sortDirection = if (direction.equals("desc", ignoreCase = true)) {
