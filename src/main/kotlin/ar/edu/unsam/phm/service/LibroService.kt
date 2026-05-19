@@ -12,7 +12,6 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
-import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.repository.projections.LibroClicksDecorator
 import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
@@ -22,30 +21,22 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
-import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.stereotype.Service
 import java.time.LocalDate
-
 import kotlin.math.ceil
 import java.time.temporal.ChronoUnit
 import kotlin.math.floor
-
 
 @Service
 class LibroService {
     @Autowired
     private lateinit var analyticsService: AnalyticsService
-
     @Autowired
     private lateinit var libroRepository: LibroRepository
-    @Autowired
-    private lateinit var usuarioRepository: UsuarioRepository
     @Autowired
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var reservaRepository: ReservaRepository
-    @Autowired
-    private lateinit var mongoTemplate: MongoTemplate
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -248,7 +239,7 @@ class LibroService {
                         pageable.sort.first().property,
                         if (pageable.sort.first().direction == Sort.Direction.ASC) 1 else -1
                     )
-                    val librosTotal = librosAggregate.metadata.first().total
+                    val librosTotal = librosAggregate.metadata.firstOrNull()?.total ?: 0
                     val librosPage = librosAggregate.data
 
                     PageDTO(
@@ -256,16 +247,12 @@ class LibroService {
                         pageable.pageNumber,
                         pageable.pageSize,
                         librosTotal.toInt(),
-                        floor(librosTotal.toDouble()/pageable.pageNumber).toInt()
+                        ceil(librosTotal.toDouble() / pageable.pageSize).toInt()
                     )
                 }
             }
         }
     }
-
-
-
-
 
     // TODO: UNA VEZ REFACTORIZADO EL METODO DE ARRIBA, VER SI ESTOS METODOS TODAVIA SE USAN
     private fun getPageLibrosPorEstado(
@@ -292,7 +279,7 @@ class LibroService {
             pageable.sort.first().property,
             if (pageable.sort.first().direction == Sort.Direction.ASC) 1 else -1
         )
-        val librosTotal = librosAggregate.metadata.first().total
+        val librosTotal = librosAggregate.metadata.firstOrNull()?.total ?: 0
         val librosPage = librosAggregate.data
 
         return PageDTO(
@@ -300,7 +287,7 @@ class LibroService {
             page,
             size,
             librosTotal.toInt(),
-            floor(librosTotal.toDouble()/pageable.pageNumber).toInt()
+            ceil(librosTotal.toDouble() / size).toInt()
         )
     }
 
@@ -324,36 +311,30 @@ class LibroService {
 
         val firstTake = maxOf(0L, minOf(size.toLong(), totalFirst - offset))
         if (firstTake > 0) {
-            val firstPage = PageRequest.of((offset / size).toInt(), size, sort)
-
             val firstAggregate = firstQuery(
                 usuarioId,
                 hoy,
-                firstPage.offset,
-                firstPage.pageSize.toLong(),
-                firstPage.sort.first().property,
-                if (firstPage.sort.first().direction == Sort.Direction.ASC) 1 else -1
+                offset,
+                firstTake,
+                sort.first().property,
+                if (sort.first().direction == Sort.Direction.ASC) 1 else -1
             )
             val firstLibros = firstAggregate.data
-            val firstTotal = firstAggregate.metadata.first().total
 
             firstLibros.take(firstTake.toInt())
                 .mapTo(results) { it.toLibroUsuarioDTO(firstDisponible) }
         }
 
-
-
         val remaining = size - results.size
         if (remaining > 0) {
             val secondOffset = maxOf(0L, offset - totalFirst)
-            val secondPage = PageRequest.of((secondOffset / size).toInt(), size, sort)
             val secondAggregate = secondQuery(
                 usuarioId,
                 hoy,
-                secondPage.offset,
-                secondPage.pageSize.toLong(),
-                secondPage.sort.first().property,
-                if (secondPage.sort.first().direction == Sort.Direction.ASC) 1 else -1
+                secondOffset,
+                remaining.toLong(),
+                sort.first().property,
+                if (sort.first().direction == Sort.Direction.ASC) 1 else -1
             )
             val secondLibros = secondAggregate.data
             val secondTotal = secondAggregate.metadata.first().total

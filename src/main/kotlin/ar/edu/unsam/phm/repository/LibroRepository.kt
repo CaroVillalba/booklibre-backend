@@ -2,20 +2,15 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.Reserva
-import ar.edu.unsam.phm.repository.projections.LibroConClicks
 import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.data.mongodb.repository.Query
-import com.mongodb.client.model.Filters.nin
 import org.springframework.data.mongodb.repository.Aggregation
 import java.time.LocalDate
 import java.util.Optional
-import  com.mongodb.client.model.Aggregates.match
-import org.springframework.data.domain.Slice
 
 interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
@@ -149,15 +144,12 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         pageable: Pageable
     ): Page<Libro>
 
-
-
-
     @Aggregation(pipeline = [
-        $$"{\$match: { 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
-        "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        "{\$sort: { ?4: ?5 }}",
-        "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}",
+        $$"{$match: { 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
+        $$"{$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        $$"{$sort: { ?4: ?5 }}",
+        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
+        $$"{$project: { clicks: 0 }}",
         $$$"""{
             $facet: {
                 metadata: [{ $count: "total"}],
@@ -187,11 +179,11 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): LibrosPaginadosClicks
 
     @Aggregation(pipeline = [
-        $$"{\$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }}",
-        "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        "{\$sort: { ?4: ?5 }}",
-        "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}",
+        $$"{$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }}",
+        $$"{$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        $$"{$sort: { ?4: ?5 }}",
+        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
+        $$"{$project: { clicks: 0 }}",
         $$$"""{
             $facet: {
                 metadata: [{ $count: "total"}],
@@ -221,11 +213,11 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): LibrosPaginadosClicks
 
     @Aggregation(pipeline = [
-        $$"{\$match: { 'duenioId': ?0, 'activo': true }}",
-        "{\$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        "{\$sort: { ?3: ?4 }}",
-        "{\$addFields: {clickCount: { \$size: '\$clicks' }}}",
-        "{\$project: { clicks: 0 }}",
+        $$"{$match: { 'duenioId': ?0, 'activo': true }}",
+        $$"{$lookup: { from: \"analytics/clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
+        $$"{$sort: { ?3: ?4 }}",
+        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
+        $$"{$project: { clicks: 0 }}",
         $$$"""{
             $facet: {
                 metadata: [{ $count: "total"}],
