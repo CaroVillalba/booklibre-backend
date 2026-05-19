@@ -33,9 +33,10 @@ object LibroMapper {
             bibliokarma = 0
         )
     }
+
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
         return LibroFormDTO(
-            libro.id,
+            libro.id!!.toHexString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),

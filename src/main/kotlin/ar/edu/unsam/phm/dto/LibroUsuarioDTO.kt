@@ -5,7 +5,7 @@ import org.bson.types.ObjectId
 import java.time.LocalDate
 
 data class LibroUsuarioDTO(
-    val id: ObjectId?,
+    val id: String?,
     val titulo: String,
     val imgUrl: String,
     val autor: String,

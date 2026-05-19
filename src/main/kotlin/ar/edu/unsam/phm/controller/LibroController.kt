@@ -60,9 +60,7 @@ class LibroController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
     ): LibroDetalleDTO {
-        val userId = SecurityUtils.getCurrentUserId()
-
-        return libroService.obtenerDetalle(id,userId,desde,hasta)
+        return libroService.obtenerDetalle(id, desde, hasta)
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro

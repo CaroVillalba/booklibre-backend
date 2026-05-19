@@ -52,7 +52,7 @@ class LibroService {
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun obtenerDetalle(id: ObjectId,userId: Long,desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
+    fun obtenerDetalle(id: ObjectId, desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
         val libro = obtenerActivoPorId(id)
         val lector = usuarioService.getUsuarioPorId(libro.duenioId!!)
 
@@ -355,7 +355,7 @@ class LibroService {
         disponible: Boolean
     ): LibroUsuarioDTO {
         return LibroUsuarioDTO(
-            id = this.libro.id,
+            id = this.libro.id!!.toHexString(),
             titulo = this.libro.titulo,
             imgUrl = this.libro.imgUrl,
             autor = this.libro.autor,

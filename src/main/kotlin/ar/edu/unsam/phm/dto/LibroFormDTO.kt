@@ -1,10 +1,9 @@
 package ar.edu.unsam.phm.dto
 
-import org.bson.types.ObjectId
 import java.time.LocalDate
 
 data class LibroFormDTO (
-    val id: ObjectId?,
+    val id: String?,
     val imgUrl: String?,
     val titulo: String,
     val tipo: String,
