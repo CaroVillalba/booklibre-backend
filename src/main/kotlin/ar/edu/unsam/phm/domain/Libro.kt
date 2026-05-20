@@ -51,6 +51,7 @@ data class ReservaEmbebida(
     val reservaId: Long,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
+    val lectorId: Long,
 )
 
 data class ReseniaEmbebida(

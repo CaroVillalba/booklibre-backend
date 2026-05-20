@@ -30,6 +30,8 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
     fun findByDuenioId(duenioId: Long): List<Libro>
 
+    fun findByReservasLectorId(lectorId: Long): List<Libro>
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Query(

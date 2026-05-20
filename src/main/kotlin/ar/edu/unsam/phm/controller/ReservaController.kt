@@ -42,6 +42,8 @@ class ReservaController(private val reservaService: ReservaService) {
 
         val usuarioId = SecurityUtils.getCurrentUserId()
 
+        println(">>>> [CONTROLLER] El ID que recuperó el JWT es: $usuarioId")
+
         val filtros = FiltroPrestamosDTO(
             busqueda = busqueda.ifBlank { null },
             tipo = tipo,

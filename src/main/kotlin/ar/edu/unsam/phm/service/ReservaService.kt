@@ -54,6 +54,7 @@ class ReservaService(
             ReservaEmbebida(
                 reservaId = reservaGuardada.id!!,
                 fechaDesde = reservaGuardada.fechaDesde,
+                lectorId = reservaGuardada.lector.id!!,
                 fechaHasta = reservaGuardada.fechaHasta,
             )
         )
@@ -105,46 +106,73 @@ class ReservaService(
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
-        usuarioRepository.findById(usuarioId)
-            .orElseThrow { ElementDoesNotExistException("Usuario $usuarioId no encontrado") }
-        val pageable = PageRequest.of(filtros.page, filtros.size)
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
-        val idsPorBusqueda = filtros.busqueda?.let {
-            libroRepository.findIdsByBusqueda(it).map { libro -> libro.id!! }
+
+        val librosMongo = if (esPrestadoAMi) {
+
+            libroRepository.findByReservasLectorId(usuarioId)
+        } else {
+
+            libroRepository.findByDuenioId(usuarioId)
         }
 
-        val paginaReservas: Page<Reserva> = if (esPrestadoAMi) {
-            reservaRepository.findPrestadosAMi(usuarioId, idsPorBusqueda, pageable)
+        val librosFiltrados = if (!filtros.busqueda.isNullOrBlank()) {
+            librosMongo.filter { libro ->
+                libro.titulo.contains(filtros.busqueda, ignoreCase = true) ||
+                        libro.autor.contains(filtros.busqueda, ignoreCase = true)
+            }
         } else {
-            val misLibrosIds = libroRepository.findByDuenioId(usuarioId).map { it.id!! }
+            librosMongo
+        }
 
-            val idsFinales = if (idsPorBusqueda != null) {
-                misLibrosIds.intersect(idsPorBusqueda.toSet()).toList()
+
+        val todasLasReservasContenidas = librosFiltrados.flatMap { libro ->
+            val reservasDelLibro = if (esPrestadoAMi) {
+
+                libro.reservas.filter { it.lectorId == usuarioId }
             } else {
-                misLibrosIds
+                libro.reservas
             }
 
-            if (idsFinales.isEmpty()) Page.empty(pageable)
-            else reservaRepository.findPrestadosPorMi(idsFinales, pageable)
+
+            reservasDelLibro.map { reservaEmbebida ->
+                Pair(libro, reservaEmbebida)
+            }
         }
 
-        val libroIdsEnPagina = paginaReservas.content.map { it.libroId }.distinct()
-        val librosMap = libroRepository.findAllById(libroIdsEnPagina).associateBy { it.id }
-
-        val prestamosDTO = paginaReservas.content.map { reserva ->
-            val libro = librosMap[reserva.libroId]
-                ?: throw ElementDoesNotExistException("Libro ${reserva.libroId} no encontrado")
-
-            PrestamoMapper.toDTO(reserva, libro, esPrestadoAMi)
+        val reservasOrdenadas = when (filtros.sortBy) {
+            "fechaDesde" -> if (filtros.direction.lowercase() == "desc") {
+                todasLasReservasContenidas.sortedByDescending { it.second.fechaDesde }
+            } else {
+                todasLasReservasContenidas.sortedBy { it.second.fechaDesde }
+            }
+            else -> todasLasReservasContenidas
         }
+
+
+        val totalElements = reservasOrdenadas.size
+        val desdeIndex = filtros.page * filtros.size
+        val hastaIndex = minOf(desdeIndex + filtros.size, totalElements)
+
+        val paginaRecortada = if (desdeIndex < totalElements) {
+            reservasOrdenadas.subList(desdeIndex, hastaIndex)
+        } else {
+            emptyList()
+        }
+
+        val prestamosDTO = paginaRecortada.map { (libro, reservaEmbebida) ->
+            PrestamoMapper.toDTODesdeMongo(reservaEmbebida, libro, esPrestadoAMi)
+        }
+
+        val totalPages = kotlin.math.ceil(totalElements.toDouble() / filtros.size).toInt()
 
         return PageDTO(
             content = prestamosDTO,
-            page = paginaReservas.number,
-            size = paginaReservas.size,
-            totalElements = paginaReservas.totalElements.toInt(),
-            totalPages = paginaReservas.totalPages
+            page = filtros.page,
+            size = filtros.size,
+            totalElements = totalElements,
+            totalPages = totalPages
         )
     }
 
@@ -178,6 +206,7 @@ class ReservaService(
                     ReservaEmbebida(
                         reservaId = reserva.id!!,
                         fechaDesde = reserva.fechaDesde,
+                        lectorId = reserva.lector.id!!,
                         fechaHasta = reserva.fechaHasta,
                     )
                 )

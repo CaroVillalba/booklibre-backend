@@ -686,7 +686,8 @@ class DataInitializer(
                 ReservaEmbebida(
                     reservaId = reserva.id!!,
                     fechaDesde = reserva.fechaDesde,
-                    fechaHasta = reserva.fechaHasta
+                    fechaHasta = reserva.fechaHasta,
+                    lectorId = reserva.lector.id!!,
                 )
             )
         }
