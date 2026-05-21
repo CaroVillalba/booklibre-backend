@@ -14,6 +14,7 @@ import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.repository.projections.LibroClicksDecorator
 import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
+import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
@@ -54,9 +55,10 @@ class LibroService {
 
     fun obtenerDetalle(id: ObjectId, desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
         val libro = obtenerActivoPorId(id)
-        val lector = usuarioService.getUsuarioPorId(libro.duenioId!!)
+        val lectorId = SecurityUtils.getCurrentUserId()
+        val lector = usuarioService.getUsuarioPorId(lectorId)
 
-        analyticsService.logDetalleLibroClick(lector,libro)
+//        analyticsService.logDetalleLibroClick(lector,libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
@@ -71,6 +73,10 @@ class LibroService {
 
         return LibroMapper.toDetalleDTO(libro).copy(bibliokarma = bibliokarmaCalculado)
     }
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {

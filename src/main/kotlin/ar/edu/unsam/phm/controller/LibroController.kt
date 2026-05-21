@@ -71,6 +71,17 @@ class LibroController {
         return ResponseEntity.ok(ReseniaMapper.toPageDTO(resenias) )
     }
 
+    /////////////////////////////////////////CLICKS///////////////////////////////////////
+
+    @PostMapping("/{id}/click")
+    fun registrarClick(@PathVariable id: ObjectId): ResponseEntity<Void> {
+        val usuarioId = SecurityUtils.getCurrentUserId()
+        val usuario = usuarioService.getUsuarioPorId(usuarioId)
+        val libro = libroService.obtenerActivoPorId(id)
+        analyticsService.logDetalleLibroClick(usuario, libro)
+        return ResponseEntity.ok().build()
+    }
+
     /////////////////////////////////////EDITAR-LIBRO/////////////////////////////////////
 
     //Obtención del Libro por ID para edición
