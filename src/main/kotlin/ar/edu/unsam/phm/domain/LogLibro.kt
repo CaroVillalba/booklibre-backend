@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document
 import java.time.LocalDateTime
 import java.util.UUID
 
-@Document("analytics/clicksLibro")
+@Document("clicksLibro")
 class LogLibro (
     val nombreUsuario: String,
     val tiempo: LocalDateTime,
