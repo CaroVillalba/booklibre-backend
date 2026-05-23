@@ -1,19 +1,19 @@
-//Punto 1 (ulises)
+// Punto 1 (Ulises) - Saber qué libro es el más cliqueado
 db["libros"].aggregate([
-    { // Se trae los clicks
+    { // Se trae los clics
         $lookup: {
-            "from":"analytics/clicksLibro",
-            "localField":"_id",
-            "remoteId":"libroId",
-            "as":"clicks"
+            "from": "analytics/clicksLibro",
+            "localField": "_id",
+            "remoteId": "libroId",
+            "as": "clicks"
         }
     },
-    { // Agrega la cuenta de los clicks
+    { // Agrega la cuenta de los clics
         $addFields: {
             clickCount: {$size: "$clicks"}
         }
     },
-    { // Ordena los resultados en orden descendente, quedando primero el libro con mas clicks
+    { // Ordena los resultados en orden descendente, quedando primero el libro con más clics
         $sort: { "clickCount":-1 }
     },
     { // Limita a 1 y se queda con el primero
@@ -21,7 +21,7 @@ db["libros"].aggregate([
     }
 ])
 
-//Punto 2 (lucia)  - Saber cuántos libros son del tipo coleccionables
+// Punto 2 (Lucía) - Saber cuántos libros son del tipo coleccionables
 db["libros"].aggregate([
     {
         $match: {
@@ -30,5 +30,34 @@ db["libros"].aggregate([
     },
     {
         $count: "cantidad_coleccionables"
+    }
+])
+
+
+
+// Punto 4 (Valentino) - Saber qué libros tienen al menos 3 reservas activas
+db["libros"].aggregate([
+    {
+        $addFields: {
+            totalActivas: {
+                $size: {
+                    $filter: {
+                        input: "$reservas",
+                        as: "reserva",
+                        cond: {
+                            $and: [
+                                {$lte: ["$$reserva.fechaDesde", new Date()]},
+                                {$gte: ["$$reserva.fechaHasta", new Date()]}
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        $match: {
+            totalActivas: {$gte: 3}
+        }
     }
 ])
