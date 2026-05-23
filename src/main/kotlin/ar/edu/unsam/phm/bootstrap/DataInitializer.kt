@@ -576,6 +576,12 @@ class DataInitializer(
         val reserva84 = reservaRepository.save(Reserva(jorge, libro18.id!!, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
         val reserva85 = reservaRepository.save(Reserva(diego, libro81.id!!, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
         val reserva86 = reservaRepository.save(Reserva(sofia, libro2.id!!, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
+        val reserva87 = reservaRepository.save(Reserva(sofia, libro1.id!!, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2)))
+        val reserva88 = reservaRepository.save(Reserva(valentina, libro1.id!!, LocalDate.now(), LocalDate.now().plusDays(3)))
+        val reserva89 = reservaRepository.save(Reserva(valentina, libro58.id!!, LocalDate.now().minusDays(3), LocalDate.now().plusDays(3)))
+        val reserva90 = reservaRepository.save(Reserva(diego, libro58.id!!, LocalDate.now().minusDays(2), LocalDate.now().plusDays(4)))
+        val reserva91 = reservaRepository.save(Reserva(ana, libro58.id!!, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2)))
+        val reserva92 = reservaRepository.save(Reserva(jorge, libro58.id!!, LocalDate.now().minusDays(4), LocalDate.now().plusDays(5)))
 
         // ----------------------- RESEÑAS -----------------------
         println("Agregando reseñas y recalculando ratings...")
@@ -646,7 +652,8 @@ class DataInitializer(
             reserva57, reserva58, reserva59, reserva60, reserva61, reserva62, reserva63,
             reserva65, reserva66, reserva67,
             reserva72, reserva73, reserva74, reserva75, reserva76,
-            reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84,reserva86
+            reserva78, reserva79, reserva80, reserva81, reserva82, reserva83, reserva84, reserva86,
+            reserva87, reserva88, reserva89, reserva90, reserva91, reserva92
         ))
 
         val librosConResenias = listOf(
@@ -667,7 +674,8 @@ class DataInitializer(
             reserva51, reserva52, reserva53, reserva54, reserva55, reserva56, reserva57, reserva58, reserva59, reserva60,
             reserva61, reserva62, reserva63, reserva64, reserva65, reserva66, reserva67, reserva68, reserva69, reserva70,
             reserva71, reserva72, reserva73, reserva74, reserva75, reserva76, reserva77, reserva78, reserva79, reserva80,
-            reserva81, reserva82, reserva83, reserva84, reserva85
+            reserva81, reserva82, reserva83, reserva84, reserva85, reserva86, reserva87, reserva88, reserva89, reserva90,
+            reserva91, reserva92
         )
 
         librosConResenias.forEach { libro ->
