@@ -2,7 +2,7 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
+import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -19,19 +19,11 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
-    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }", count = true)
-    fun countDisponiblesByDuenioId(duenioId: Long, hoy: LocalDate): Long
-
-    @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }", count = true)
-    fun countPrestadosByDuenioId(duenioId: Long, hoy: LocalDate): Long
-
-    @Query($$"{ '$or': [ { 'titulo': { $regex: ?0, $options: 'i' } }, { 'autor': { $regex: ?0, $options: 'i' } } ] }", fields = "{ '_id': 1 }")
-    fun findIdsByBusqueda(busqueda: String): List<Libro>
-
     fun findByDuenioId(duenioId: Long): List<Libro>
 
     fun findByReservasLectorId(lectorId: Long): List<Libro>
 
+    fun countByDuenioIdAndActivoTrue(duenioId: Long): Long
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Query(
@@ -147,105 +139,93 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): Page<Libro>
 
     @Aggregation(pipeline = [
-        $$"{$match: { 'duenioId': ?0, 'activo': true, 'reservas': { '$not': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } } }}",
-        $$"{$lookup: { from: \"clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        $$"{$sort: { ?4: ?5 }}",
-        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
-        $$"{$project: { clicks: 0 }}",
-        $$$"""{
-            $facet: {
-                metadata: [{ $count: "total"}],
-                data: [
-                    {$skip: ?2},
-                    {$limit: ?3},
-                    {
-                        $replaceRoot: {
-                            newRoot: {
-                                libro: $$ROOT,
-                                clickCount: "$clickCount"
-                            }
-                        }
-                    }
-                ]   
-            } 
-        }
-        """
-    ])
-    fun findDisponiblesByDuenioId(
-        duenioId: Long,
-        hoy: LocalDate,
-        skip: Long,
-        limit: Long,
-        sortField: String,
-        sortDirection: Int
-    ): LibrosPaginadosClicks
-
-    @Aggregation(pipeline = [
-        $$"{$match: {'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }}",
-        $$"{$lookup: { from: \"clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        $$"{$sort: { ?4: ?5 }}",
-        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
-        $$"{$project: { clicks: 0 }}",
-        $$$"""{
-            $facet: {
-                metadata: [{ $count: "total"}],
-                data: [
-                    {$skip: ?2},
-                    {$limit: ?3},
-                    {
-                        $replaceRoot: {
-                            newRoot: {
-                                libro: $$ROOT,
-                                clickCount: "$clickCount"
-                            }
-                        }
-                    }
-                ]   
-            } 
-        }
-        """
-    ])
-    fun findPrestadosByDuenioId(
-        duenioId: Long,
-        hoy: LocalDate,
-        skip: Long,
-        limit: Long,
-        sortField: String,
-        sortDirection: Int
-    ): LibrosPaginadosClicks
-
-    @Aggregation(pipeline = [
+        // 1. Filtro base por dueño y libros activos
         $$"{$match: { 'duenioId': ?0, 'activo': true }}",
-        $$"{$lookup: { from: \"clicksLibro\", localField: \"_id\", foreignField: \"libroId\", as: \"clicks\"}}",
-        $$"{$sort: { ?3: ?4 }}",
-        $$"{$addFields: {clickCount: { $size: '$clicks' }}}",
+
+        // 2. Trae los clics de la colección externa
+        $$"{$lookup: { from: 'clicksLibro', localField: '_id', foreignField: 'libroId', as: 'clicks' }}",
+
+        // 3. Calcula clickCount y reservado
+        $$"""
+        {
+          "$addFields": {
+            "clickCount": {
+              "$size": "$clicks"
+            },
+            "reservado": {
+              "$anyElementTrue": {
+                "$map": {
+                  "input": "$reservas",
+                  "as": "reserva",
+                  "in": {
+                    "$and": [
+                      {
+                        "$lte": [
+                          "$reserva.fechaDesde",
+                          "$NOW"
+                        ]
+                      },
+                      {
+                        "$gte": [
+                          "$reserva.fechaHasta",
+                          "$NOW"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+        """,
+
+        // 4. Limpieza del array de clics
         $$"{$project: { clicks: 0 }}",
-        $$$"""{
-            $facet: {
-                metadata: [{ $count: "total"}],
-                data: [
-                    {$skip: ?1},
-                    {$limit: ?2},
-                    {
-                        $replaceRoot: {
-                            newRoot: {
-                                libro: $$ROOT,
-                                clickCount: "$clickCount"
-                            }
-                        }
-                    }
-                ]   
-            } 
+
+        // 5. Filtro dinámico adaptado a la lógica de 'reservado'
+        $$"""
+        {
+          $match: {
+            $expr: {
+              $or: [
+                { $eq: [?1, null] },
+                {
+                  $and: [
+                    { $eq: [?1, true] },
+                    { $eq: ['$reservado', false] }
+                    ]           
+                },
+                {
+                  $and: [
+                    { $eq: [?1, false] },
+                    { $eq: ['$reservado', true] }
+                    ]           
+                }
+              ]
+            }
+          }
+        }
+        """,
+        $$"""
+        {
+          "$project": {
+            "_id": 1,
+            "titulo": 1,
+            "autor": 1,
+            "imgUrl": 1,
+            "genero": 1,
+            "activo": 1,
+            "fechaAgregado": 1,
+            "clickCount": 1,
+            "estaDisponible": { "$not": ["$reservado"] }
+          }
         }
         """
     ])
-    fun findTodosByDuenioId(
+    fun findLibrosDeDuenioPaginados(
         duenioId: Long,
-        skip: Long,
-        limit: Long,
-        sortField: String,
-        sortDirection: Int
-    ): LibrosPaginadosClicks
-
-    fun countByDuenioId(duenioId: Long): Long
+        soloDisponible: Boolean?, // Parámetro ?2 (true: DISPONIBLE, false: PRESTADO, null: TODOS)
+        pageable: Pageable        // Parámetro automático para skip, limit y sort
+    ): List<LibroUsuarioProjection>
 }
