@@ -61,3 +61,15 @@ db["libros"].aggregate([
         }
     }
 ])
+
+// Punto 5 (Matias) - Saber qué libros tienen todas las reservas cumplidas
+db["libros"].aggregate([
+    {
+        $match: {
+            $and: [
+                {"reservas": { $exists: true, $ne: []}},
+                {"reservas": {$not: {$elemMatch: {"fechaHasta": {$gte: new Date()}}}}}
+            ]
+        }
+    }
+])
