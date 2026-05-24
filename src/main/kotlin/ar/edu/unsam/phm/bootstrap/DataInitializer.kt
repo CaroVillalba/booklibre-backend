@@ -692,10 +692,8 @@ class DataInitializer(
             val libro = libros.find { it.id == reserva.libroId }
             libro?.agregarReservaEmbebida(
                 ReservaEmbebida(
-                    reservaId = reserva.id!!,
                     fechaDesde = reserva.fechaDesde,
                     fechaHasta = reserva.fechaHasta,
-                    lectorId = reserva.lector.id!!,
                 )
             )
         }
