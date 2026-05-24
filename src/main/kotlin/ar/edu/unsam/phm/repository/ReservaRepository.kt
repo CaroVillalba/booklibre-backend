@@ -76,7 +76,11 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     )
     fun findReseniaByLibroId(@Param("id") libroId: ObjectId, pageable: Pageable): Page<Resenia>
 
-    fun findByLibroIdAndFechaHastaGreaterThanEqual(libroId: ObjectId, hoy: LocalDate): List<Reserva>
-
     fun existsByLibroIdAndFechaDesdeAfter(libroId: ObjectId, hoy: LocalDate): Boolean
+
+    fun findByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+        libroId: ObjectId,
+        hasta: LocalDate,
+        desde: LocalDate
+    ): List<Reserva>
 }

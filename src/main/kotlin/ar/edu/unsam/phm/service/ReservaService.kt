@@ -39,7 +39,7 @@ class ReservaService(
         val noDisponible = reservaRepository.existsByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(libro.id!!,dto.fechaHasta,dto.fechaDesde)
 
         if (noDisponible){
-            sincronizarReservasEmbebidas(libro)
+            sincronizarReservaFaltante(libro, dto.fechaDesde,dto.fechaHasta)
             throw BusinessException("El libro no se encuentra disponible")
         }
 
@@ -49,12 +49,9 @@ class ReservaService(
 
         val reservaGuardada = reservaRepository.save(reserva)
 
-        libro.limpiarReservasPasadas()
         libro.agregarReservaEmbebida(
             ReservaEmbebida(
-                reservaId = reservaGuardada.id!!,
                 fechaDesde = reservaGuardada.fechaDesde,
-                lectorId = reservaGuardada.lector.id!!,
                 fechaHasta = reservaGuardada.fechaHasta,
             )
         )
@@ -197,22 +194,17 @@ class ReservaService(
         libroRepository.save(libro)
     }
 
-    private fun sincronizarReservasEmbebidas(libro: Libro) {
-        val reservasVigentes  = reservaRepository.findByLibroIdAndFechaHastaGreaterThanEqual(libro.id!!, LocalDate.now())
-        libro.limpiarReservasPasadas()
-        reservasVigentes.forEach { reserva ->
-            if(libro.reservas.none {it.reservaId == reserva.id}) {
-                libro.agregarReservaEmbebida(
-                    ReservaEmbebida(
-                        reservaId = reserva.id!!,
-                        fechaDesde = reserva.fechaDesde,
-                        lectorId = reserva.lector.id!!,
-                        fechaHasta = reserva.fechaHasta,
-                    )
-                )
-            }
+    private fun sincronizarReservaFaltante(libro: Libro, fechaDesde: LocalDate, fechaHasta: LocalDate) {
+        val reserva = reservaRepository.findByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+            libro.id!!, fechaHasta, fechaDesde
+        ).firstOrNull() ?: return
 
-        }
+        libro.agregarReservaEmbebida(
+            ReservaEmbebida(
+                fechaDesde = reserva.fechaDesde,
+                fechaHasta = reserva.fechaHasta,
+            )
+        )
         libroRepository.save(libro)
     }
 }
