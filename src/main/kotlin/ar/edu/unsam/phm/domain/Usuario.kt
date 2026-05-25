@@ -83,7 +83,7 @@ class Usuario(
     }
 
     fun realizarReserva(libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
-        val nuevaReserva = Reserva(this, libro.id!!, desde, hasta)
+        val nuevaReserva = Reserva(this, libro.id!!, desde, libro.titulo, libro.autor, libro.imgUrl, libro.duenioId!!, libro.duenioNombre, hasta)
 
         libro.cantidadDeReservas++
 

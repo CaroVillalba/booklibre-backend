@@ -25,12 +25,8 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     @Query($$"{ 'duenioId': ?0, 'activo': true, 'reservas': { '$elemMatch': { 'fechaDesde': { '$lte': ?1 },'fechaHasta': { '$gte': ?1 } } } }", count = true)
     fun countPrestadosByDuenioId(duenioId: Long, hoy: LocalDate): Long
 
-    @Query($$"{ '$or': [ { 'titulo': { $regex: ?0, $options: 'i' } }, { 'autor': { $regex: ?0, $options: 'i' } } ] }", fields = "{ '_id': 1 }")
-    fun findIdsByBusqueda(busqueda: String): List<Libro>
-
     fun findByDuenioId(duenioId: Long): List<Libro>
 
-    fun findByReservasLectorId(lectorId: Long): List<Libro>
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
