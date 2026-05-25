@@ -33,6 +33,14 @@ db["libros"].aggregate([
     }
 ])
 
+//Punto 3 (Carolina) - Saber que libros mas de 4 puntos de calificacion
+db["libros"].aggregate([
+        {
+            $match: {
+                ratingPromedio: { $gt: 4 }
+            }
+        }
+])
 
 
 // Punto 4 (Valentino) - Saber qué libros tienen al menos 3 reservas activas
