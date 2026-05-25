@@ -43,27 +43,29 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
         @Param("hoy") hoy: LocalDate
     ): List<Reserva>
 
-    @Query(
-        """
+    @Query("""
         SELECT r FROM Reserva r 
         WHERE r.lector.id = :usuarioId 
-        AND (:libroIds IS NULL OR r.libroId IN :libroIds)
-    """
-    )
+        AND (:busqueda IS NULL OR :busqueda = '' 
+            OR LOWER(r.tituloLibro) LIKE LOWER(CONCAT('%', :busqueda, '%')) 
+            OR LOWER(r.autorLibro) LIKE LOWER(CONCAT('%', :busqueda, '%')))
+    """)
     fun findPrestadosAMi(
         @Param("usuarioId") usuarioId: Long,
-        @Param("libroIds") libroIds: List<ObjectId>?,
+        @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
 
-    @Query(
-        """
+    @Query("""
         SELECT r FROM Reserva r 
-        WHERE r.libroId IN :libroIds
-    """
-    )
+        WHERE r.duenioId = :usuarioId 
+        AND (:busqueda IS NULL OR :busqueda = '' 
+            OR LOWER(r.tituloLibro) LIKE LOWER(CONCAT('%', :busqueda, '%')) 
+            OR LOWER(r.autorLibro) LIKE LOWER(CONCAT('%', :busqueda, '%')))
+    """)
     fun findPrestadosPorMi(
-        @Param("libroIds") libroIds: List<ObjectId>,
+        @Param("usuarioId") usuarioId: Long,
+        @Param("busqueda") busqueda: String?,
         pageable: Pageable
     ): Page<Reserva>
 

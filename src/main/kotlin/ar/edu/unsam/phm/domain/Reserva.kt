@@ -26,6 +26,19 @@ class Reserva(
     val fechaDesde: LocalDate,
 
     @Column(nullable=false)
+    val tituloLibro: String,
+
+    @Column(nullable=false)
+    val autorLibro : String,
+
+    val imgUrlLibro : String?,
+
+    @Column(nullable=false)
+    val duenioId : Long,
+
+    val duenioNombre: String?,
+
+    @Column(nullable=false)
     val fechaHasta: LocalDate,
 
     @OneToOne(fetch = FetchType.LAZY, cascade = [CascadeType.ALL])

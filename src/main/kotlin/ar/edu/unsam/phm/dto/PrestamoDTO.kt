@@ -12,10 +12,9 @@ data class PrestamoDTO(
     val id: Long?,
     val tituloLibro: String,
     val autorLibro: String,
-    val imgUrlLibro: String,
-    val ratingLibro: Double?, // null cuando el libro no tiene reseñas todavía
+    val imgUrlLibro: String?,
     val bibliokarma: Int,
-    val otroUsuario: String,
+    val otroUsuario: String?,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
     val estado: EstadoPrestamo,
