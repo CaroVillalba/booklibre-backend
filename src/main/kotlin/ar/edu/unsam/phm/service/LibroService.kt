@@ -12,21 +12,16 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
-import ar.edu.unsam.phm.repository.projections.LibroClicksDecorator
-import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.helpers.BibliokarmaCalculator
 import jakarta.transaction.Transactional
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDate
-import kotlin.math.ceil
 import java.time.temporal.ChronoUnit
-import kotlin.math.floor
 
 @Service
 class LibroService {
@@ -189,22 +184,31 @@ class LibroService {
         val sortOrder = Sort.Direction.fromString(direction)
         val pageable = PageRequest.of(page, size, Sort.by(sortOrder, sortProperty))
 
-        val librosSize = libroRepository.findLibrosDeDuenioPaginados(usuarioId, soloDisponible, pageable)
+        val librosAggregate = libroRepository.findLibrosDeDuenioPaginados(
+            usuarioId,
+            soloDisponible,
+            pageable.offset,
+            pageable.pageSize,
+            sortProperty,
+            if (pageable.sort.first().direction == Sort.Direction.ASC) 1 else -1
+        )
 
-        val totalElements = libroRepository.countByDuenioIdAndActivoTrue(usuarioId)
+        val libros = librosAggregate.data
+
+        val totalElements = librosAggregate.metadata.first().total
 
         val totalPages =
             if (totalElements == 0L) 0
             else ((totalElements + size - 1) / size).toInt()
 
-        val dtos = librosSize.map { proy ->
+        val dtos = libros.map { proy ->
             LibroUsuarioDTO(
                 id = proy.id,
                 titulo = proy.titulo,
                 imgUrl = proy.imgUrl,
                 autor = proy.autor,
                 genero = proy.genero,
-                disponible = !proy.estaDisponible,
+                disponible = proy.estaDisponible,
                 fechaAgregado = proy.fechaAgregado,
                 clicks = proy.clickCount
             )

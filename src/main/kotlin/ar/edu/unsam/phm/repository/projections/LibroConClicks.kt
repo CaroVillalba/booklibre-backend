@@ -27,13 +27,8 @@ data class LibroConClicks(
     val clickCount: Long
 )
 
-data class LibroClicksDecorator(
-    val libro: Libro,
-    val clickCount: Long
-)
-
 data class LibrosPaginadosClicks(
-    val data: List<LibroClicksDecorator>,
+    val data: List<LibroUsuarioProjection>,
     val metadata: List<TotalMetadata>
 )
 

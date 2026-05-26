@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.repository
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
+import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -146,7 +147,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         $$"{$lookup: { from: 'clicksLibro', localField: '_id', foreignField: 'libroId', as: 'clicks' }}",
 
         // 3. Calcula clickCount y reservado
-        $$"""
+        $$$"""
         {
           "$addFields": {
             "clickCount": {
@@ -180,7 +181,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         }
         """,
 
-        // 4. Limpieza del array de clics
+        // 4. Borra el array de clicks
         $$"{$project: { clicks: 0 }}",
 
         // 5. Filtro dinámico adaptado a la lógica de 'reservado'
@@ -221,11 +222,31 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             "estaDisponible": { "$not": ["$reservado"] }
           }
         }
+        """,
+        $$"""{"$sort":{?4:?5}}""",
+        $$$"""
+            {
+            "$facet": {
+              "metadata": [{ $count: "total"}],
+              "data": [
+                {"$skip": ?2},
+                {"$limit": ?3},
+                {
+                  "$replaceRoot": {
+                    "newRoot": "$$ROOT"
+                  }
+                }
+              ]
+            }
+          }
         """
     ])
     fun findLibrosDeDuenioPaginados(
         duenioId: Long,
         soloDisponible: Boolean?, // Parámetro ?2 (true: DISPONIBLE, false: PRESTADO, null: TODOS)
-        pageable: Pageable        // Parámetro automático para skip, limit y sort
-    ): List<LibroUsuarioProjection>
+        skip: Long,
+        limit: Int,
+        sortField: String,
+        sortDirection: Int
+    ): LibrosPaginadosClicks
 }
