@@ -53,7 +53,7 @@ class LibroService {
         val lectorId = SecurityUtils.getCurrentUserId()
         val lector = usuarioService.getUsuarioPorId(lectorId)
 
-//        analyticsService.logDetalleLibroClick(lector,libro)
+        analyticsService.logDetalleLibroClick(lector,libro)
 
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)

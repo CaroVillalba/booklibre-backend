@@ -21,11 +21,6 @@ class AnalyticsService {
 
     fun logDetalleLibroClick(usuario: Usuario, libro: Libro) {
         var log = LogLibro(usuario.nombre, LocalDateTime.now(), libro.id!!)
-        println("Usuario ${log.nombreUsuario} acaba de clickear el libro ${log.libroId}????")
-
-        //var userAnalytics = analyticsRepository.findByUsuarioId(usuario.id!!)!!
-        //userAnalytics.addClickLog(log)
-        //analyticsRepository.save(userAnalytics)
 
         logLibroRepository.save(log)
     }
