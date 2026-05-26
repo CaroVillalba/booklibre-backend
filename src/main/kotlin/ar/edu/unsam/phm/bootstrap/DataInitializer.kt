@@ -489,18 +489,13 @@ class DataInitializer(
 
         libroRepository.saveAll(libros)
 
+        val usuariosMap = listOf(ana, carlos, laura, marcos, sofia, pablo, yuki, diego, marina, ricardo, lucia, mateo, valentina, jorge).associateBy { it.id }
+        libros.forEach { libro ->
+            libro.duenioNombre = usuariosMap[libro.duenioId]?.nombre
+        }
+
         fun crearInstanciaReserva(lector: Usuario, libro: Libro, desde: LocalDate, hasta: LocalDate): Reserva {
-            return Reserva(
-                lector = lector,
-                libroId = libro.id!!,
-                tituloLibro = libro.titulo,
-                autorLibro = libro.autor,
-                imgUrlLibro = libro.imgUrl,
-                duenioId = libro.duenioId!!,
-                duenioNombre = libro.duenioNombre ?: "Dueño anónimo",
-                fechaDesde = desde,
-                fechaHasta = hasta
-            )
+            return lector.realizarReserva(libro, desde, hasta)
         }
 
         // ----------------------- RESERVAS -----------------------
@@ -596,6 +591,9 @@ class DataInitializer(
         val reserva90 = reservaRepository.save(crearInstanciaReserva(diego, libro58, LocalDate.now().minusDays(2), LocalDate.now().plusDays(4)))
         val reserva91 = reservaRepository.save(crearInstanciaReserva(ana, libro58, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2)))
         val reserva92 = reservaRepository.save(crearInstanciaReserva(jorge, libro58, LocalDate.now().minusDays(4), LocalDate.now().plusDays(5)))
+
+        usuarioRepository.saveAll(listOf(ana, carlos, laura, marcos, sofia, pablo, yuki, diego, marina, ricardo, lucia, mateo, valentina, jorge))
+
         // ----------------------- RESEÑAS -----------------------
         println("Agregando reseñas y recalculando ratings...")
 
@@ -725,10 +723,7 @@ class DataInitializer(
             }
         }
 
-        val usuariosMap = listOf(ana, carlos, laura, marcos, sofia, pablo, yuki, diego, marina, ricardo, lucia, mateo, valentina, jorge).associateBy { it.id }
-        libros.forEach { libro ->
-            libro.duenioNombre = usuariosMap[libro.duenioId]?.nombre
-        }
+
 
         libroRepository.saveAll(libros)
 
