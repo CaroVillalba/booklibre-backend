@@ -48,10 +48,8 @@ enum class Idioma {
 )
 
 data class ReservaEmbebida(
-    val reservaId: Long,
     val fechaDesde: LocalDate,
     val fechaHasta: LocalDate,
-    val lectorId: Long,
 )
 
 data class ReseniaEmbebida(
@@ -110,10 +108,6 @@ abstract class Libro (
         if (resenias.size > 3) {
             resenias.removeAt(0)
         }
-    }
-
-    fun limpiarReservasPasadas(){
-        reservas.removeIf { it.fechaHasta.isBefore(LocalDate.now()) }
     }
 }
 

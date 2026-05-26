@@ -33,6 +33,14 @@ db["libros"].aggregate([
     }
 ])
 
+//Punto 3 (Carolina) - Saber que libros mas de 4 puntos de calificacion
+db["libros"].aggregate([
+        {
+            $match: {
+                ratingPromedio: { $gt: 4 }
+            }
+        }
+])
 
 
 // Punto 4 (Valentino) - Saber qué libros tienen al menos 3 reservas activas
@@ -58,6 +66,18 @@ db["libros"].aggregate([
     {
         $match: {
             totalActivas: {$gte: 3}
+        }
+    }
+])
+
+// Punto 5 (Matias) - Saber qué libros tienen todas las reservas cumplidas
+db["libros"].aggregate([
+    {
+        $match: {
+            $and: [
+                {"reservas": { $exists: true, $ne: []}},
+                {"reservas": {$not: {$elemMatch: {"fechaHasta": {$gte: new Date()}}}}}
+            ]
         }
     }
 ])
