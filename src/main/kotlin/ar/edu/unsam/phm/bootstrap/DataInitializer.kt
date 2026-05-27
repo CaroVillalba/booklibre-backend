@@ -699,7 +699,7 @@ class DataInitializer(
             libro.ratingPromedio = if (ratings.isEmpty()) null else ratings.average()
         }
 
-        todasLasReservas.filter { !it.estaVencida() }.forEach { reserva ->
+        todasLasReservas.forEach { reserva ->
             val libro = libros.find { it.id == reserva.libroId }
             libro?.agregarReservaEmbebida(
                 ReservaEmbebida(
