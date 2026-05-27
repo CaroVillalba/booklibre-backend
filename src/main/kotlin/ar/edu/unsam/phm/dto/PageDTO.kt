@@ -6,4 +6,4 @@ data class PageDTO<T> (
     val size: Int,
     val totalElements: Int,
     val totalPages: Int,
-){}
+)
