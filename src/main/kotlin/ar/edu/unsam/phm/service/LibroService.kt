@@ -94,7 +94,7 @@ class LibroService {
             Sort.Direction.ASC
         }
 
-        val sort = Sort.by(direction, sortField)
+        val sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "_id"))
         val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
 
         val librosPage = if (filtros.generos.isNullOrEmpty()) {
