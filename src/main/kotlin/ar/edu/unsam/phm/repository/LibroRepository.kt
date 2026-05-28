@@ -77,7 +77,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         paginasMin: Int?,
         paginasMax: Int?,
         isbn13: String,
-        duenioNombre: String?,  // ← CAMBIO DE PARÁMETRO
+        duenioNombre: String?,
         desde: LocalDate,
         hasta: LocalDate,
         pageable: Pageable
@@ -132,7 +132,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         paginasMin: Int?,
         paginasMax: Int?,
         isbn13: String,
-        duenioNombre: String?,  // ← CAMBIO DE PARÁMETRO
+        duenioNombre: String?,
         desde: LocalDate,
         hasta: LocalDate,
         pageable: Pageable
