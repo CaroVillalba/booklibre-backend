@@ -42,7 +42,6 @@ db["libros"].aggregate([
         }
 ])
 
-
 // Punto 4 (Valentino) - Saber qué libros tienen al menos 3 reservas activas
 db["libros"].aggregate([
     {
@@ -53,8 +52,6 @@ db["libros"].aggregate([
                         input: "$reservas",
                         as: "reserva",
                         cond: {
-                            $and: [
-                                {$lte: ["$$reserva.fechaDesde", new Date()]},
                                 {$gte: ["$$reserva.fechaHasta", new Date()]}
                             ]
                         }
