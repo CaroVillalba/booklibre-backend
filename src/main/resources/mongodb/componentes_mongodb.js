@@ -22,6 +22,7 @@ db["libros"].aggregate([
 ])
 
 // Punto 2 (Lucía) - Saber cuántos libros son del tipo coleccionables
+//db["libros"].countDocuments({ _class: "ar.edu.unsam.phm.domain.LibroColeccionable" })
 db["libros"].aggregate([
     {
         $match: {
