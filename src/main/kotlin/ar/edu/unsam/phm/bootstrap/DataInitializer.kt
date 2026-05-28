@@ -28,6 +28,10 @@ class DataInitializer(
 
     @PostConstruct
     fun init() {
+
+        //libroRepository.deleteAll()
+
+
         if (usuarioRepository.count() > 0 || TESTING) {
             println("Base de datos ya tiene datos, saltando inicialización")
             return
@@ -523,8 +527,8 @@ class DataInitializer(
         val reserva22 = reservaRepository.save(crearInstanciaReserva(yuki, libro6, LocalDate.now().minusDays(14), LocalDate.now().minusDays(10)))
         val reserva23 = reservaRepository.save(crearInstanciaReserva(marina, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
         val reserva24 = reservaRepository.save(crearInstanciaReserva(ricardo, libro2, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
-        val reserva25 = reservaRepository.save(crearInstanciaReserva(lucia, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
-        val reserva26 = reservaRepository.save(crearInstanciaReserva(mateo, libro2, LocalDate.now().minusYears(2), LocalDate.now().minusYears(2).plusDays(1)))
+        val reserva25 = reservaRepository.save(crearInstanciaReserva(lucia, libro2, LocalDate.now().minusYears(2).plusDays(2), LocalDate.now().minusYears(2).plusDays(3)))
+        val reserva26 = reservaRepository.save(crearInstanciaReserva(mateo, libro2, LocalDate.now().minusYears(2).plusDays(4), LocalDate.now().minusYears(2).plusDays(5)))
         val reserva27 = reservaRepository.save(crearInstanciaReserva(valentina, libro28, LocalDate.now().minusDays(45), LocalDate.now().minusDays(40)))
         val reserva28 = reservaRepository.save(crearInstanciaReserva(jorge, libro29, LocalDate.now().minusDays(38), LocalDate.now().minusDays(33)))
         val reserva29 = reservaRepository.save(crearInstanciaReserva(diego, libro30, LocalDate.now().minusDays(31), LocalDate.now().minusDays(26)))
@@ -585,12 +589,12 @@ class DataInitializer(
         val reserva84 = reservaRepository.save(crearInstanciaReserva(jorge, libro18, LocalDate.now().minusDays(48), LocalDate.now().minusDays(43)))
         val reserva85 = reservaRepository.save(crearInstanciaReserva(diego, libro81, LocalDate.now().minusDays(36), LocalDate.now().minusDays(31)))
         val reserva86 = reservaRepository.save(crearInstanciaReserva(sofia, libro2, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
-        val reserva87 = reservaRepository.save(crearInstanciaReserva(sofia, libro1, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2)))
-        val reserva88 = reservaRepository.save(crearInstanciaReserva(valentina, libro1, LocalDate.now(), LocalDate.now().plusDays(3)))
-        val reserva89 = reservaRepository.save(crearInstanciaReserva(valentina, libro58, LocalDate.now().minusDays(3), LocalDate.now().plusDays(3)))
-        val reserva90 = reservaRepository.save(crearInstanciaReserva(diego, libro58, LocalDate.now().minusDays(2), LocalDate.now().plusDays(4)))
-        val reserva91 = reservaRepository.save(crearInstanciaReserva(ana, libro58, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2)))
-        val reserva92 = reservaRepository.save(crearInstanciaReserva(jorge, libro58, LocalDate.now().minusDays(4), LocalDate.now().plusDays(5)))
+        val reserva87 = reservaRepository.save(crearInstanciaReserva(sofia, libro1, LocalDate.now().minusDays(12), LocalDate.now().minusDays(9)))
+        val reserva88 = reservaRepository.save(crearInstanciaReserva(valentina, libro1, LocalDate.now().minusDays(6), LocalDate.now().minusDays(3)))
+        val reserva89 = reservaRepository.save(crearInstanciaReserva(valentina, libro58, LocalDate.now().minusDays(20), LocalDate.now().minusDays(15)))
+        val reserva90 = reservaRepository.save(crearInstanciaReserva(diego, libro58, LocalDate.now().minusDays(14), LocalDate.now().minusDays(9)))
+        val reserva91 = reservaRepository.save(crearInstanciaReserva(ana, libro58, LocalDate.now().minusDays(8), LocalDate.now().minusDays(3)))
+        val reserva92 = reservaRepository.save(crearInstanciaReserva(jorge, libro58, LocalDate.now().minusDays(2), LocalDate.now().plusDays(5)))
 
         usuarioRepository.saveAll(listOf(ana, carlos, laura, marcos, sofia, pablo, yuki, diego, marina, ricardo, lucia, mateo, valentina, jorge))
 
