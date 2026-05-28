@@ -2,7 +2,7 @@
 db["libros"].aggregate([
     { // Se trae los clics
         $lookup: {
-            "from": "analytics/clicksLibro",
+            "from": "clicksLibro",
             "localField": "_id",
             "remoteId": "libroId",
             "as": "clicks"
