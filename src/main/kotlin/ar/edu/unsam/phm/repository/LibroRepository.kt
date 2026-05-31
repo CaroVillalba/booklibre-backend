@@ -13,6 +13,8 @@ import org.springframework.data.mongodb.repository.Aggregation
 import java.time.LocalDate
 import java.util.Optional
 
+//Custom Repositroy  - inyecto mongo template - y le paso una query condicional (resuelve el asunto de las dos consultas)
+
 interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
     fun findLibroByIdAndActivo(id: ObjectId, activo: Boolean): Optional<Libro>
@@ -138,6 +140,9 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         pageable: Pageable
     ): Page<Libro>
 
+
+    ////////////////////////////////////////
+
     @Aggregation(pipeline = [
         // 1. Filtro base por dueño y libros activos
         $$"{$match: { 'duenioId': ?0, 'activo': true }}",
@@ -147,38 +152,26 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
 
         // 3. Calcula clickCount y reservado
         $$$"""
-        {
-          "$addFields": {
-            "clickCount": {
-              "$size": "$clicks"
-            },
-            "reservado": {
-              "$anyElementTrue": {
-                "$map": {
-                  "input": "$reservas",
-                  "as": "reserva",
-                  "in": {
-                    "$and": [
-                      {
-                        "$lte": [
-                          "$reserva.fechaDesde",
-                          "$NOW"
-                        ]
-                      },
-                      {
-                        "$gte": [
-                          "$reserva.fechaHasta",
-                          "$NOW"
+            {
+              "$addFields": {
+                "clickCount": { "$size": "$clicks" },
+                "reservado": {
+                  "$anyElementTrue": {
+                    "$map": {
+                      "input": "$reservas",
+                      "as": "reserva",
+                      "in": {
+                        "$and": [
+                          { "$lte": ["$$reserva.fechaDesde", "$$NOW"] },
+                          { "$gte": ["$$reserva.fechaHasta", "$$NOW"] }
                         ]
                       }
-                    ]
+                    }
                   }
                 }
               }
             }
-          }
-        }
-        """,
+            """,
 
         // 4. Borra el array de clicks
         $$"{$project: { clicks: 0 }}",
