@@ -4,7 +4,7 @@ db["libros"].aggregate([
         $lookup: {
             "from": "clicksLibro",
             "localField": "_id",
-            "remoteId": "libroId",
+            "foreignField": "libroId",
             "as": "clicks"
         }
     },
