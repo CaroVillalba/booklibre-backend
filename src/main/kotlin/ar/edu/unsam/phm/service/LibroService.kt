@@ -11,6 +11,7 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.repository.HomeCacheRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.security.SecurityUtils
@@ -34,6 +35,8 @@ class LibroService {
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var reservaRepository: ReservaRepository
+    @Autowired
+    private lateinit var homeCacheRepository: HomeCacheRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -74,15 +77,12 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
-        if (esHome(filtros)) {
+        val esHome = esHome(filtros)
 
-            val cache =
-                homeCacheRepository
-                    .findById("home")
+        if (esHome) {
+            val cache = homeCacheRepository.findById("home")
 
-            if (cache.isPresent) {
-                return cache.get().resultado
-            }
+            if (cache.isPresent) return cache.get().libros
         }
 
         val lector = usuarioService.getUsuarioPorId(userId)
@@ -148,7 +148,7 @@ class LibroService {
             totalPages = librosPage.totalPages
         )
 
-        if (esHome(filtros)) homeCacheRepository.save(HomeCache(key = "home", libros = resultado))
+        if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
 
         return resultado
     }
@@ -161,7 +161,7 @@ class LibroService {
     }
 
     private fun esHome(filtros: FiltroLibroDTO): Boolean {
-        return filtros.titulo.isNullOrBlank() && filtros.isbn.isNullOrBlank() && filtros.prestadoPorUsuario.isNullOrBlank() && filtros.generos.isNullOrEmpty() && filtros.paginasMin == null && filtros.paginasMax == null && filtros.desde == null && filtros.hasta == null
+        return filtros.titulo.isNullOrBlank() && filtros.isbn.isNullOrBlank() && filtros.prestadoPorUsuario.isNullOrBlank() && filtros.generos.isNullOrEmpty() && filtros.paginasMin == null && filtros.paginasMax == null
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
