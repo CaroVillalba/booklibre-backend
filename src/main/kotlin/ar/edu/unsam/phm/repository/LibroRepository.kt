@@ -2,7 +2,6 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
 import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
@@ -23,7 +22,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
     fun findByDuenioId(duenioId: Long): List<Libro>
-
 
     fun countByDuenioIdAndActivoTrue(duenioId: Long): Long
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -140,7 +138,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         pageable: Pageable
     ): Page<Libro>
 
-
     ////////////////////////////////////////
 
     @Aggregation(pipeline = [
@@ -173,7 +170,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             }
             """,
 
-        // 4. Borra el array de clicks
+        // 4. Borra el array de clics
         $$"{$project: { clicks: 0 }}",
 
         // 5. Filtro dinámico adaptado a la lógica de 'reservado'

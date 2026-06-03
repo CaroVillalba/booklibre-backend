@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.service
 
+import ar.edu.unsam.phm.domain.HomeCache
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
@@ -46,6 +47,7 @@ class LibroService {
 
         return libro
     }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerDetalle(id: ObjectId, desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
@@ -71,10 +73,18 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
+        if (esHome(filtros)) {
+
+            val cache =
+                homeCacheRepository
+                    .findById("home")
+
+            if (cache.isPresent) {
+                return cache.get().resultado
+            }
+        }
+
         val lector = usuarioService.getUsuarioPorId(userId)
 
         val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
@@ -130,13 +140,17 @@ class LibroService {
             )
         }
 
-        return PageDTO(
+        val resultado = PageDTO(
             content = librosDTO,
             page = librosPage.number,
             size = librosPage.size,
             totalElements = librosPage.totalElements.toInt(),
             totalPages = librosPage.totalPages
         )
+
+        if (esHome(filtros)) homeCacheRepository.save(HomeCache(key = "home", libros = resultado))
+
+        return resultado
     }
 
     private fun calcularBibliokarma(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): Int {
@@ -144,6 +158,10 @@ class LibroService {
         val puntosDias = puntosPorDias * 5
         val plus = libro.calcularPlus(lector)
         return puntosDias + plus
+    }
+
+    private fun esHome(filtros: FiltroLibroDTO): Boolean {
+        return filtros.titulo.isNullOrBlank() && filtros.isbn.isNullOrBlank() && filtros.prestadoPorUsuario.isNullOrBlank() && filtros.generos.isNullOrEmpty() && filtros.paginasMin == null && filtros.paginasMax == null && filtros.desde == null && filtros.hasta == null
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
