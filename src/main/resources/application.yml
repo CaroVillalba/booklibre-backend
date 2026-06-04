@@ -28,6 +28,16 @@ spring:
       uri: mongodb://localhost:27017/booklibre
       auto-index-creation: true
 
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+
+dgs:
+  graphql:
+    graphiql:
+      enabled: false
+
 # Para activar el Trace
 logging:
   level:
