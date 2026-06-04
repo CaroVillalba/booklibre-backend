@@ -2,12 +2,10 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.repository.projections.LibroUsuarioPaginadoProjection
+import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
+import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
 import org.springframework.data.mongodb.repository.MongoRepository
-import org.springframework.data.mongodb.repository.Query
 import org.springframework.data.mongodb.repository.Aggregation
 import java.time.LocalDate
 import java.util.Optional
@@ -22,52 +20,126 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByDuenioId(duenioId: Long): List<Libro>
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @Query(
+    @Aggregation(pipeline = [
+        //Filtrado
         $$"""
-    {
-        'activo': true,
-        $and: [
             {
-                $or: [
-                    { 'titulo': { $regex: ?0, $options: 'i' } },
-                    { 'autor': { $regex: ?0, $options: 'i' } }
-                ]
-            },
-            { 'genero': { $in: ?1 } },
-            {
-                $or: [
-                    { 'cantidadPaginas': { $gte: ?2 } },
-                    { $expr: { $eq: [?2, null] } }
-                ]
-            },
-            {
-                $or: [
-                    { 'cantidadPaginas': { $lte: ?3 } },
-                    { $expr: { $eq: [?3, null] } }
-                ]
-            },
-            { 'isbn13': { $regex: ?4, $options: 'i' } },
-            {
-                $or: [
-                    { 'duenioNombre': { $regex: ?5, $options: 'i' } },
-                    { $expr: { $eq: [?5, null] } }
-                ]
-            }
-        ],
-        'reservas': {
-            $not: {
-                $elemMatch: {
-                    $and: [
-                        { 'fechaDesde': { $lte: ?7 } },
-                        { 'fechaHasta': { $gte: ?6 } }
-                    ]
+            $match: {
+                'activo': true,
+                $and: [
+                    {
+                        $or: [
+                            { 'titulo': { $regex: ?0, $options: 'i' } },
+                            { 'autor': { $regex: ?0, $options: 'i' } }
+                        ]
+                    },
+                    {
+                        $or: [
+                            { 'cantidadPaginas': { $gte: ?2 } },
+                            { $expr: { $eq: [?2, null] } }
+                        ]
+                    },
+                    {
+                        $or: [
+                            { 'cantidadPaginas': { $lte: ?3 } },
+                            { $expr: { $eq: [?3, null] } }
+                        ]
+                    },
+                    { 'isbn13': { $regex: ?4, $options: 'i' } },
+                    {
+                        $or: [
+                            { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                            { $expr: { $eq: [?5, null] } }
+                        ]
+                    }
+                ],
+                'reservas': {
+                    $not: {
+                        $elemMatch: {
+                            $and: [
+                                { 'fechaDesde': { $lte: ?7 } },
+                                { 'fechaHasta': { $gte: ?6 } }
+                            ]
+                        }
+                    }
                 }
             }
         }
-    }
-    """
-    )
-    fun searchPagedWithGeneros(
+    """,
+    $$$"""
+        {
+          "$lookup": {
+            "from": "clicksLibro",
+            "let": {
+              "libroId": "$_id"
+            },
+            "pipeline": [
+              {
+                "$match": {"$expr": {"$eq": ["$libroId","$$libroId"]}}
+              },
+              {
+                "$count": "total"
+              }
+            ],
+            "as": "clickInfo"
+          }
+        }
+        """,
+        // 3. Calcula clickCount
+        $$$"""
+            {
+              "$addFields": {
+                "clickCount": { 
+                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
+                 }
+              }
+            }
+        """,
+        // 4. Filtro dinámico para filtar por generos
+        $$"""
+        {
+          $match: {
+            $expr: {
+              $or: [
+                    {
+                      $and: [
+                        { $eq: [?8, true] },
+                        { $in: ["$genero", ?1] }
+                        ]           
+                    },
+                    {
+                      $eq: [?8, false] 
+                    }
+                ]           
+            }
+          }
+        }
+        """,
+        // Sort por clicks
+        $$"""
+        {
+        $sort: { ?11: ?12 }
+        }
+        """,
+        // La foquin paginacion
+        $$$"""
+            {
+            "$facet": {
+              "metadata": [{ $count: "total"}],
+              "data": [
+                {"$skip": ?9},
+                {"$limit": ?10},
+                {
+                  "$replaceRoot": {
+                    "newRoot": "$$ROOT"
+                  }
+                }
+              ]
+            }
+          }
+        """
+    ])
+    fun searchPaged(
         titulo: String,
         generos: List<Genero>,
         paginasMin: Int?,
@@ -76,63 +148,13 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         duenioNombre: String?,
         desde: LocalDate,
         hasta: LocalDate,
-        pageable: Pageable
-    ): Page<Libro>
-
-    @Query(
-        $$"""
-    {
-        'activo': true,
-        $and: [
-            {
-                $or: [
-                    { 'titulo': { $regex: ?0, $options: 'i' } },
-                    { 'autor': { $regex: ?0, $options: 'i' } }
-                ]
-            },
-            {
-                $or: [
-                    { 'cantidadPaginas': { $gte: ?1 } },
-                    { $expr: { $eq: [?1, null] } }
-                ]
-            },
-            {
-                $or: [
-                    { 'cantidadPaginas': { $lte: ?2 } },
-                    { $expr: { $eq: [?2, null] } }
-                ]
-            },
-            { 'isbn13': { $regex: ?3, $options: 'i' } },
-            {
-                $or: [
-                    { 'duenioNombre': { $regex: ?4, $options: 'i' } },
-                    { $expr: { $eq: [?4, null] } }
-                ]
-            }
-        ],
-        'reservas': {
-            $not: {
-                $elemMatch: {
-                    $and: [
-                        { 'fechaDesde': { $lte: ?6 } },
-                        { 'fechaHasta': { $gte: ?5 } }
-                    ]
-                }
-            }
-        }
-    }
-    """
-    )
-    fun searchPagedWithoutGeneros(
-        titulo: String,
-        paginasMin: Int?,
-        paginasMax: Int?,
-        isbn13: String,
-        duenioNombre: String?,
-        desde: LocalDate,
-        hasta: LocalDate,
-        pageable: Pageable
-    ): Page<Libro>
+        conGeneros: Boolean,
+        //pageable: Pageable,
+        skip: Long,
+        limit: Int,
+        sortBy: String,
+        sortOrder: Int
+    ): LibroHomePageProjection
 
     ////////////////////////////////////////
 
@@ -150,14 +172,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
                 },
                 "pipeline": [
                   {
-                    "$match": {
-                      "$expr": {
-                        "$eq": [
-                          "$libroId",
-                          "$$libroId"
-                        ]
-                      }
-                    }
+                    "$match": {"$expr": {"$eq": ["$libroId","$$libroId"]}}
                   },
                   {
                     "$count": "total"
@@ -173,15 +188,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             {
               "$addFields": {
                 "clickCount": { 
-                    "$ifNull": [
-                       {
-                         "$arrayElemAt": [
-                           "$clickInfo.total",
-                           0
-                         ]
-                       },
-                       0
-                     ]
+                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
                  },
                 "reservado": {
                   "$anyElementTrue": {
@@ -265,5 +272,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         limit: Int,
         sortField: String,
         sortDirection: Int
-    ): LibroUsuarioPaginadoProjection
+    ): LibroUsuarioPageProjection
 }
+
