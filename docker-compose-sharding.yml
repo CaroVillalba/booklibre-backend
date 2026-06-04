@@ -160,6 +160,16 @@ services:
       - "27127:27017"
     restart: always
 
+  redis:
+    image: redis:7-alpine
+    container_name: backend_2026_grupo3_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
 # VOLUMES
 volumes:
   db:
@@ -194,3 +204,5 @@ volumes:
 
   mongodb_cluster_shard02_c_db:
   mongodb_cluster_shard02_c_config:
+
+  redis_data:
