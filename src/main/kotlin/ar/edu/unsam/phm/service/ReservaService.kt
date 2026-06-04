@@ -7,6 +7,7 @@ import ar.edu.unsam.phm.dto.PrestamoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.mapper.PageMapper
 import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
@@ -121,14 +122,7 @@ class ReservaService(
             )
         }
 
-        return PageDTO(
-            content = prestamosDTO,
-            page = paginaReservas.number,
-            size = paginaReservas.size,
-            totalElements = paginaReservas.totalElements.toInt(),
-            totalPages = paginaReservas.totalPages
-        )
-
+        return PageMapper.toDTO(paginaReservas, prestamosDTO)
     }
 
     fun obtenerReseniasPaginadasPorId(id: ObjectId, pageNumber: Int, pageSize: Int): Page<Resenia> {

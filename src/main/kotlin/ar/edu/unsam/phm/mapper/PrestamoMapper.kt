@@ -1,11 +1,8 @@
 package ar.edu.unsam.phm.mapper
 
-import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Reserva
-import ar.edu.unsam.phm.domain.ReservaEmbebida
 import ar.edu.unsam.phm.dto.EstadoPrestamo
 import ar.edu.unsam.phm.dto.PrestamoDTO
-
 
 object PrestamoMapper {
     fun toDTO(
@@ -35,5 +32,4 @@ object PrestamoMapper {
         reserva.estaProximaAVencer() -> EstadoPrestamo.PROXIMO_A_VENCER
         else -> EstadoPrestamo.ACTIVO
     }
-
 }

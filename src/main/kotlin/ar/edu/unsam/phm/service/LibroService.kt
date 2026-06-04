@@ -11,6 +11,7 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.mapper.PageMapper
 import ar.edu.unsam.phm.repository.HomeCacheRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
@@ -140,13 +141,7 @@ class LibroService {
             )
         }
 
-        val resultado = PageDTO(
-            content = librosDTO,
-            page = librosPage.number,
-            size = librosPage.size,
-            totalElements = librosPage.totalElements.toInt(),
-            totalPages = librosPage.totalPages
-        )
+        val resultado = PageMapper.toDTO(librosPage, librosDTO)
 
         if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
 
@@ -215,10 +210,6 @@ class LibroService {
 
         val totalElements = librosAggregate.metadata.first().total
 
-        val totalPages =
-            if (totalElements == 0L) 0
-            else ((totalElements + size - 1) / size).toInt()
-
         val dtos = libros.map { proy ->
             LibroUsuarioDTO(
                 id = proy.id,
@@ -232,13 +223,7 @@ class LibroService {
             )
         }
 
-        return PageDTO(
-            content = dtos,
-            page = page,
-            size = size,
-            totalElements = totalElements.toInt(),
-            totalPages = totalPages
-        )
+        return PageMapper.toDTO(dtos, page, size, totalElements)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
