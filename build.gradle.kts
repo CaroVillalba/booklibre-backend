@@ -60,6 +60,11 @@ dependencies {
 
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
     testImplementation(kotlin("test"))
+
+    // graphql
+    implementation(platform("com.netflix.graphql.dgs:graphql-dgs-platform-dependencies:9.1.3"))
+    implementation("com.netflix.graphql.dgs:graphql-dgs-spring-graphql-starter")
+    implementation("org.springframework.boot:spring-boot-starter-graphql")
 }
 
 tasks.withType<KotlinCompile> {

@@ -1,0 +1,11 @@
+type Query {
+    estadoCatalogo: EstadoCatalogoKPI!
+}
+
+type EstadoCatalogoKPI {
+    total: Int!
+    prestados: Int!
+    disponiblesNuncaReservados: Int!
+    disponiblesReservadosAFuturo: Int!
+    disponiblesDevueltos: Int!
+}

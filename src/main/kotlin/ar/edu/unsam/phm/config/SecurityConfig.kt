@@ -35,6 +35,9 @@ class SecurityConfig {
                 it.requestMatchers("/v1/auth/**").permitAll()
                 it.requestMatchers("/error").permitAll()
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                //graphql
+                it.requestMatchers("/graphiql").permitAll()
+                it.requestMatchers("/graphql").permitAll()
 
                 // Libros → solo publicadores
                 it.requestMatchers("/v1/libros/*/edicion")
