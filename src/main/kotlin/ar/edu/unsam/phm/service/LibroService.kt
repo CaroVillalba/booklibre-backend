@@ -1,5 +1,6 @@
 package ar.edu.unsam.phm.service
 
+import ar.edu.unsam.phm.domain.HomeCache
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
@@ -10,6 +11,8 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
+import ar.edu.unsam.phm.mapper.PageMapper
+import ar.edu.unsam.phm.repository.HomeCacheRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.security.SecurityUtils
@@ -33,6 +36,8 @@ class LibroService {
     private lateinit var usuarioService: UsuarioService
     @Autowired
     private lateinit var reservaRepository: ReservaRepository
+    @Autowired
+    private lateinit var homeCacheRepository: HomeCacheRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -46,6 +51,7 @@ class LibroService {
 
         return libro
     }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerDetalle(id: ObjectId, desde: LocalDate?, hasta: LocalDate?): LibroDetalleDTO {
@@ -71,10 +77,15 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
+        val esHome = esHome(filtros)
+
+        if (esHome) {
+            val cache = homeCacheRepository.findById("home")
+
+            if (cache.isPresent) return cache.get().libros
+        }
+
         val lector = usuarioService.getUsuarioPorId(userId)
 
         val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
@@ -130,13 +141,11 @@ class LibroService {
             )
         }
 
-        return PageDTO(
-            content = librosDTO,
-            page = librosPage.number,
-            size = librosPage.size,
-            totalElements = librosPage.totalElements.toInt(),
-            totalPages = librosPage.totalPages
-        )
+        val resultado = PageMapper.toDTO(librosPage, librosDTO)
+
+        if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
+
+        return resultado
     }
 
     private fun calcularBibliokarma(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): Int {
@@ -144,6 +153,10 @@ class LibroService {
         val puntosDias = puntosPorDias * 5
         val plus = libro.calcularPlus(lector)
         return puntosDias + plus
+    }
+
+    private fun esHome(filtros: FiltroLibroDTO): Boolean {
+        return filtros.titulo.isNullOrBlank() && filtros.isbn.isNullOrBlank() && filtros.prestadoPorUsuario.isNullOrBlank() && filtros.generos.isNullOrEmpty() && filtros.paginasMin == null && filtros.paginasMax == null
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -197,10 +210,6 @@ class LibroService {
 
         val totalElements = librosAggregate.metadata.first().total
 
-        val totalPages =
-            if (totalElements == 0L) 0
-            else ((totalElements + size - 1) / size).toInt()
-
         val dtos = libros.map { proy ->
             LibroUsuarioDTO(
                 id = proy.id,
@@ -214,13 +223,7 @@ class LibroService {
             )
         }
 
-        return PageDTO(
-            content = dtos,
-            page = page,
-            size = size,
-            totalElements = totalElements.toInt(),
-            totalPages = totalPages
-        )
+        return PageMapper.toDTO(dtos, page, size, totalElements)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

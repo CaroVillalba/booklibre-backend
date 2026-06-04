@@ -2,8 +2,7 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
-import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
+import ar.edu.unsam.phm.repository.projections.LibroUsuarioPaginadoProjection
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -17,15 +16,10 @@ import java.util.Optional
 
 interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
-    fun findLibroByIdAndActivo(id: ObjectId, activo: Boolean): Optional<Libro>
 
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
-    fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
 
     fun findByDuenioId(duenioId: Long): List<Libro>
-
-
-    fun countByDuenioIdAndActivoTrue(duenioId: Long): Long
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Query(
@@ -140,7 +134,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         pageable: Pageable
     ): Page<Libro>
 
-
     ////////////////////////////////////////
 
     @Aggregation(pipeline = [
@@ -148,13 +141,48 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         $$"{$match: { 'duenioId': ?0, 'activo': true }}",
 
         // 2. Trae los clics de la colección externa
-        $$"{$lookup: { from: 'clicksLibro', localField: '_id', foreignField: 'libroId', as: 'clicks' }}",
+        $$$"""
+            {
+              "$lookup": {
+                "from": "clicksLibro",
+                "let": {
+                  "libroId": "$_id"
+                },
+                "pipeline": [
+                  {
+                    "$match": {
+                      "$expr": {
+                        "$eq": [
+                          "$libroId",
+                          "$$libroId"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "$count": "total"
+                  }
+                ],
+                "as": "clickInfo"
+              }
+            }
+            """,
 
         // 3. Calcula clickCount y reservado
         $$$"""
             {
               "$addFields": {
-                "clickCount": { "$size": "$clicks" },
+                "clickCount": { 
+                    "$ifNull": [
+                       {
+                         "$arrayElemAt": [
+                           "$clickInfo.total",
+                           0
+                         ]
+                       },
+                       0
+                     ]
+                 },
                 "reservado": {
                   "$anyElementTrue": {
                     "$map": {
@@ -173,10 +201,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             }
             """,
 
-        // 4. Borra el array de clicks
-        $$"{$project: { clicks: 0 }}",
-
-        // 5. Filtro dinámico adaptado a la lógica de 'reservado'
+        // 4. Filtro dinámico adaptado a la lógica de 'reservado'
         $$"""
         {
           $match: {
@@ -240,5 +265,5 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         limit: Int,
         sortField: String,
         sortDirection: Int
-    ): LibrosPaginadosClicks
+    ): LibroUsuarioPaginadoProjection
 }

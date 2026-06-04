@@ -33,11 +33,7 @@ class LibroController {
     @Autowired
     private lateinit var libroService: LibroService
     @Autowired
-    private lateinit var usuarioService: UsuarioService
-    @Autowired
     private lateinit var objectMapper: ObjectMapper
-    @Autowired
-    private lateinit var analyticsService: AnalyticsService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
