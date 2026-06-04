@@ -59,8 +59,44 @@ class LibroService {
         val lectorId = SecurityUtils.getCurrentUserId()
         val lector = usuarioService.getUsuarioPorId(lectorId)
 
+        //Logea el click
         analyticsService.logDetalleLibroClick(lector,libro)
 
+        //Luego actualiza el top 10 en redis
+        val librosPage = libroRepository.searchPaged(
+            "",
+            listOf(),
+            0,
+            1500,
+            "",
+            "",
+            LocalDate.now(),
+            LocalDate.now().plusDays(1),
+            false,
+            0,
+            10,
+            "clickCount",
+            -1
+        )
+
+        val librosDTO = librosPage.data.map { libro ->
+            val bibliokarma = calcularBibliokarma(libro, lector, LocalDate.now(), LocalDate.now().plusDays(1))
+
+            LibroMapper.toDTO(libro).copy(
+                bibliokarma = bibliokarma
+            )
+        }
+
+        val resultado = PageMapper.toDTO(
+            librosDTO,
+            0,
+            10,
+            librosPage.metadata.first().total
+        )
+
+        homeCacheRepository.save(HomeCache("home", resultado))
+
+        // Resto de calculos
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
 
@@ -78,13 +114,13 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
-        val esHome = esHome(filtros)
 
-        if (esHome) {
+        if (esHome(filtros)) {
             val cache = homeCacheRepository.findById("home")
 
             if (cache.isPresent) return cache.get().libros
         }
+
 
         val lector = usuarioService.getUsuarioPorId(userId)
 
@@ -96,7 +132,8 @@ class LibroService {
             "autor" -> "autor"
             "titulo" -> "titulo"
             "duenionombre" -> "duenioNombre"
-            else -> "titulo"
+            "clickcount" -> "clickCount"
+            else -> "clickCount"
         }
 
         val direction = if (filtros.direction.equals("desc", ignoreCase = true)) {
@@ -109,18 +146,23 @@ class LibroService {
         val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
 
         val librosPage = if (filtros.generos.isNullOrEmpty()) {
-            libroRepository.searchPagedWithoutGeneros(
+            libroRepository.searchPaged(
                 tituloQuery,
+                listOf(),
                 filtros.paginasMin,
                 filtros.paginasMax,
                 isbnQuery,
                 duenioNombreFiltro,
                 filtros.desde,
                 filtros.hasta,
-                pageRequest
+                false,
+                pageRequest.offset,
+                pageRequest.pageSize,
+                pageRequest.sort.first().property,
+                if (pageRequest.sort.first().direction == Sort.Direction.ASC) 1 else -1
             )
         } else {
-            libroRepository.searchPagedWithGeneros(
+            libroRepository.searchPaged(
                 tituloQuery,
                 filtros.generos,
                 filtros.paginasMin,
@@ -129,11 +171,15 @@ class LibroService {
                 duenioNombreFiltro,
                 filtros.desde,
                 filtros.hasta,
-                pageRequest
+                true,
+                pageRequest.offset,
+                pageRequest.pageSize,
+                pageRequest.sort.first().property,
+                if (pageRequest.sort.first().direction == Sort.Direction.ASC) 1 else -1
             )
         }
 
-        val librosDTO = librosPage.content.map { libro ->
+        val librosDTO = librosPage.data.map { libro ->
             val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
 
             LibroMapper.toDTO(libro).copy(
@@ -141,9 +187,13 @@ class LibroService {
             )
         }
 
-        val resultado = PageMapper.toDTO(librosPage, librosDTO)
+        val resultado = PageMapper.toDTO(
+            librosDTO,filtros.page,
+            filtros.size,
+            librosPage.metadata.first().total
+        )
 
-        if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
+        //if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
 
         return resultado
     }
@@ -156,7 +206,14 @@ class LibroService {
     }
 
     private fun esHome(filtros: FiltroLibroDTO): Boolean {
-        return filtros.titulo.isNullOrBlank() && filtros.isbn.isNullOrBlank() && filtros.prestadoPorUsuario.isNullOrBlank() && filtros.generos.isNullOrEmpty() && filtros.paginasMin == null && filtros.paginasMax == null
+        return filtros.titulo.isNullOrBlank() &&
+                filtros.isbn.isNullOrBlank() &&
+                filtros.prestadoPorUsuario.isNullOrBlank() &&
+                filtros.generos.isNullOrEmpty() &&
+                filtros.paginasMin == null &&
+                filtros.paginasMax == null &&
+                filtros.direction == "desc" &&
+                filtros.sortBy == "clickCount"
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
