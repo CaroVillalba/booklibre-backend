@@ -2,11 +2,13 @@ package ar.edu.unsam.phm.service
 
 import ar.edu.unsam.phm.domain.RefreshToken
 import ar.edu.unsam.phm.domain.TipoUsuario
+//import ar.edu.unsam.phm.domain.UserAnalytics
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.LoginUserDTO
 import ar.edu.unsam.phm.dto.RegisterUserDTO
 import ar.edu.unsam.phm.dto.TokenResponseDTO
 import ar.edu.unsam.phm.exception.*
+//import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.RefreshTokenRepository
 import ar.edu.unsam.phm.repository.UsuarioRepository
 import ar.edu.unsam.phm.security.TokenUtils
@@ -31,6 +33,9 @@ class AuthService : UserDetailsService {
     @Autowired
     private lateinit var refreshTokenRepository: RefreshTokenRepository
 
+    //@Autowired
+    //private lateinit var analyticsRepository: AnalyticsRepository
+
 
     fun register(userDto: RegisterUserDTO) {
         if (userDto.email.isBlank() || userDto.password.isBlank() || userDto.nombre.isBlank())
@@ -42,18 +47,19 @@ class AuthService : UserDetailsService {
         if (usuarioRepository.searchByExactEmail(userDto.email) != null)
             throw UserConflictError("Hubieron conflictos con usuarios existentes")
 
-        usuarioRepository.save(
-            Usuario(
-                userDto.nombre,
-                "",
-                email = userDto.email,
-                "",
-                "",
-                userDto.tipoUsuario,
-                fotoPerfil = null,
-                _password = userDto.password
-            )
+        val usuario = Usuario(
+            userDto.nombre,
+            "",
+            email = userDto.email,
+            "",
+            "",
+            userDto.tipoUsuario,
+            fotoPerfil = null,
+            password = userDto.password
         )
+
+        usuarioRepository.save(usuario)
+        //analyticsRepository.save(UserAnalytics(usuario.id!!))
     }
 
     fun validarUsuario(userDtoEmail: String): Usuario {
@@ -65,7 +71,7 @@ class AuthService : UserDetailsService {
 
         //Valida que el usuario exista
         if (usuario == null)
-            throw UserNotFoundException("El correo electrónico o la contraseña son incorrectos.")
+            throw UserNotFoundException("Credenciales Inválidas")
 
         return usuario
     }

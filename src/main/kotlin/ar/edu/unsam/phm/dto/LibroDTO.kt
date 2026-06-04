@@ -1,7 +1,10 @@
 package ar.edu.unsam.phm.dto
 
+import org.bson.types.ObjectId
+import java.time.LocalDate
+
 data class LibroDTO(
-    val id: Long?,
+    val id: String,
     val imgUrl: String,
     val titulo: String,
     val tipo: String,
@@ -13,7 +16,7 @@ data class LibroDTO(
     val isbn13: String,
     val idioma: String,
     val editorial: String,
-    val fechaPublicacion: String,
+    val fechaPublicacion: LocalDate,
     val estado: String,
     val duenioId: Long?,
     val duenioNombre: String,

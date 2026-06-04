@@ -5,11 +5,11 @@ import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PerfilUsuarioDTO
 import ar.edu.unsam.phm.dto.UsuarioActualizacionDTO
 import ar.edu.unsam.phm.dto.UsuarioDTO
-import ar.edu.unsam.phm.mapper.UsuarioMapper
 import ar.edu.unsam.phm.service.LibroService
 import ar.edu.unsam.phm.service.UsuarioService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -21,18 +21,13 @@ class UsuarioController() {
     @Autowired lateinit var usuarioService: UsuarioService
     @Autowired lateinit var libroService: LibroService
 
-    @GetMapping()
-    fun getUsuarios(): ResponseEntity<List<UsuarioDTO>> {
-        val usuarios = usuarioService.getUsuarios()
-        return ResponseEntity.ok(usuarios.map{ UsuarioMapper.toDTO(it) })
-    }
-
     @GetMapping("/{id}")
     fun getUsuarioPorId(@PathVariable id: Long): ResponseEntity<PerfilUsuarioDTO> {
         return ResponseEntity.ok(usuarioService.getPerfilUsuario(id))
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("@userSecurity.esElMismo(#id)")
     fun actualizarUsuario(@PathVariable id: Long, @RequestBody dto: UsuarioActualizacionDTO): ResponseEntity<UsuarioDTO> {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id,dto))
     }

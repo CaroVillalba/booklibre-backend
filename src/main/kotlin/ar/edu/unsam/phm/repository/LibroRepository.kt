@@ -2,125 +2,243 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioProjection
+import ar.edu.unsam.phm.repository.projections.LibrosPaginadosClicks
+import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.repository.EntityGraph
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
+import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.data.mongodb.repository.Query
+import org.springframework.data.mongodb.repository.Aggregation
 import java.time.LocalDate
 import java.util.Optional
 
-interface LibroRepository : JpaRepository<Libro, Long> {
+//Custom Repositroy  - inyecto mongo template - y le paso una query condicional (resuelve el asunto de las dos consultas)
+
+interface LibroRepository : MongoRepository<Libro, ObjectId> {
+    fun existsByDuenioIdAndActivoTrue(duenioId: Long?): Boolean
+    fun findLibroByIdAndActivo(id: ObjectId, activo: Boolean): Optional<Libro>
+
+    fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
+    fun findByDuenioIdAndActivoTrue(duenioId: Long?, pageable: Pageable): Page<Libro>
+
+    fun findByDuenioId(duenioId: Long): List<Libro>
 
 
+    fun countByDuenioIdAndActivoTrue(duenioId: Long): Long
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun findByTituloOrAutorIgnoreCaseAndActivoTrue(titulo: String, autor: String): List<Libro> // Este se usa?
-    fun existsByDuenioAndActivoTrue(duenio: Usuario): Boolean
-    fun findLibroByIdAndActivo(id: Long): Optional<Libro>
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    @EntityGraph(attributePaths = ["reservas", "reservas.lector", "reservas.resenia", "reservas.resenia.autor", "duenio"])
-    fun findByIdAndActivoTrue(id: Long): Optional<Libro>
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    @Query("""
-    SELECT DISTINCT l FROM Libro l
-    LEFT JOIN FETCH l.duenio
-    WHERE l.activo = true
-    AND (:titulo IS NULL OR :titulo = '' OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :titulo, '%')))
-    AND (COALESCE(:generos, NULL) IS NULL OR l.genero IN :generos)
-    AND (:paginasMin IS NULL OR l.cantidadPaginas >= :paginasMin)
-    AND (:paginasMax IS NULL OR l.cantidadPaginas <= :paginasMax)
-    AND (:isbn13 IS NULL OR :isbn13 = '' OR l.isbn13 LIKE CONCAT('%', :isbn13, '%'))
-    AND (:prestadoPorUsuario IS NULL OR :prestadoPorUsuario = '' OR LOWER(l.duenio.nombre) LIKE LOWER(CONCAT('%', :prestadoPorUsuario, '%')))
-    AND NOT EXISTS (
-        SELECT 1 FROM l.reservas res 
-        WHERE NOT (res.fechaHasta < :desde OR res.fechaDesde > :hasta)
+    @Query(
+        $$"""
+    {
+        'activo': true,
+        $and: [
+            {
+                $or: [
+                    { 'titulo': { $regex: ?0, $options: 'i' } },
+                    { 'autor': { $regex: ?0, $options: 'i' } }
+                ]
+            },
+            { 'genero': { $in: ?1 } },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $gte: ?2 } },
+                    { $expr: { $eq: [?2, null] } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $lte: ?3 } },
+                    { $expr: { $eq: [?3, null] } }
+                ]
+            },
+            { 'isbn13': { $regex: ?4, $options: 'i' } },
+            {
+                $or: [
+                    { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                    { $expr: { $eq: [?5, null] } }
+                ]
+            }
+        ],
+        'reservas': {
+            $not: {
+                $elemMatch: {
+                    $and: [
+                        { 'fechaDesde': { $lte: ?7 } },
+                        { 'fechaHasta': { $gte: ?6 } }
+                    ]
+                }
+            }
+        }
+    }
+    """
     )
-""")
-    fun searchPagedAndOrdered(
-        @Param("titulo") titulo: String?,
-        @Param("generos") generos: List<Genero>?,
-        @Param("paginasMin") paginasMin: Int?,
-        @Param("paginasMax") paginasMax: Int?,
-        @Param("isbn13") isbn13: String?,
-        @Param("prestadoPorUsuario") prestadoPorUsuario: String?,
-        @Param("desde") desde: LocalDate,
-        @Param("hasta") hasta: LocalDate,
+    fun searchPagedWithGeneros(
+        titulo: String,
+        generos: List<Genero>,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn13: String,
+        duenioNombre: String?,
+        desde: LocalDate,
+        hasta: LocalDate,
+        pageable: Pageable
+    ): Page<Libro>
+
+    @Query(
+        $$"""
+    {
+        'activo': true,
+        $and: [
+            {
+                $or: [
+                    { 'titulo': { $regex: ?0, $options: 'i' } },
+                    { 'autor': { $regex: ?0, $options: 'i' } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $gte: ?1 } },
+                    { $expr: { $eq: [?1, null] } }
+                ]
+            },
+            {
+                $or: [
+                    { 'cantidadPaginas': { $lte: ?2 } },
+                    { $expr: { $eq: [?2, null] } }
+                ]
+            },
+            { 'isbn13': { $regex: ?3, $options: 'i' } },
+            {
+                $or: [
+                    { 'duenioNombre': { $regex: ?4, $options: 'i' } },
+                    { $expr: { $eq: [?4, null] } }
+                ]
+            }
+        ],
+        'reservas': {
+            $not: {
+                $elemMatch: {
+                    $and: [
+                        { 'fechaDesde': { $lte: ?6 } },
+                        { 'fechaHasta': { $gte: ?5 } }
+                    ]
+                }
+            }
+        }
+    }
+    """
+    )
+    fun searchPagedWithoutGeneros(
+        titulo: String,
+        paginasMin: Int?,
+        paginasMax: Int?,
+        isbn13: String,
+        duenioNombre: String?,
+        desde: LocalDate,
+        hasta: LocalDate,
         pageable: Pageable
     ): Page<Libro>
 
 
-    @Query("""
-        SELECT l
-        FROM Libro l
-        WHERE l.duenio.id = :duenioId
-          AND l.activo = true 
-          AND NOT EXISTS (
-              SELECT r
-              FROM Reserva r
-              WHERE r.libro = l
-                AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
-          )
-    """)
-    @EntityGraph(attributePaths = ["reservas"])
-    fun findDisponiblesByDuenioId(
-        @Param("duenioId") duenioId: Long,
-        @Param("hoy") hoy: LocalDate,
-        pageable: Pageable
-    ): Page<Libro>
+    ////////////////////////////////////////
 
-    @Query("""
-        SELECT l
-        FROM Libro l
-        WHERE l.duenio.id = :duenioId
-          AND l.activo = true
-          AND EXISTS (
-              SELECT r
-              FROM Reserva r
-              WHERE r.libro = l
-                AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
-          )
-    """)
-    @EntityGraph(attributePaths = ["reservas"])
-    fun findPrestadosByDuenioId(
-        @Param("duenioId") duenioId: Long,
-        @Param("hoy") hoy: LocalDate,
-        pageable: Pageable
-    ): Page<Libro>
+    @Aggregation(pipeline = [
+        // 1. Filtro base por dueño y libros activos
+        $$"{$match: { 'duenioId': ?0, 'activo': true }}",
 
-    @Query("""
-        SELECT
-            l.id as id,
-            l.titulo as titulo,
-            l.imgUrl as imgUrl,
-            l.autor as autor,
-            l.genero as genero,
-            CASE
-                WHEN EXISTS (
-                    SELECT r
-                    FROM Reserva r
-                    WHERE r.libro = l
-                      AND :hoy BETWEEN r.fechaDesde AND r.fechaHasta
-                )
-                THEN false
-                ELSE true
-            END as disponible,
-            l.fechaAgregado as fechaAgregado
-        FROM Libro l
-        WHERE l.duenio.id = :duenioId
-          AND l.activo = true
-    """)
-    @EntityGraph(attributePaths = ["reservas"])
-    fun findTodosConDisponibilidadByDuenioId(
-        @Param("duenioId") duenioId: Long,
-        @Param("hoy") hoy: LocalDate,
-        pageable: Pageable
-    ): Page<LibroUsuarioProjection>
+        // 2. Trae los clics de la colección externa
+        $$"{$lookup: { from: 'clicksLibro', localField: '_id', foreignField: 'libroId', as: 'clicks' }}",
+
+        // 3. Calcula clickCount y reservado
+        $$$"""
+            {
+              "$addFields": {
+                "clickCount": { "$size": "$clicks" },
+                "reservado": {
+                  "$anyElementTrue": {
+                    "$map": {
+                      "input": "$reservas",
+                      "as": "reserva",
+                      "in": {
+                        "$and": [
+                          { "$lte": ["$$reserva.fechaDesde", "$$NOW"] },
+                          { "$gte": ["$$reserva.fechaHasta", "$$NOW"] }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+
+        // 4. Borra el array de clicks
+        $$"{$project: { clicks: 0 }}",
+
+        // 5. Filtro dinámico adaptado a la lógica de 'reservado'
+        $$"""
+        {
+          $match: {
+            $expr: {
+              $or: [
+                { $eq: [?1, null] },
+                {
+                  $and: [
+                    { $eq: [?1, true] },
+                    { $eq: ['$reservado', false] }
+                    ]           
+                },
+                {
+                  $and: [
+                    { $eq: [?1, false] },
+                    { $eq: ['$reservado', true] }
+                    ]           
+                }
+              ]
+            }
+          }
+        }
+        """,
+        $$"""
+        {
+          "$project": {
+            "_id": 1,
+            "titulo": 1,
+            "autor": 1,
+            "imgUrl": 1,
+            "genero": 1,
+            "activo": 1,
+            "fechaAgregado": 1,
+            "clickCount": 1,
+            "estaDisponible": { "$not": ["$reservado"] }
+          }
+        }
+        """,
+        $$"""{"$sort":{?4:?5}}""",
+        $$$"""
+            {
+            "$facet": {
+              "metadata": [{ $count: "total"}],
+              "data": [
+                {"$skip": ?2},
+                {"$limit": ?3},
+                {
+                  "$replaceRoot": {
+                    "newRoot": "$$ROOT"
+                  }
+                }
+              ]
+            }
+          }
+        """
+    ])
+    fun findLibrosDeDuenioPaginados(
+        duenioId: Long,
+        soloDisponible: Boolean?, // Parámetro ?2 (true: DISPONIBLE, false: PRESTADO, null: TODOS)
+        skip: Long,
+        limit: Int,
+        sortField: String,
+        sortDirection: Int
+    ): LibrosPaginadosClicks
 }

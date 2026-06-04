@@ -12,17 +12,31 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToOne
+import org.bson.types.ObjectId
 
 @Entity
 class Reserva(
     @ManyToOne(fetch = FetchType.LAZY)
     var lector: Usuario,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    val libro: Libro,
+    @Column(nullable = false)
+    val libroId: ObjectId,
 
     @Column(nullable=false)
     val fechaDesde: LocalDate,
+
+    @Column(nullable=false)
+    val tituloLibro: String,
+
+    @Column(nullable=false)
+    val autorLibro : String,
+
+    val imgUrlLibro : String?,
+
+    @Column(nullable=false)
+    val duenioId : Long,
+
+    val duenioNombre: String?,
 
     @Column(nullable=false)
     val fechaHasta: LocalDate,
@@ -33,7 +47,6 @@ class Reserva(
     @Column(nullable=false)
     var bibliokarmasCalculados: Int = 0
 ){
-
     init {
         require(!fechaHasta.isBefore(fechaDesde)){
             "La fecha de final de reserva no puede ser anterior a la fecha de inicio de reserva"
@@ -48,7 +61,7 @@ class Reserva(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
 
-    fun calcularBibliokarmas(): Int {
+    fun calcularBibliokarmas(libro: Libro): Int {
         val puntosPorDias = diasDeReserva() * 5
 
         val plusDeLibro = libro.calcularPlus(lector)
@@ -58,11 +71,6 @@ class Reserva(
 
     fun fechasPasadas() : Boolean {
         return fechaDesde.isBefore(LocalDate.now())
-    }
-
-
-    fun seSuperpone(otra: Reserva): Boolean {
-        return !(fechaHasta.isBefore(otra.fechaDesde) || fechaDesde.isAfter(otra.fechaHasta))
     }
 
     fun seSuperponeConRango(desde: LocalDate, hasta: LocalDate): Boolean {
@@ -91,16 +99,17 @@ class Reserva(
         return !estaActiva() && !estaVencida()
     }
 
-
-    //traer acá la otra validación
-    // TODO: no está validando que tenga puntaje o texto
     fun agregarResenia(resenia: Resenia) {
-        if (this.resenia != null)
-            throw BusinessException("Esta reserva ya tiene una reseña")
-        if (!estaVencida())
-            throw BusinessException("Solo podés reseñar un libro ya devuelto")
+        validarResenia(resenia)
         this.resenia = resenia.apply {
-            this.calculatedUsuarioNombre = this.autor.nombre //Precalcula el nombre del autor para evitar un n+1
+            this.calculatedUsuarioNombre = this.autor.nombre // Precalcula el nombre del autor para evitar un n+1
         }
+    }
+
+    fun validarResenia(resenia: Resenia) {
+        if (this.resenia != null) throw BusinessException("Esta reserva ya tiene una reseña")
+        if (!estaVencida()) throw BusinessException("Solo podés reseñar un libro ya devuelto")
+        if (resenia.texto.isBlank()) throw BusinessException("La reseña no puede estar vacía")
+        if (resenia.rating < 0 || resenia.rating > 5) throw BusinessException("El puntaje debe estar entre 0 y 5")
     }
 }

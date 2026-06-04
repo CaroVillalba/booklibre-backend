@@ -1,36 +1,42 @@
 package ar.edu.unsam.phm.mapper
+
 import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
-import java.time.LocalDate
+import ar.edu.unsam.phm.repository.UsuarioRepository
+
 object LibroMapper {
+    lateinit var usuarioRepository: UsuarioRepository
+
     fun toDTO(
         libro: Libro
     ): LibroDTO {
         return LibroDTO(
-            libro.id,
+            libro.id!!.toHexString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
             libro.descripcion,
             libro.genero.name,
-            libro.ratingPromedio, // REFACTOR: Usar el rating persistido en lugar de pasarlo como parámetro
+            libro.ratingPromedio,
             libro.autor,
             libro.cantidadPaginas,
             libro.isbn13,
             libro.idioma.name,
             libro.editorial,
-            libro.fechaPublicacion.toString(),
+            libro.fechaPublicacion,
             libro.estado.name,
-            libro.duenio?.id,
-            libro.duenio?.nombre ?: "Sin dueño",
-            bibliokarma = 0 //Se pueden devolver reservas en vez de libros
+            libro.duenioId,
+            duenioNombre = libro.duenioNombre ?: "Desconocido",
+            bibliokarma = 0
         )
     }
+
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
         return LibroFormDTO(
-            libro.id,
+            libro.id!!.toHexString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
@@ -39,12 +45,36 @@ object LibroMapper {
             libro.idioma.name,
             libro.estado.name,
             libro.editorial,
-            libro.fechaPublicacion.toString(),
+            libro.fechaPublicacion,
             libro.cantidadPaginas,
             libro.isbn13,
             libro.descripcion
         )
     }
+
+    fun toDetalleDTO(libro: Libro): LibroDetalleDTO {
+        return LibroDetalleDTO(
+            id = libro.id!!.toHexString(),
+            imgUrl = libro.imgUrl,
+            titulo = libro.titulo,
+            tipo = libro.titulo,
+            descripcion = libro.descripcion,
+            genero = libro.genero.name,
+            rating = libro.ratingPromedio,
+            autor = libro.autor,
+            cantidadPaginas = libro.cantidadPaginas,
+            isbn13 = libro.isbn13,
+            idioma = libro.idioma.name,
+            editorial = libro.editorial,
+            fechaPublicacion = libro.fechaPublicacion,
+            estado = libro.estado.name,
+            duenioId = libro.duenioId,
+            duenioNombre = libro.duenioNombre ?: "Desconocido",
+            bibliokarma = 0,
+            resenias = libro.resenias,
+        )
+    }
+
     private fun Libro.tipoToDTO(): String =
         when (this) {
             is LibroComun -> "COMUN"
