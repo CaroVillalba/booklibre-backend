@@ -20,8 +20,8 @@ class ReservaControllerSpec : DescribeSpec({
         it("realizarReserva debe llamar al servicio con el DTO") {
             val dto = ReservaDTO(
                 id = 1,
-                idLibro = 1,
-                idLector = 2,
+                libroId = 1,
+                lectorId = 2,
                 fechaDesde = LocalDate.of(2023, 1, 1),
                 fechaHasta = LocalDate.of(2023, 1, 5)
             )

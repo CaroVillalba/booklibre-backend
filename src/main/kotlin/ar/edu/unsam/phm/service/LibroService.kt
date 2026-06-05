@@ -1,7 +1,7 @@
 package ar.edu.unsam.phm.service
 
-import ar.edu.unsam.phm.domain.HomeCache
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.domain.LibroCache
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
@@ -12,7 +12,7 @@ import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.PageMapper
-import ar.edu.unsam.phm.repository.HomeCacheRepository
+import ar.edu.unsam.phm.repository.LibroCacheRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.security.SecurityUtils
@@ -35,9 +35,11 @@ class LibroService {
     @Autowired
     private lateinit var usuarioService: UsuarioService
     @Autowired
+    private lateinit var rankingService: RankingService
+    @Autowired
     private lateinit var reservaRepository: ReservaRepository
     @Autowired
-    private lateinit var homeCacheRepository: HomeCacheRepository
+    private lateinit var libroCacheRepository: LibroCacheRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -59,42 +61,9 @@ class LibroService {
         val lectorId = SecurityUtils.getCurrentUserId()
         val lector = usuarioService.getUsuarioPorId(lectorId)
 
-        //Logea el click
-        analyticsService.logDetalleLibroClick(lector,libro)
-
-        //Luego actualiza el top 10 en redis
-        val librosPage = libroRepository.searchPaged(
-            "",
-            listOf(),
-            0,
-            1500,
-            "",
-            "",
-            LocalDate.now(),
-            LocalDate.now().plusDays(1),
-            false,
-            0,
-            10,
-            "clickCount",
-            -1
-        )
-
-        val librosDTO = librosPage.data.map { libro ->
-            val bibliokarma = calcularBibliokarma(libro, lector, LocalDate.now(), LocalDate.now().plusDays(1))
-
-            LibroMapper.toDTO(libro).copy(
-                bibliokarma = bibliokarma
-            )
-        }
-
-        val resultado = PageMapper.toDTO(
-            librosDTO,
-            0,
-            10,
-            librosPage.metadata.first().total
-        )
-
-        homeCacheRepository.save(HomeCache("home", resultado))
+        //Loguea el click
+        analyticsService.logDetalleLibroClick(lector, libro)
+        rankingService.registrarClick(id.toHexString())
 
         // Resto de calculos
         val fechaDesde = desde ?: LocalDate.now()
@@ -113,15 +82,26 @@ class LibroService {
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    fun obtenerLibrosPopulares(): List<LibroDTO> {
+        val topIds = rankingService.top10()
+
+        val cacheados = topIds
+            .mapNotNull {
+                libroCacheRepository.findById(it).orElse(null)?.libro
+            }
+
+        if (cacheados.size >= 6) return cacheados.take(6)
+
+        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", LocalDate.now(), LocalDate.now(), false, 0, 6, "clickCount", -1).data
+
+        val librosDTO = librosMongo.map { LibroMapper.toDTO(it) }
+
+        libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })
+
+        return librosDTO
+    }
+
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
-
-        if (esHome(filtros)) {
-            val cache = homeCacheRepository.findById("home")
-
-            if (cache.isPresent) return cache.get().libros
-        }
-
-
         val lector = usuarioService.getUsuarioPorId(userId)
 
         val tituloQuery = if (filtros.titulo.isNullOrBlank()) ".*" else filtros.titulo
@@ -136,11 +116,7 @@ class LibroService {
             else -> "clickCount"
         }
 
-        val direction = if (filtros.direction.equals("desc", ignoreCase = true)) {
-            Sort.Direction.DESC
-        } else {
-            Sort.Direction.ASC
-        }
+        val direction = if (filtros.direction.equals("desc", ignoreCase = true)) Sort.Direction.DESC else  Sort.Direction.ASC
 
         val sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "_id"))
         val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
@@ -187,13 +163,13 @@ class LibroService {
             )
         }
 
+        libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })
+
         val resultado = PageMapper.toDTO(
             librosDTO,filtros.page,
             filtros.size,
             librosPage.metadata.first().total
         )
-
-        //if (esHome) homeCacheRepository.save(HomeCache("home", resultado))
 
         return resultado
     }

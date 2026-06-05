@@ -37,7 +37,12 @@ class LibroController {
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
+    // Obtención de top 10
+    @GetMapping("/populares")
+    fun obtenerLibrosPopulares(): List<LibroDTO> = libroService.obtenerLibrosPopulares()
+
     //Búsqueda de Libros desde Home:
+
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO
@@ -60,7 +65,6 @@ class LibroController {
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
-
     @GetMapping("/{id}/resenias/{pageNumber}")
     fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseniasPaginadasPorId(id, pageNumber, 5)
