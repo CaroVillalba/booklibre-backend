@@ -1,7 +1,17 @@
 type Query {
     estadoCatalogo: EstadoCatalogoKPI!
+    tasaConversion: [ConversionLibroKPI!]!
 }
 
+# Punto 1 (Valentino)
+type ConversionLibroKPI {
+    libroId: String!
+    clicks: Int!
+    reservas: Int!
+    conversion: Float!
+}
+
+# Punto 3 (Matias)
 type EstadoCatalogoKPI {
     total: Int!
     prestados: Int!

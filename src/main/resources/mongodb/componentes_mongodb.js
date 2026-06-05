@@ -53,8 +53,7 @@ db["libros"].aggregate([
                         input: "$reservas",
                         as: "reserva",
                         cond: {
-                                {$gte: ["$$reserva.fechaHasta", new Date()]}
-                            ]
+                                $gte: ["$$reserva.fechaHasta", "$$NOW"]
                         }
                     }
                 }
