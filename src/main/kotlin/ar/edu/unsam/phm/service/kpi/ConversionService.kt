@@ -36,7 +36,7 @@ class ConversionService {
                 libroId,
                 clicks,
                 reservas,
-                if (reservas > 0) reservas.toDouble() / clicks else 0.0
+                if (clicks > 0) reservas.toDouble() / clicks else 0.0
             )
         }
     }
