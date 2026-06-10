@@ -18,7 +18,6 @@ data class LibroUsuarioPageProjection(
         var clickCount: Long,
         val estaDisponible: Boolean
     )
-
 }
 
 data class LibroHomePageProjection(

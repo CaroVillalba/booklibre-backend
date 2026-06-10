@@ -2,6 +2,7 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
@@ -18,6 +19,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     fun findByIdAndActivoTrue(id: ObjectId): Optional<Libro>
 
     fun findByDuenioId(duenioId: Long): List<Libro>
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Aggregation(pipeline = [
@@ -66,36 +68,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             }
         }
     """,
-    $$$"""
-        {
-          "$lookup": {
-            "from": "clicksLibro",
-            "let": {
-              "libroId": "$_id"
-            },
-            "pipeline": [
-              {
-                "$match": {"$expr": {"$eq": ["$libroId","$$libroId"]}}
-              },
-              {
-                "$count": "total"
-              }
-            ],
-            "as": "clickInfo"
-          }
-        }
-        """,
-        // 3. Calcula clickCount
-        $$$"""
-            {
-              "$addFields": {
-                "clickCount": { 
-                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
-                 }
-              }
-            }
-        """,
-        // 4. Filtro dinámico para filtar por generos
+        // 2. Filtro dinámico para filtar por géneros
         $$"""
         {
           $match: {
@@ -115,13 +88,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
           }
         }
         """,
-        // Sort por clicks
-        $$"""
-        {
-        $sort: { ?11: ?12 }
-        }
-        """,
-        // La foquin paginacion
+        // Paginación
         $$$"""
             {
             "$facet": {
@@ -149,7 +116,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         desde: LocalDate,
         hasta: LocalDate,
         conGeneros: Boolean,
-        //pageable: Pageable,
         skip: Long,
         limit: Int,
         sortBy: String,
@@ -172,7 +138,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
                 },
                 "pipeline": [
                   {
-                    "$match": {"$expr": {"$eq": ["$libroId","$$libroId"]}}
+                    "$match": {"$expr": {"$eq": ["$libroId", "$$libroId"]}}
                   },
                   {
                     "$count": "total"
@@ -273,5 +239,15 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortField: String,
         sortDirection: Int
     ): LibroUsuarioPageProjection
+
+
+    @Aggregation(pipeline = [
+        "{ '\$match': { 'ratingPromedio': { '\$gt': 0.0 } } }",
+
+        "{ '\$group': { '_id': '\$_class', 'promedioCalificacion': { '\$avg': '\$ratingPromedio' } } }",
+
+        "{ '\$project': { 'tipoLibro': '\$_id', 'promedioCalificacion': 1, '_id': 0 } }"
+    ])
+    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }
 

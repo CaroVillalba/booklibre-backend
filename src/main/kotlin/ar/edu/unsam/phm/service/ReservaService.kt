@@ -28,11 +28,11 @@ class ReservaService(
 ) {
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioRepository.findById(dto.idLector)
-            .orElseThrow { ElementDoesNotExistException("Usuario ${dto.idLector} no encontrado") }
+        val lector = usuarioRepository.findById(dto.lectorId)
+            .orElseThrow { ElementDoesNotExistException("Usuario ${dto.lectorId} no encontrado") }
 
-        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
-            .orElseThrow { ElementDoesNotExistException("Libro ${dto.idLibro} no encontrado") }
+        val libro = libroRepository.findByIdAndActivoTrue(dto.libroId)
+            .orElseThrow { ElementDoesNotExistException("Libro ${dto.libroId} no encontrado") }
 
         if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
 

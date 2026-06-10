@@ -19,3 +19,12 @@ type EstadoCatalogoKPI {
     disponiblesReservadosAFuturo: Int!
     disponiblesDevueltos: Int!
 }
+
+type PromedioPorTipo {
+    tipoLibro: String!
+    promedioCalificacion: Float!
+}
+
+extend type Query {
+    analisisCalificaciones: [PromedioPorTipo!]!
+}

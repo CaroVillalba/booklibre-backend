@@ -33,10 +33,6 @@ class AuthService : UserDetailsService {
     @Autowired
     private lateinit var refreshTokenRepository: RefreshTokenRepository
 
-    //@Autowired
-    //private lateinit var analyticsRepository: AnalyticsRepository
-
-
     fun register(userDto: RegisterUserDTO) {
         if (userDto.email.isBlank() || userDto.password.isBlank() || userDto.nombre.isBlank())
             throw InvalidCredentialsException("Ninguna de las credenciales pueden ser vacias.")
@@ -59,17 +55,16 @@ class AuthService : UserDetailsService {
         )
 
         usuarioRepository.save(usuario)
-        //analyticsRepository.save(UserAnalytics(usuario.id!!))
     }
 
     fun validarUsuario(userDtoEmail: String): Usuario {
-        //Credenciales validas?
+        // ¿Credenciales válidas?
         if (userDtoEmail.isBlank())
             throw MissingCredentialsException("Falta o el email o la contraseña.")
 
         var usuario = usuarioRepository.searchByExactEmail(userDtoEmail)
 
-        //Valida que el usuario exista
+        // Valida que el usuario exista
         if (usuario == null)
             throw UserNotFoundException("Credenciales Inválidas")
 
