@@ -8,6 +8,7 @@ import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
@@ -284,4 +285,12 @@ class LibroService {
     }
 
     private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
+
+    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO> {
+        val resultadosRaw = libroRepository.obtenerPromedioCalificacionPorTipo()
+
+        return resultadosRaw.map { dto ->
+            dto.copy(tipoLibro = dto.tipoLibro.substringAfterLast("."))
+        }
+    }
 }
