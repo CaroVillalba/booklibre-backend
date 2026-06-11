@@ -181,17 +181,6 @@ class LibroService {
         val plus = libro.calcularPlus(lector)
         return puntosDias + plus
     }
-
-    private fun esHome(filtros: FiltroLibroDTO): Boolean {
-        return filtros.titulo.isNullOrBlank() &&
-                filtros.isbn.isNullOrBlank() &&
-                filtros.prestadoPorUsuario.isNullOrBlank() &&
-                filtros.generos.isNullOrEmpty() &&
-                filtros.paginasMin == null &&
-                filtros.paginasMax == null &&
-                filtros.direction == "desc" &&
-                filtros.sortBy == "clickCount"
-    }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional
