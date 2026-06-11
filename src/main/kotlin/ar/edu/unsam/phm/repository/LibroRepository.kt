@@ -23,88 +23,90 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Aggregation(pipeline = [
-        //Filtrado
-        $$"""
-            {
-            $match: {
-                'activo': true,
-                $and: [
-                    {
-                        $or: [
-                            { 'titulo': { $regex: ?0, $options: 'i' } },
-                            { 'autor': { $regex: ?0, $options: 'i' } }
-                        ]
-                    },
-                    {
-                        $or: [
-                            { 'cantidadPaginas': { $gte: ?2 } },
-                            { $expr: { $eq: [?2, null] } }
-                        ]
-                    },
-                    {
-                        $or: [
-                            { 'cantidadPaginas': { $lte: ?3 } },
-                            { $expr: { $eq: [?3, null] } }
-                        ]
-                    },
-                    { 'isbn13': { $regex: ?4, $options: 'i' } },
-                    {
-                        $or: [
-                            { 'duenioNombre': { $regex: ?5, $options: 'i' } },
-                            { $expr: { $eq: [?5, null] } }
-                        ]
-                    }
-                ],
-                'reservas': {
-                    $not: {
-                        $elemMatch: {
-                            $and: [
-                                { 'fechaDesde': { $lte: ?7 } },
-                                { 'fechaHasta': { $gte: ?6 } }
-                            ]
-                        }
-                    }
-                }
-            }
-        }
-    """,
-        // 2. Filtro dinámico para filtar por géneros
+        // 1. Filtrado
         $$"""
         {
-          $match: {
-            $expr: {
-              $or: [
-                    {
-                      $and: [
-                        { $eq: [?8, true] },
-                        { $in: ["$genero", ?1] }
-                        ]           
-                    },
-                    {
-                      $eq: [?8, false] 
-                    }
-                ]           
-            }
-          }
-        }
-        """,
-        // Paginación
-        $$$"""
-            {
-            "$facet": {
-              "metadata": [{ $count: "total"}],
-              "data": [
-                {"$skip": ?9},
-                {"$limit": ?10},
+        $match: {
+            'activo': true,
+            $and: [
                 {
-                  "$replaceRoot": {
-                    "newRoot": "$$ROOT"
-                  }
+                    $or: [
+                        { 'titulo': { $regex: ?0, $options: 'i' } },
+                        { 'autor': { $regex: ?0, $options: 'i' } }
+                    ]
+                },
+                {
+                    $or: [
+                        { 'cantidadPaginas': { $gte: ?2 } },
+                        { $expr: { $eq: [?2, null] } }
+                    ]
+                },
+                {
+                    $or: [
+                        { 'cantidadPaginas': { $lte: ?3 } },
+                        { $expr: { $eq: [?3, null] } }
+                    ]
+                },
+                { 'isbn13': { $regex: ?4, $options: 'i' } },
+                {
+                    $or: [
+                        { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                        { $expr: { $eq: [?5, null] } }
+                    ]
                 }
-              ]
+            ],
+            'reservas': {
+                $not: {
+                    $elemMatch: {
+                        $and: [
+                            { 'fechaDesde': { $lte: ?7 } },
+                            { 'fechaHasta': { $gte: ?6 } }
+                        ]
+                    }
+                }
             }
-          }
-        """
+        }
+    }
+""",
+        // 2. Filtro dinámico para géneros
+        $$"""
+    {
+      $match: {
+        $expr: {
+          $or: [
+                {
+                  $and: [
+                    { $eq: [?8, true] },
+                    { $in: ["$genero", ?1] }
+                    ]           
+                },
+                {
+                  $eq: [?8, false] 
+                }
+            ]           
+        }
+      }
+    }
+    """,
+        // 3. Sort — FIX: antes del $facet, usando ?11 y ?12
+        $$"""{"$sort": {?11: ?12}}""",
+        // 4. Paginación
+        $$$"""
+        {
+        "$facet": {
+          "metadata": [{ $count: "total"}],
+          "data": [
+            {"$skip": ?9},
+            {"$limit": ?10},
+            {
+              "$replaceRoot": {
+                "newRoot": "$$ROOT"
+              }
+            }
+          ]
+        }
+      }
+    """
     ])
     fun searchPaged(
         titulo: String,
