@@ -2,6 +2,7 @@ package ar.edu.unsam.phm.repository.projections
 
 import ar.edu.unsam.phm.domain.Libro
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 //Se recicla este objeto para todas las veces que tengamos que usar aggregate con paginacion
 data class LibroUsuarioPageProjection(
@@ -14,7 +15,7 @@ data class LibroUsuarioPageProjection(
         val imgUrl: String,
         val autor: String,
         val genero: String,
-        val fechaAgregado: LocalDate,
+        val fechaAgregado: LocalDateTime,
         var clickCount: Long,
         val estaDisponible: Boolean
     )

@@ -1,6 +1,8 @@
 type Query {
     estadoCatalogo: EstadoCatalogoKPI!
     tasaConversion: [ConversionLibroKPI!]!
+    analisisCalificaciones: [PromedioPorTipo!]!
+    feedActividadReciente: [FeedActividadReciente!]!
 }
 
 # Punto 1 (Valentino)
@@ -25,6 +27,24 @@ type PromedioPorTipo {
     promedioCalificacion: Float!
 }
 
-extend type Query {
-    analisisCalificaciones: [PromedioPorTipo!]!
+interface FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+}
+
+type FeedLibroAgregado implements FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+    titulo: String
+    autor: String
+}
+
+type FeedReservaConfirmada implements FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+    fechaDesde: String
+    fechaHasta: String
 }
