@@ -1,11 +1,18 @@
 package ar.edu.unsam.phm.service
 
+import ar.edu.unsam.phm.domain.EstadoLibro
+import ar.edu.unsam.phm.domain.Genero
+import ar.edu.unsam.phm.domain.Idioma
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.domain.LibroCache
+import ar.edu.unsam.phm.domain.LibroColeccionable
+import ar.edu.unsam.phm.domain.LibroComun
+import ar.edu.unsam.phm.domain.LibroConDedicatoria
 import ar.edu.unsam.phm.domain.Usuario
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroDetalleDTO
+import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.LibroUsuarioDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
@@ -184,11 +191,59 @@ class LibroService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Transactional
-    fun crearLibro(libro: Libro, userId: Long) {
-        libro.validar()
-        libro.duenioId = userId
-        libro.duenioNombre = usuarioService.getUsuarioPorId(userId).nombre
-        libroRepository.save(libro)
+    fun crearLibro(libro: LibroFormDTO, userId: Long) {
+        val libroInstancia = when (libro.tipo) {
+            "DEDICATORIA" -> LibroConDedicatoria(
+                libro.imgUrl,
+                libro.titulo,
+                libro.descripcion,
+                Genero.valueOf(libro.genero),
+                libro.autor,
+                libro.cantidadPaginas,
+                libro.isbn13,
+                Idioma.valueOf(libro.idioma),
+                libro.editorial,
+                libro.fechaPublicacion,
+                EstadoLibro.valueOf(libro.estado),
+                userId,
+                usuarioService.getUsuarioPorId(userId).nombre
+                )
+
+            "COLECCIONABLE" -> LibroColeccionable(
+                libro.imgUrl,
+                libro.titulo,
+                libro.descripcion,
+                Genero.valueOf(libro.genero),
+                libro.autor,
+                libro.cantidadPaginas,
+                libro.isbn13,
+                Idioma.valueOf(libro.idioma),
+                libro.editorial,
+                libro.fechaPublicacion,
+                EstadoLibro.valueOf(libro.estado),
+                userId,
+                usuarioService.getUsuarioPorId(userId).nombre
+            )
+
+            else -> LibroComun(
+                libro.imgUrl,
+                libro.titulo,
+                libro.descripcion,
+                Genero.valueOf(libro.genero),
+                libro.autor,
+                libro.cantidadPaginas,
+                libro.isbn13,
+                Idioma.valueOf(libro.idioma),
+                libro.editorial,
+                libro.fechaPublicacion,
+                EstadoLibro.valueOf(libro.estado),
+                userId,
+                usuarioService.getUsuarioPorId(userId).nombre
+            )
+        }
+
+        libroInstancia.validar()
+        libroRepository.save(libroInstancia)
     }
 
     @Transactional

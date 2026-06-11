@@ -92,7 +92,7 @@ class LibroController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun crearLibro(
-        @RequestBody libro: Libro
+        @RequestBody libro: LibroFormDTO
     ) {
         val userId = SecurityUtils.getCurrentUserId()
         libroService.crearLibro(libro, userId)
