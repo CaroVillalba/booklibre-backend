@@ -20,46 +20,52 @@ class EstadoCatalogoService {
     fun getEstadoCatalogo(): EstadoCatalogoKPI {
         val hoy = LocalDate.now()
 
+        val noPrestadoHoy = Criteria.where("reservas").not().elemMatch(
+            Criteria.where("fechaDesde").lte(hoy).and("fechaHasta").gte(hoy)
+        )
+
+        val contarCantidad = Aggregation.count().`as`("cantidad")
+
         val soloActivos = Aggregation.match(Criteria.where("activo").`is`(true))
 
         val facet = FacetOperation()
+            // Prestados
             .and(
                 Aggregation.match(
                     Criteria.where("reservas").elemMatch(
                         Criteria.where("fechaDesde").lte(hoy).and("fechaHasta").gte(hoy)
                     )
                 ),
-                Aggregation.count().`as`("cantidad")
+                contarCantidad
             ).`as`("prestados")
+            // Nunca reservados
             .and(
                 Aggregation.match(Criteria.where("reservas").size(0)),
-                Aggregation.count().`as`("cantidad")
+                contarCantidad
             ).`as`("nuncaReservados")
+            // Reservados en el futuro
             .and(
                 Aggregation.match(
                     Criteria().andOperator(
-                        Criteria.where("reservas").not().elemMatch(
-                            Criteria.where("fechaDesde").lte(hoy).and("fechaHasta").gte(hoy)
-                        ),
+                        noPrestadoHoy,
                         Criteria.where("reservas").elemMatch(
                             Criteria.where("fechaDesde").gt(hoy)
                         )
                     )
                 ),
-                Aggregation.count().`as`("cantidad")
+                contarCantidad
             ).`as`("reservadosAFuturo")
+            // Libros devueltos
             .and(
                 Aggregation.match(
                     Criteria().andOperator(
-                        Criteria.where("reservas").not().elemMatch(
-                            Criteria.where("fechaDesde").lte(hoy).and("fechaHasta").gte(hoy)
-                        ),
+                        noPrestadoHoy,
                         Criteria.where("reservas").elemMatch(
                             Criteria.where("fechaHasta").lt(hoy)
                         )
                     )
                 ),
-                Aggregation.count().`as`("cantidad")
+                contarCantidad
             ).`as`("devueltos")
 
         val aggregation = Aggregation.newAggregation(soloActivos, facet)
