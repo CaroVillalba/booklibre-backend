@@ -105,7 +105,7 @@ class ReservaService(
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
-        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by( filtros.sortBy))
+        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by(filtros.sortBy).and(Sort.by(Sort.Direction.ASC, "id")))
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
