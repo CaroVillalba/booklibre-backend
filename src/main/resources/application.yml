@@ -8,9 +8,9 @@ server:
 spring:
   #   base de datos posta
   datasource:
-    url: jdbc:postgresql://0.0.0.0:5432/booklibre
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://0.0.0.0:5432/booklibre}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
