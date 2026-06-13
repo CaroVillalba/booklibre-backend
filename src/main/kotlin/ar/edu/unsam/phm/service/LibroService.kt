@@ -77,13 +77,7 @@ class LibroService {
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
 
-        val bibliokarmaCalculado = BibliokarmaCalculator.calcular(
-            libro,
-            lector,
-            libro.cantidadDeReservas,
-            fechaDesde,
-            fechaHasta
-        )
+        val bibliokarmaCalculado = calcularBibliokarma(libro, lector, fechaDesde, fechaHasta)
 
         return LibroMapper.toDetalleDTO(libro).copy(bibliokarma = bibliokarmaCalculado)
     }
@@ -93,20 +87,28 @@ class LibroService {
     fun obtenerLibrosPopulares(): List<LibroDTO> {
         val topIds = rankingService.top10()
 
-        val cacheados = topIds
-            .mapNotNull {
-                libroCacheRepository.findById(it).orElse(null)?.libro
-            }
+        val cacheados = topIds.mapNotNull { id ->
+            libroCacheRepository.findById(id)
+                .orElse(null)
+                ?.libro
+                ?.apply{ this.id = id }
+        }
 
         if (cacheados.size >= 6) return cacheados.take(6)
 
-        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", LocalDate.now(), LocalDate.now(), false, 0, 6, "clickCount", -1).data
+        val faltan = 6 - cacheados.size
+
+        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", LocalDate.now(), LocalDate.now(), false, 0, faltan, "clickCount", -1).data
 
         val librosDTO = librosMongo.map { LibroMapper.toDTO(it) }
 
+        librosDTO.forEach {
+            rankingService.agregarAlRanking(it.id)
+        }
+
         libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })
 
-        return librosDTO
+        return cacheados + librosDTO
     }
 
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
@@ -166,9 +168,7 @@ class LibroService {
         val librosDTO = librosPage.data.map { libro ->
             val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
 
-            LibroMapper.toDTO(libro).copy(
-                bibliokarma = bibliokarma
-            )
+            LibroMapper.toDTO(libro).apply { this.bibliokarma = bibliokarma }
         }
 
         libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })

@@ -1,11 +1,15 @@
 package ar.edu.unsam.phm.service
 
+import ar.edu.unsam.phm.dto.ConversionLibroKPI
+import ar.edu.unsam.phm.repository.ReservaRepository
+import org.bson.types.ObjectId
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Service
 
 @Service
 class RankingService (
-    val redisTemplate: StringRedisTemplate
+    val redisTemplate: StringRedisTemplate,
+    val reservaRepository: ReservaRepository
 ) {
     fun registrarClick(libroId: String) {
         redisTemplate
@@ -27,5 +31,42 @@ class RankingService (
             )
             ?.toList()
             ?: emptyList()
+    }
+
+    fun agregarAlRanking(libroId: String) {
+        redisTemplate
+            .opsForZSet()
+            .add(
+                "ranking",
+                libroId,
+                0.0
+            )
+    }
+
+    fun obtenerConversion(): List<ConversionLibroKPI> {
+        val top =
+            redisTemplate
+                .opsForZSet()
+                .reverseRangeWithScores(
+                    "ranking",
+                    0,
+                    4
+                )
+                ?: emptySet()
+
+        return top.map {
+            val libroId = it.value!!
+
+            val clicks = it.score!!.toInt()
+
+            val reservas = reservaRepository.countByLibroId(ObjectId(libroId)).toInt()
+
+            ConversionLibroKPI(
+                libroId,
+                clicks,
+                reservas,
+                if (clicks > 0) reservas.toDouble() / clicks else 0.0
+            )
+        }
     }
 }
