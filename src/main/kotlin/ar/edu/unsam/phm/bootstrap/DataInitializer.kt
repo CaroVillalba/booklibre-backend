@@ -1,6 +1,7 @@
 package ar.edu.unsam.phm.bootstrap
 
 import ar.edu.unsam.phm.domain.*
+import ar.edu.unsam.phm.repository.LibroEstadoRepository
 //import ar.edu.unsam.phm.repository.AnalyticsRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
@@ -14,7 +15,8 @@ class DataInitializer(
     private val libroRepository: LibroRepository,
     private val usuarioRepository: UsuarioRepository,
     //private val analyticsRepository: AnalyticsRepository,
-    private val reservaRepository: ReservaRepository
+    private val reservaRepository: ReservaRepository,
+    private val libroEstadoRepository: LibroEstadoRepository
 ) {
     //Cambiar esto si se corren los test de integracion
     val TESTING: Boolean = false
@@ -730,6 +732,10 @@ class DataInitializer(
 
 
         libroRepository.saveAll(libros)
+
+        libroRepository.findAll().forEach { libro ->
+            libroEstadoRepository.save(LibroEstado(mongoId = libro.id!!))
+        }
 
         println("Base de datos inicializada correctamente")
     }
