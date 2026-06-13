@@ -3,6 +3,7 @@ type Query {
     tasaConversion: [ConversionLibroKPI!]!
     analisisCalificaciones: [PromedioPorTipo!]!
     feedActividadReciente: [FeedActividadReciente!]!
+    leaderboardBibliokarmas: [LeaderboardEntry!]!
 }
 
 # Punto 1 (Valentino)
@@ -11,6 +12,13 @@ type ConversionLibroKPI {
     clicks: Int!
     reservas: Int!
     conversion: Float!
+}
+
+# Punto 2 (Lucia)
+type LeaderboardEntry {
+    usuarioId: ID!
+    nombre: String!
+    biblioKarmas: Int!
 }
 
 # Punto 3 (Matias)
