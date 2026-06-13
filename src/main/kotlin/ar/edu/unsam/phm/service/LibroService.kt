@@ -330,11 +330,5 @@ class LibroService {
 
     private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 
-    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO> {
-        val resultadosRaw = libroRepository.obtenerPromedioCalificacionPorTipo()
 
-        return resultadosRaw.map { dto ->
-            dto.copy(tipoLibro = dto.tipoLibro.substringAfterLast("."))
-        }
     }
-}
