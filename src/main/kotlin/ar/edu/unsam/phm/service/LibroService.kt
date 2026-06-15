@@ -8,7 +8,9 @@ import ar.edu.unsam.phm.domain.LibroCache
 import ar.edu.unsam.phm.domain.LibroColeccionable
 import ar.edu.unsam.phm.domain.LibroComun
 import ar.edu.unsam.phm.domain.LibroConDedicatoria
+import ar.edu.unsam.phm.domain.LibroEstado
 import ar.edu.unsam.phm.domain.Usuario
+import ar.edu.unsam.phm.dto.EstadoCatalogoKPI
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.dto.LibroDetalleDTO
@@ -21,6 +23,7 @@ import ar.edu.unsam.phm.exception.ElementDoesNotExistException
 import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.PageMapper
 import ar.edu.unsam.phm.repository.LibroCacheRepository
+import ar.edu.unsam.phm.repository.LibroEstadoRepository
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import ar.edu.unsam.phm.security.SecurityUtils
@@ -48,6 +51,8 @@ class LibroService {
     private lateinit var reservaRepository: ReservaRepository
     @Autowired
     private lateinit var libroCacheRepository: LibroCacheRepository
+    @Autowired
+    private lateinit var libroEstadoRepository: LibroEstadoRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -270,7 +275,8 @@ class LibroService {
         }
 
         libroInstancia.validar()
-        libroRepository.save(libroInstancia)
+        val libroGuardado = libroRepository.save(libroInstancia)
+        libroEstadoRepository.save(LibroEstado(mongoId = libroGuardado.id!!))
     }
 
     @Transactional
@@ -344,6 +350,12 @@ class LibroService {
         libro.activo = false
 
         libroRepository.save(libro)
+
+        val libroEstado = libroEstadoRepository.findByMongoId(libroId)
+        libroEstado?.let {
+            it.activo = false
+            libroEstadoRepository.save(it)
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -357,11 +369,17 @@ class LibroService {
 
     private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 
-    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO> {
-        val resultadosRaw = libroRepository.obtenerPromedioCalificacionPorTipo()
 
-        return resultadosRaw.map { dto ->
-            dto.copy(tipoLibro = dto.tipoLibro.substringAfterLast("."))
-        }
+    }
+
+    fun getEstadoCatalogo(): EstadoCatalogoKPI {
+        val proj = libroEstadoRepository.getEstadoCatalogo(LocalDate.now())
+        return EstadoCatalogoKPI(
+            total = proj.getTotal() ?: 0,
+            prestados = proj.getPrestados() ?: 0,
+            disponiblesNuncaReservados = proj.getDisponiblesNuncaReservados() ?: 0,
+            disponiblesReservadosAFuturo = proj.getDisponiblesReservadosAFuturo() ?: 0,
+            disponiblesDevueltos = proj.getDisponiblesDevueltos() ?: 0
+        )
     }
 }

@@ -34,6 +34,9 @@ class Reserva(
 
     val imgUrlLibro : String?,
 
+    @Column(name= "tipo_libro", nullable=false)
+    val tipoLibro : String,
+
     @Column(nullable=false)
     val duenioId : Long,
 
