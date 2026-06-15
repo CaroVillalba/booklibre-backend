@@ -1,6 +1,6 @@
 package ar.edu.unsam.phm.graphql
 
-import ar.edu.unsam.phm.service.kpi.EstadoCatalogoService
+import ar.edu.unsam.phm.service.LibroService
 import com.netflix.graphql.dgs.DgsComponent
 import com.netflix.graphql.dgs.DgsQuery
 import org.springframework.beans.factory.annotation.Autowired
@@ -9,8 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired
 class EstadoCatalogoDataFetcher {
 
     @Autowired
-    lateinit var estadoCatalogoService: EstadoCatalogoService
+    lateinit var libroService: LibroService
 
     @DgsQuery
-    fun estadoCatalogo() = estadoCatalogoService.getEstadoCatalogo()
+    fun estadoCatalogo() = libroService.getEstadoCatalogo()
 }
