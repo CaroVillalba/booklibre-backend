@@ -28,9 +28,8 @@ spring:
       uri: ${MONGODB_URI:mongodb://localhost:27017/booklibre}
       auto-index-creation: true
     redis:
-      url: ${REDIS_URL:redis://localhost:6379}
-#      host: localhost
-#      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
   cache:
     type: redis
