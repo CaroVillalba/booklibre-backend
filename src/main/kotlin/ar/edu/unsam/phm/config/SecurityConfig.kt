@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.config
 import ar.edu.unsam.phm.domain.TipoUsuario
 import ar.edu.unsam.phm.security.JWTAuthenticationFilter
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -22,8 +23,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @EnableMethodSecurity
 class SecurityConfig {
+
     @Autowired
     lateinit var jwtAuthenticationFilter: JWTAuthenticationFilter
+
+    @Value("\${cors.allowed-origins}")
+    private lateinit var allowedOrigins: String
 
     @Bean
     fun securityFilterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
@@ -64,7 +69,6 @@ class SecurityConfig {
             .sessionManagement {
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             }
-            // agregado para JWT, si comentás estas dos líneas tendrías Basic Auth
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
             .formLogin { it.disable() }
             .logout { it.disable() }
@@ -79,10 +83,14 @@ class SecurityConfig {
     fun corsConfigurer(): WebMvcConfigurer {
         return object : WebMvcConfigurer {
             override fun addCorsMappings(registry: CorsRegistry) {
+
+                val origins = allowedOrigins.split(",").toTypedArray()
+
                 registry.addMapping("/**")
-                    .allowedOrigins("http://localhost:5173")
+                    .allowedOrigins(*origins)
                     .allowedHeaders("*")
-                    .allowedMethods("POST", "GET", "PATCH", "DELETE")
+
+                    .allowedMethods("POST", "GET", "PATCH", "DELETE", "OPTIONS")
                     .allowCredentials(true)
                     .exposedHeaders("WWW-Authenticate")
             }

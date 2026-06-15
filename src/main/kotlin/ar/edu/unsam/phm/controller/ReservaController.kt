@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/v1/reservas")
-@CrossOrigin(origins = ["http://localhost:5173"])
+//@CrossOrigin(origins = ["http://localhost:5173"])
 class ReservaController(private val reservaService: ReservaService) {
 
     @PostMapping
