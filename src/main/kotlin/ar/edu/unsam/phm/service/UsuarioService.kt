@@ -28,11 +28,6 @@ class UsuarioService {
     @Autowired
     lateinit var reservaRepository: ReservaRepository
 
-
-    //@Autowired
-    //lateinit var analyticsRepository: AnalyticsRepository
-
-
     private fun validarCambioTipoUsuario(usuario: Usuario, nuevoTipo: TipoUsuario) {
         val tipoActual = usuario.tipoUsuario
 

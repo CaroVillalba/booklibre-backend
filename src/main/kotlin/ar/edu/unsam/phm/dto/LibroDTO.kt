@@ -1,6 +1,5 @@
 package ar.edu.unsam.phm.dto
 
-import org.bson.types.ObjectId
 import java.time.LocalDate
 
 data class LibroDTO(

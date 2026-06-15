@@ -18,7 +18,7 @@ data class FiltroLibroDTO(
     val hasta: LocalDate,
     val prestadoPorUsuario: String? = null,
     val page: Int = 0,
-    val size: Int = 6,
+    val size: Int = 10,
     val sortBy: String = "titulo", // titulo, autor, duenioNombre, rating
     val direction: String = "asc" // asc o desc
 )

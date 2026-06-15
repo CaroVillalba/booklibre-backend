@@ -26,22 +26,23 @@ import java.time.LocalDate
 
 @RestController
 @RequestMapping("/v1/libros")
-@CrossOrigin(origins = ["http://localhost:5173"])
+//@CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController {
     @Autowired
     private lateinit var reservaService: ReservaService
     @Autowired
     private lateinit var libroService: LibroService
     @Autowired
-    private lateinit var usuarioService: UsuarioService
-    @Autowired
     private lateinit var objectMapper: ObjectMapper
-    @Autowired
-    private lateinit var analyticsService: AnalyticsService
 
     /////////////////////////////////////HOME/////////////////////////////////////
 
+    // Obtención de top 10
+    @GetMapping("/populares")
+    fun obtenerLibrosPopulares(): List<LibroDTO> = libroService.obtenerLibrosPopulares()
+
     //Búsqueda de Libros desde Home:
+
     @PostMapping("/busqueda")
     fun buscarLibros(
         @RequestBody filtros: FiltroLibroDTO
@@ -64,7 +65,6 @@ class LibroController {
     }
 
     //Obtención de reseñas para visualizar en el detalle del Libro
-
     @GetMapping("/{id}/resenias/{pageNumber}")
     fun obtenerResenias(@PathVariable id: ObjectId, @PathVariable pageNumber: Int): ResponseEntity<ReseniaPageDTO> {
         val resenias = reservaService.obtenerReseniasPaginadasPorId(id, pageNumber, 5)
@@ -92,7 +92,7 @@ class LibroController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun crearLibro(
-        @RequestBody libro: Libro
+        @RequestBody libro: LibroFormDTO
     ) {
         val userId = SecurityUtils.getCurrentUserId()
         libroService.crearLibro(libro, userId)

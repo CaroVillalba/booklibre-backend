@@ -1,0 +1,58 @@
+type Query {
+    estadoCatalogo: EstadoCatalogoKPI!
+    tasaConversion: [ConversionLibroKPI!]!
+    analisisCalificaciones: [PromedioPorTipo!]!
+    feedActividadReciente: [FeedActividadReciente!]!
+    leaderboardBibliokarmas: [LeaderboardEntry!]!
+}
+
+# Punto 1 (Valentino)
+type ConversionLibroKPI {
+    libroId: String!
+    clicks: Int!
+    reservas: Int!
+    conversion: Float!
+}
+
+# Punto 2 (Lucia)
+type LeaderboardEntry {
+    usuarioId: ID!
+    nombre: String!
+    biblioKarmas: Int!
+}
+
+# Punto 3 (Matias)
+type EstadoCatalogoKPI {
+    total: Int!
+    prestados: Int!
+    disponiblesNuncaReservados: Int!
+    disponiblesReservadosAFuturo: Int!
+    disponiblesDevueltos: Int!
+}
+
+type PromedioPorTipo {
+    tipoLibro: String!
+    promedioCalificacion: Float!
+}
+
+interface FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+}
+
+type FeedLibroAgregado implements FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+    titulo: String
+    autor: String
+}
+
+type FeedReservaConfirmada implements FeedActividadReciente {
+    tipoEvento: String!
+    fecha: String!
+    usuario: String!
+    fechaDesde: String
+    fechaHasta: String
+}

@@ -2,10 +2,10 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Resenia
 import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -14,11 +14,6 @@ import java.time.LocalDate
 
 @Repository
 interface ReservaRepository : JpaRepository<Reserva, Long> {
-    /*
-    @EntityGraph(attributePaths = ["libro", "lector"])
-    fun findByLibroTituloContainingIgnoreCase(titulo: String): List<Reserva>
-     */
-
     fun findByLibroId(libroId: ObjectId): List<Reserva>
 
     fun existsByLectorIdAndFechaHastaGreaterThanEqual(lectorId: Long, fecha: LocalDate): Boolean
@@ -32,16 +27,15 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     fun countByLectorId(lectorId: Long): Long
     fun countByLibroIdIn(librosIds: List<ObjectId?>): Long
 
-    @Query(
-        """
-        SELECT r
-        FROM Reserva r
-        WHERE :hoy BETWEEN r.fechaDesde AND r.fechaHasta
-    """
-    )
-    fun findByFechaDesdeAndFechaHasta(
-        @Param("hoy") hoy: LocalDate
+    fun existsByLibroIdAndFechaDesdeAfter(libroId: ObjectId, hoy: LocalDate): Boolean
+
+    fun findByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
+        libroId: ObjectId,
+        hasta: LocalDate,
+        desde: LocalDate
     ): List<Reserva>
+
+    fun countByLibroId(idLibro: ObjectId): Long
 
     @Query("""
         SELECT r FROM Reserva r 
@@ -78,11 +72,12 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     )
     fun findReseniaByLibroId(@Param("id") libroId: ObjectId, pageable: Pageable): Page<Resenia>
 
-    fun existsByLibroIdAndFechaDesdeAfter(libroId: ObjectId, hoy: LocalDate): Boolean
-
-    fun findByLibroIdAndFechaDesdeLessThanEqualAndFechaHastaGreaterThanEqual(
-        libroId: ObjectId,
-        hasta: LocalDate,
-        desde: LocalDate
-    ): List<Reserva>
+    @Query("""
+        SELECT new ar.edu.unsam.phm.dto.PromedioPorTipoDTO(r.tipoLibro, AVG(re.rating))
+        FROM Reserva r
+        JOIN r.resenia re
+        WHERE re IS NOT NULL
+        GROUP BY r.tipoLibro
+    """)
+    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }

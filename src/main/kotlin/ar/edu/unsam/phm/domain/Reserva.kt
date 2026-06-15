@@ -13,6 +13,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToOne
 import org.bson.types.ObjectId
+import java.time.LocalDateTime
 
 @Entity
 class Reserva(
@@ -32,6 +33,9 @@ class Reserva(
     val autorLibro : String,
 
     val imgUrlLibro : String?,
+
+    @Column(name= "tipo_libro", nullable=false)
+    val tipoLibro : String,
 
     @Column(nullable=false)
     val duenioId : Long,
@@ -60,6 +64,8 @@ class Reserva(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    var fechaAgregado: LocalDateTime = LocalDateTime.now() //Esto para el feed
 
     fun calcularBibliokarmas(libro: Libro): Int {
         val puntosPorDias = diasDeReserva() * 5

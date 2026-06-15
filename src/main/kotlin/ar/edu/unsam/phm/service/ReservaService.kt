@@ -4,9 +4,11 @@ import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
+import ar.edu.unsam.phm.mapper.PageMapper
 import ar.edu.unsam.phm.mapper.PrestamoMapper
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
@@ -27,11 +29,11 @@ class ReservaService(
 ) {
     @Transactional
     fun crearReserva(dto: ReservaDTO) {
-        val lector = usuarioRepository.findById(dto.idLector)
-            .orElseThrow { ElementDoesNotExistException("Usuario ${dto.idLector} no encontrado") }
+        val lector = usuarioRepository.findById(dto.lectorId)
+            .orElseThrow { ElementDoesNotExistException("Usuario ${dto.lectorId} no encontrado") }
 
-        val libro = libroRepository.findByIdAndActivoTrue(dto.idLibro)
-            .orElseThrow { ElementDoesNotExistException("Libro ${dto.idLibro} no encontrado") }
+        val libro = libroRepository.findByIdAndActivoTrue(dto.libroId)
+            .orElseThrow { ElementDoesNotExistException("Libro ${dto.libroId} no encontrado") }
 
         if (libro.duenioId == lector.id) throw BusinessException("No podés reservar un libro que es tuyo")
 
@@ -104,7 +106,7 @@ class ReservaService(
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
-        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by( filtros.sortBy))
+        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by(filtros.sortBy).and(Sort.by(Sort.Direction.ASC, "id")))
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
@@ -121,14 +123,7 @@ class ReservaService(
             )
         }
 
-        return PageDTO(
-            content = prestamosDTO,
-            page = paginaReservas.number,
-            size = paginaReservas.size,
-            totalElements = paginaReservas.totalElements.toInt(),
-            totalPages = paginaReservas.totalPages
-        )
-
+        return PageMapper.toDTO(paginaReservas, prestamosDTO)
     }
 
     fun obtenerReseniasPaginadasPorId(id: ObjectId, pageNumber: Int, pageSize: Int): Page<Resenia> {
@@ -164,5 +159,9 @@ class ReservaService(
             )
         )
         libroRepository.save(libro)
+    }
+
+    fun getAnalisisCalificaciones() : List<PromedioPorTipoDTO>{
+        return reservaRepository.obtenerPromedioCalificacionPorTipo()
     }
 }

@@ -27,4 +27,7 @@ interface UsuarioRepository : JpaRepository<Usuario, Long> {
     @Query(value = "SELECT * FROM usuariosConMuchasReservas(:n)",nativeQuery = true)
     fun buscarLectoresConMuchasReservas(n: Int): List<Usuario>
 
+    @Query("SELECT u FROM Usuario u ORDER BY u.biblioKarmas DESC LIMIT 5")
+    fun findTop5ByBiblioKarmasDesc(): List<Usuario>
+
 }

@@ -8,6 +8,7 @@ import java.time.LocalDate
 import kotlin.math.ceil
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
+import java.time.LocalDateTime
 
 /////////////////////////////////ENUMS/////////////////////////////////
 
@@ -80,7 +81,7 @@ abstract class Libro (
     @Id
     open var id: ObjectId? = null
 
-    open var fechaAgregado: LocalDate = LocalDate.now()
+    open var fechaAgregado: LocalDateTime = LocalDateTime.now()
     open var ratingPromedio: Double? = null
 
     open var reservas: MutableList<ReservaEmbebida> = mutableListOf()
