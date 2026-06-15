@@ -33,13 +33,13 @@ class RankingService (
             ?: emptyList()
     }
 
-    fun agregarAlRanking(libroId: String) {
+    fun actualizarScore(libroId: String, nuevoScore: Double) {
         redisTemplate
             .opsForZSet()
             .add(
                 "ranking",
                 libroId,
-                0.0
+                nuevoScore
             )
     }
 

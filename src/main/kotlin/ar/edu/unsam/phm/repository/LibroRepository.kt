@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.repository
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
+import ar.edu.unsam.phm.repository.projections.ClickCountProjection
 import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
@@ -124,6 +125,64 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortOrder: Int
     ): LibroHomePageProjection
 
+    @Aggregation(pipeline = [
+        $$"""
+            {
+              $match: {
+                _id: { $in: ?0 }
+              }
+            }
+        """,
+        $$$"""
+            {
+                $lookup: {
+                    "from": "clicksLibro",
+                    "let": {
+                        libroId: "$_id"
+                    },
+                    "pipeline": [
+                        {
+                            $match: {
+                                $expr: {
+                                    $eq: ["$libroId", "$$libroId"]
+                                }
+                            }
+                        },
+                        {
+                            $count: "cantidadClicks"
+                        }
+                    ],
+                    "as": "clicks"
+                }
+            }
+        """,
+        $$"""
+            {
+                $addFields: {
+                  cantidadClicks: {
+                    $ifNull: [
+                      {
+                        $arrayElemAt: [
+                          "$clicks.cantidadClicks",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                }
+            }
+        """,
+        $$"""
+            {
+                $project: {
+                    cantidadClicks: 1
+                }
+            }
+        """
+    ])
+    fun obtenerClicks(librosIds: List<ObjectId>): List<ClickCountProjection>
+
     ////////////////////////////////////////
 
     @Aggregation(pipeline = [
@@ -156,7 +215,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             {
               "$addFields": {
                 "clickCount": { 
-                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
+                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total", 0]}, 0]
                  },
                 "reservado": {
                   "$anyElementTrue": {

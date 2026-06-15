@@ -77,38 +77,72 @@ class LibroService {
         val fechaDesde = desde ?: LocalDate.now()
         val fechaHasta = hasta ?: fechaDesde.plusDays(1)
 
-        val bibliokarmaCalculado = calcularBibliokarma(libro, lector, fechaDesde, fechaHasta)
+        val bibliokarmaCalculado = BibliokarmaCalculator.calcular(libro, lector, fechaDesde, fechaHasta)
 
         return LibroMapper.toDetalleDTO(libro).copy(bibliokarma = bibliokarmaCalculado)
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    fun obtenerLibrosPopulares(): List<LibroDTO> {
-        val topIds = rankingService.top10()
+    fun obtenerLibrosPopulares(userId: Long): List<LibroDTO> {
+        val lector = usuarioService.getUsuarioPorId(userId)
+        val hoy = LocalDate.now()
 
-        val cacheados = topIds.mapNotNull { id ->
-            libroCacheRepository.findById(id)
-                .orElse(null)
-                ?.libro
-                ?.apply{ this.id = id }
-        }
-
+        // CACHE HIT
+        val cacheados = obtenerLibrosDeCache(rankingService.top10(), lector, hoy)
         if (cacheados.size >= 6) return cacheados.take(6)
 
+        // CACHE MISS
         val faltan = 6 - cacheados.size
+        val nuevos = obtenerYProcesarLibrosDeMongo(cacheados.map { it.id }.toSet(), faltan, lector, hoy)
 
-        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", LocalDate.now(), LocalDate.now(), false, 0, faltan, "clickCount", -1).data
+        return (cacheados + nuevos).take(6)
+    }
 
-        val librosDTO = librosMongo.map { LibroMapper.toDTO(it) }
+    private fun obtenerLibrosDeCache(topIds: List<String>, lector: Usuario, hoy: LocalDate): List<LibroDTO> {
+        return topIds.mapNotNull { id ->
+            libroCacheRepository.findById(id).orElse(null)?.libro?.apply {
+                this.id = id
+                this.bibliokarma = BibliokarmaCalculator.calcular(this, lector, hoy, hoy)
+            }
+        }
+    }
 
-        librosDTO.forEach {
-            rankingService.agregarAlRanking(it.id)
+    private fun obtenerYProcesarLibrosDeMongo(idsCacheados: Set<String>, faltan: Int, lector: Usuario, hoy: LocalDate): List<LibroDTO> {
+        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", hoy, hoy, false, 0, 6, "clickCount", -1).data
+
+        val filtrados = librosMongo
+            .filter { it.id!!.toHexString() !in idsCacheados }
+            .take(faltan)
+
+        if (filtrados.isEmpty()) return emptyList()
+
+        val clicksPorLibro = obtenerMapaDeClicks(filtrados)
+
+        val librosDTO = filtrados.map { libro ->
+            mapearLibroMongoADTO(libro, clicksPorLibro, lector, hoy)
         }
 
         libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })
 
-        return cacheados + librosDTO
+        return librosDTO
+    }
+
+    private fun obtenerMapaDeClicks(libros: List<Libro>): Map<String, Int> {
+        val clickCounts = libroRepository.obtenerClicks(libros.map { it.id!! })
+        return clickCounts.associate { it._id.toHexString() to it.cantidadClicks.toInt() }
+    }
+
+    private fun mapearLibroMongoADTO(libro: Libro, clicksPorLibro: Map<String, Int>, lector: Usuario, hoy: LocalDate): LibroDTO {
+        val libroId = libro.id!!.toHexString()
+        val score = (clicksPorLibro[libroId] ?: 0).toDouble()
+
+        rankingService.actualizarScore(libroId, score)
+
+        return LibroMapper.toDTO(libro).apply {
+            cantidadDeReservas = libro.cantidadDeReservas
+            bibliokarma = BibliokarmaCalculator.calcular(this, lector, hoy, hoy)
+        }
     }
 
     fun buscarLibrosPaginados(filtros: FiltroLibroDTO, userId: Long): PageDTO<LibroDTO> {
@@ -166,7 +200,7 @@ class LibroService {
         }
 
         val librosDTO = librosPage.data.map { libro ->
-            val bibliokarma = calcularBibliokarma(libro, lector, filtros.desde, filtros.hasta)
+            val bibliokarma = BibliokarmaCalculator.calcular(libro, lector, filtros.desde, filtros.hasta)
 
             LibroMapper.toDTO(libro).apply { this.bibliokarma = bibliokarma }
         }
@@ -180,13 +214,6 @@ class LibroService {
         )
 
         return resultado
-    }
-
-    private fun calcularBibliokarma(libro: Libro, lector: Usuario, desde: LocalDate, hasta: LocalDate): Int {
-        val puntosPorDias = ChronoUnit.DAYS.between(desde, hasta).toInt() + 1
-        val puntosDias = puntosPorDias * 5
-        val plus = libro.calcularPlus(lector)
-        return puntosDias + plus
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

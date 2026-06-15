@@ -1,7 +1,11 @@
 package ar.edu.unsam.phm.dto
 
+import com.fasterxml.jackson.annotation.JsonView
 import java.time.LocalDate
 import org.springframework.data.annotation.Transient
+
+interface VistaPublica
+interface VistaInterna
 
 data class LibroDTO(
     var imgUrl: String,
@@ -24,4 +28,7 @@ data class LibroDTO(
 
     @Transient
     var bibliokarma: Int = 0
+
+    @JsonView(VistaInterna::class)
+    var cantidadDeReservas: Int = 0
 }
