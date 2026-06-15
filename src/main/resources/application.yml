@@ -6,7 +6,10 @@ server:
     include-message: always
 
 spring:
-  #   base de datos en la nube
+  jackson:
+    mapper:
+      default-view-inclusion: true
+  #   base de datos posta
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -27,6 +30,7 @@ spring:
     mongodb:
       uri: ${MONGO_URI}
       auto-index-creation: true
+#      uri: mongodb://localhost:27017/booklibre
     redis:
       url: ${REDIS_URL:redis://${REDIS_HOST:localhost}:${REDIS_PORT:6379}}
 

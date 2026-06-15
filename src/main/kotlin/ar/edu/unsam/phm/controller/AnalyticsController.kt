@@ -1,8 +1,6 @@
 package ar.edu.unsam.phm.controller
 
-import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.LibroClicksDTO
-import ar.edu.unsam.phm.dto.LibroDTO
 import ar.edu.unsam.phm.service.AnalyticsService
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired

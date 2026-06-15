@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.controller
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.FiltroLibroDTO
 import ar.edu.unsam.phm.dto.LibroDTO
+import ar.edu.unsam.phm.dto.VistaPublica
 import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.dto.PageDTO
@@ -11,9 +12,8 @@ import ar.edu.unsam.phm.mapper.LibroMapper
 import ar.edu.unsam.phm.mapper.ReseniaMapper
 import ar.edu.unsam.phm.security.SecurityUtils
 import ar.edu.unsam.phm.service.LibroService
-import ar.edu.unsam.phm.service.AnalyticsService
 import ar.edu.unsam.phm.service.ReservaService
-import ar.edu.unsam.phm.service.UsuarioService
+import com.fasterxml.jackson.annotation.JsonView
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
@@ -39,7 +39,11 @@ class LibroController {
 
     // Obtención de top 10
     @GetMapping("/populares")
-    fun obtenerLibrosPopulares(): List<LibroDTO> = libroService.obtenerLibrosPopulares()
+    @JsonView(VistaPublica::class)
+    fun obtenerLibrosPopulares(): List<LibroDTO> {
+        val userId = SecurityUtils.getCurrentUserId()
+        return libroService.obtenerLibrosPopulares(userId)
+    }
 
     //Búsqueda de Libros desde Home:
 

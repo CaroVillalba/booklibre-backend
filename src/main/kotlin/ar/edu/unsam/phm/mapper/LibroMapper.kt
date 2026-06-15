@@ -14,7 +14,6 @@ object LibroMapper {
         libro: Libro
     ): LibroDTO {
         return LibroDTO(
-            libro.id!!.toHexString(),
             libro.imgUrl,
             libro.titulo,
             libro.tipoToDTO(),
@@ -28,10 +27,10 @@ object LibroMapper {
             libro.editorial,
             libro.fechaPublicacion,
             libro.estado.name,
-            libro.duenioId,
-            duenioNombre = libro.duenioNombre ?: "Desconocido",
-            bibliokarma = 0
-        )
+            libro.duenioNombre ?: "Desconocido"
+        ).apply {
+            id = libro.id!!.toHexString()
+        }
     }
 
     fun toLibroAEditarDTO(libro: Libro): LibroFormDTO {
@@ -54,24 +53,23 @@ object LibroMapper {
 
     fun toDetalleDTO(libro: Libro): LibroDetalleDTO {
         return LibroDetalleDTO(
-            id = libro.id!!.toHexString(),
-            imgUrl = libro.imgUrl,
-            titulo = libro.titulo,
-            tipo = libro.titulo,
-            descripcion = libro.descripcion,
-            genero = libro.genero.name,
-            rating = libro.ratingPromedio,
-            autor = libro.autor,
-            cantidadPaginas = libro.cantidadPaginas,
-            isbn13 = libro.isbn13,
-            idioma = libro.idioma.name,
-            editorial = libro.editorial,
-            fechaPublicacion = libro.fechaPublicacion,
-            estado = libro.estado.name,
-            duenioId = libro.duenioId,
-            duenioNombre = libro.duenioNombre ?: "Desconocido",
-            bibliokarma = 0,
-            resenias = libro.resenias,
+            libro.id!!.toHexString(),
+            libro.imgUrl,
+            libro.titulo,
+            libro.titulo,
+            libro.descripcion,
+            libro.genero.name,
+            libro.ratingPromedio,
+            libro.autor,
+            libro.cantidadPaginas,
+            libro.isbn13,
+            libro.idioma.name,
+            libro.editorial,
+            libro.fechaPublicacion,
+            libro.estado.name,
+            libro.duenioNombre ?: "Desconocido",
+            0,
+            libro.resenias,
         )
     }
 
