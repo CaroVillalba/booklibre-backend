@@ -41,23 +41,29 @@ import java.time.temporal.ChronoUnit
 class LibroService {
     @Autowired
     private lateinit var analyticsService: AnalyticsService
+
     @Autowired
     private lateinit var libroRepository: LibroRepository
+
     @Autowired
     private lateinit var usuarioService: UsuarioService
+
     @Autowired
     private lateinit var rankingService: RankingService
+
     @Autowired
     private lateinit var reservaRepository: ReservaRepository
+
     @Autowired
     private lateinit var libroCacheRepository: LibroCacheRepository
+
     @Autowired
     private lateinit var libroEstadoRepository: LibroEstadoRepository
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     fun obtenerActivoPorId(id: ObjectId): Libro = libroRepository.findByIdAndActivoTrue(id)
-            .orElseThrow { ElementDoesNotExistException("Libro $id no encontrado") }
+        .orElseThrow { ElementDoesNotExistException("Libro $id no encontrado") }
 
     fun obtenerLibroParaEdicion(id: ObjectId, userId: Long): Libro {
         val libro = obtenerActivoPorId(id)
@@ -113,8 +119,14 @@ class LibroService {
         }
     }
 
-    private fun obtenerYProcesarLibrosDeMongo(idsCacheados: Set<String>, faltan: Int, lector: Usuario, hoy: LocalDate): List<LibroDTO> {
-        val librosMongo = libroRepository.searchPaged("", listOf(), null, null, "", "", hoy, hoy, false, 0, 6, "clickCount", -1).data
+    private fun obtenerYProcesarLibrosDeMongo(
+        idsCacheados: Set<String>,
+        faltan: Int,
+        lector: Usuario,
+        hoy: LocalDate
+    ): List<LibroDTO> {
+        val librosMongo =
+            libroRepository.searchPaged("", listOf(), null, null, "", "", hoy, hoy, false, 0, 6, "clickCount", -1).data
 
         val filtrados = librosMongo
             .filter { it.id!!.toHexString() !in idsCacheados }
@@ -138,7 +150,12 @@ class LibroService {
         return clickCounts.associate { it._id.toHexString() to it.cantidadClicks.toInt() }
     }
 
-    private fun mapearLibroMongoADTO(libro: Libro, clicksPorLibro: Map<String, Int>, lector: Usuario, hoy: LocalDate): LibroDTO {
+    private fun mapearLibroMongoADTO(
+        libro: Libro,
+        clicksPorLibro: Map<String, Int>,
+        lector: Usuario,
+        hoy: LocalDate
+    ): LibroDTO {
         val libroId = libro.id!!.toHexString()
         val score = (clicksPorLibro[libroId] ?: 0).toDouble()
 
@@ -165,7 +182,8 @@ class LibroService {
             else -> "clickCount"
         }
 
-        val direction = if (filtros.direction.equals("desc", ignoreCase = true)) Sort.Direction.DESC else  Sort.Direction.ASC
+        val direction =
+            if (filtros.direction.equals("desc", ignoreCase = true)) Sort.Direction.DESC else Sort.Direction.ASC
 
         val sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "_id"))
         val pageRequest = PageRequest.of(filtros.page, filtros.size, sort)
@@ -213,7 +231,7 @@ class LibroService {
         libroCacheRepository.saveAll(librosDTO.map { LibroCache(it.id, it) })
 
         val resultado = PageMapper.toDTO(
-            librosDTO,filtros.page,
+            librosDTO, filtros.page,
             filtros.size,
             librosPage.metadata.first().total
         )
@@ -239,7 +257,7 @@ class LibroService {
                 EstadoLibro.valueOf(libro.estado),
                 userId,
                 usuarioService.getUsuarioPorId(userId).nombre
-                )
+            )
 
             "COLECCIONABLE" -> LibroColeccionable(
                 libro.imgUrl,
@@ -367,10 +385,9 @@ class LibroService {
         )
     }
 
-    private fun tieneReservasFuturas(libroId: ObjectId): Boolean = reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
+    private fun tieneReservasFuturas(libroId: ObjectId): Boolean =
+        reservaRepository.existsByLibroIdAndFechaDesdeAfter(libroId, LocalDate.now())
 
-
-    }
 
     fun getEstadoCatalogo(): EstadoCatalogoKPI {
         val proj = libroEstadoRepository.getEstadoCatalogo(LocalDate.now())
