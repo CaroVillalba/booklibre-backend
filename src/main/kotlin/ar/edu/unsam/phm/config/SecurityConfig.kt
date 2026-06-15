@@ -13,11 +13,12 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.web.servlet.config.annotation.CorsRegistry
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 @EnableWebSecurity
@@ -33,18 +34,19 @@ class SecurityConfig {
     @Bean
     fun securityFilterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
         return httpSecurity
-            .cors(Customizer.withDefaults())
+            .cors { it.configurationSource(corsConfigurationSource()) }
             .csrf { it.disable() }
             .authorizeHttpRequests {
+                it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                 // públicos
                 it.requestMatchers("/v1/auth/**").permitAll()
                 it.requestMatchers("/error").permitAll()
-                it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                //graphql
+
+                // graphql
                 it.requestMatchers("/graphiql").permitAll()
                 it.requestMatchers("/graphql").permitAll()
 
-                // Libros → solo publicadores
                 it.requestMatchers("/v1/libros/*/edicion")
                     .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
@@ -57,7 +59,6 @@ class SecurityConfig {
                 it.requestMatchers(HttpMethod.DELETE, "/v1/libros/*")
                     .hasAnyAuthority(TipoUsuario.PUBLICADOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
-                // Reservas → solo lectores
                 it.requestMatchers(HttpMethod.POST, "/v1/reservas")
                     .hasAnyAuthority(TipoUsuario.LECTOR.name, TipoUsuario.LECTOR_PUBLICADOR.name)
 
@@ -80,20 +81,20 @@ class SecurityConfig {
     fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
 
     @Bean
-    fun corsConfigurer(): WebMvcConfigurer {
-        return object : WebMvcConfigurer {
-            override fun addCorsMappings(registry: CorsRegistry) {
+    fun corsConfigurationSource(): CorsConfigurationSource {
+        val configuration = CorsConfiguration()
 
-                val origins = allowedOrigins.split(",").toTypedArray()
+        val origins = allowedOrigins.split(",").map { it.trim() }
+        configuration.allowedOrigins = origins
 
-                registry.addMapping("/**")
-                    .allowedOrigins(*origins)
-                    .allowedHeaders("*")
+        // Métodos y headers permitidos
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        configuration.allowedHeaders = listOf("*")
+        configuration.exposedHeaders = listOf("WWW-Authenticate")
+        configuration.allowCredentials = true
 
-                    .allowedMethods("POST", "GET", "PATCH", "DELETE", "OPTIONS")
-                    .allowCredentials(true)
-                    .exposedHeaders("WWW-Authenticate")
-            }
-        }
+        val source = UrlBasedCorsConfigurationSource()
+        source.registerCorsConfiguration("/**", configuration)
+        return source
     }
 }
