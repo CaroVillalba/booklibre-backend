@@ -18,7 +18,6 @@ data class LibroDetalleDTO(
     val editorial: String,
     val fechaPublicacion: LocalDate,
     val estado: String,
-    val duenioId: Long?,
     val duenioNombre: String,
     var bibliokarma: Int,
     val resenias: List<ReseniaEmbebida>
