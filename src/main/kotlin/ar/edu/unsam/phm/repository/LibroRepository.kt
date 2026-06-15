@@ -243,13 +243,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ): LibroUsuarioPageProjection
 
 
-    @Aggregation(pipeline = [
-        "{ '\$match': { 'ratingPromedio': { '\$gt': 0.0 } } }",
 
-        "{ '\$group': { '_id': '\$_class', 'promedioCalificacion': { '\$avg': '\$ratingPromedio' } } }",
-
-        "{ '\$project': { 'tipoLibro': '\$_id', 'promedioCalificacion': 1, '_id': 0 } }"
-    ])
-    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }
 

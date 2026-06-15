@@ -2,6 +2,7 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Resenia
 import ar.edu.unsam.phm.domain.Reserva
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import org.bson.types.ObjectId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -70,4 +71,13 @@ interface ReservaRepository : JpaRepository<Reserva, Long> {
     """
     )
     fun findReseniaByLibroId(@Param("id") libroId: ObjectId, pageable: Pageable): Page<Resenia>
+
+    @Query("""
+        SELECT new ar.edu.unsam.phm.dto.PromedioPorTipoDTO(r.tipoLibro, AVG(re.rating))
+        FROM Reserva r
+        JOIN r.resenia re
+        WHERE re IS NOT NULL
+        GROUP BY r.tipoLibro
+    """)
+    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }
