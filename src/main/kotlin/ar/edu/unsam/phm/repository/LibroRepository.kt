@@ -2,8 +2,6 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
-import ar.edu.unsam.phm.repository.projections.ClickCountProjection
 import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
@@ -24,51 +22,51 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Aggregation(pipeline = [
-        // 1. Filtrado
+        // Filtrado
         $$"""
             {
-            $match: {
-                'activo': true,
-                $and: [
-                    {
-                        $or: [
-                            { 'titulo': { $regex: ?0, $options: 'i' } },
-                            { 'autor': { $regex: ?0, $options: 'i' } }
-                        ]
-                    },
-                    {
-                        $or: [
-                            { 'cantidadPaginas': { $gte: ?2 } },
-                            { $expr: { $eq: [?2, null] } }
-                        ]
-                    },
-                    {
-                        $or: [
-                            { 'cantidadPaginas': { $lte: ?3 } },
-                            { $expr: { $eq: [?3, null] } }
-                        ]
-                    },
-                    { 'isbn13': { $regex: ?4, $options: 'i' } },
-                    {
-                        $or: [
-                            { 'duenioNombre': { $regex: ?5, $options: 'i' } },
-                            { $expr: { $eq: [?5, null] } }
-                        ]
-                    }
-                ],
-                'reservas': {
-                    $not: {
-                        $elemMatch: {
-                            $and: [
-                                { 'fechaDesde': { $lte: ?7 } },
-                                { 'fechaHasta': { $gte: ?6 } }
+                $match: {
+                    'activo': true,
+                    $and: [
+                        {
+                            $or: [
+                                { 'titulo': { $regex: ?0, $options: 'i' } },
+                                { 'autor': { $regex: ?0, $options: 'i' } }
                             ]
+                        },
+                        {
+                            $or: [
+                                { 'cantidadPaginas': { $gte: ?2 } },
+                                { $expr: { $eq: [?2, null] } }
+                            ]
+                        },
+                        {
+                            $or: [
+                                { 'cantidadPaginas': { $lte: ?3 } },
+                                { $expr: { $eq: [?3, null] } }
+                            ]
+                        },
+                        { 'isbn13': { $regex: ?4, $options: 'i' } },
+                        {
+                            $or: [
+                                { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                                { $expr: { $eq: [?5, null] } }
+                            ]
+                        }
+                    ],
+                    'reservas': {
+                        $not: {
+                            $elemMatch: {
+                                $and: [
+                                    { 'fechaDesde': { $lte: ?7 } },
+                                    { 'fechaHasta': { $gte: ?6 } }
+                                ]
+                            }
                         }
                     }
                 }
             }
-        }
-    """,
+        """,
         $$$"""
         {
           "$lookup": {
@@ -88,7 +86,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
           }
         }
         """,
-        // 3. Calcula clickCount
+        // Calcula clickCount
         $$$"""
             {
               "$addFields": {
@@ -98,8 +96,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
               }
             }
         """,
-        // 4. Filtro dinámico para filtar por generos
-        // 2. Filtro dinámico para filtar por géneros
+        // Filtro dinámico para filtar por generos
         $$"""
         {
           $match: {
@@ -125,7 +122,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         $sort: { ?11: ?12 }
         }
         """,
-        // La foquin paginacion
         // Paginación
         $$$"""
             {
@@ -159,64 +155,6 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortBy: String,
         sortOrder: Int
     ): LibroHomePageProjection
-
-    @Aggregation(pipeline = [
-        $$"""
-            {
-              $match: {
-                _id: { $in: ?0 }
-              }
-            }
-        """,
-        $$$"""
-            {
-                $lookup: {
-                    "from": "clicksLibro",
-                    "let": {
-                        libroId: "$_id"
-                    },
-                    "pipeline": [
-                        {
-                            $match: {
-                                $expr: {
-                                    $eq: ["$libroId", "$$libroId"]
-                                }
-                            }
-                        },
-                        {
-                            $count: "cantidadClicks"
-                        }
-                    ],
-                    "as": "clicks"
-                }
-            }
-        """,
-        $$"""
-            {
-                $addFields: {
-                  cantidadClicks: {
-                    $ifNull: [
-                      {
-                        $arrayElemAt: [
-                          "$clicks.cantidadClicks",
-                          0
-                        ]
-                      },
-                      0
-                    ]
-                  }
-                }
-            }
-        """,
-        $$"""
-            {
-                $project: {
-                    cantidadClicks: 1
-                }
-            }
-        """
-    ])
-    fun obtenerClicks(librosIds: List<ObjectId>): List<ClickCountProjection>
 
     ////////////////////////////////////////
 
