@@ -4,6 +4,7 @@ import ar.edu.unsam.phm.domain.*
 import ar.edu.unsam.phm.dto.FiltroPrestamosDTO
 import ar.edu.unsam.phm.dto.PageDTO
 import ar.edu.unsam.phm.dto.PrestamoDTO
+import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
 import ar.edu.unsam.phm.dto.ReservaDTO
 import ar.edu.unsam.phm.exception.BusinessException
 import ar.edu.unsam.phm.exception.ElementDoesNotExistException
@@ -105,7 +106,7 @@ class ReservaService(
         filtros: FiltroPrestamosDTO
     ): PageDTO<PrestamoDTO> {
 
-        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by( filtros.sortBy))
+        val pageable = PageRequest.of(filtros.page, filtros.size, Sort.by(filtros.sortBy).and(Sort.by(Sort.Direction.ASC, "id")))
 
         val esPrestadoAMi = filtros.tipo.uppercase() == "PRESTADOS_A_MI"
 
@@ -158,5 +159,9 @@ class ReservaService(
             )
         )
         libroRepository.save(libro)
+    }
+
+    fun getAnalisisCalificaciones() : List<PromedioPorTipoDTO>{
+        return reservaRepository.obtenerPromedioCalificacionPorTipo()
     }
 }

@@ -2,8 +2,6 @@ package ar.edu.unsam.phm.repository
 
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
-import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
-import ar.edu.unsam.phm.repository.projections.LibroConClicksProjection
 import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
@@ -275,15 +273,5 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortField: String,
         sortDirection: Int
     ): LibroUsuarioPageProjection
-
-
-    @Aggregation(pipeline = [
-        $$"{ '$match': { 'ratingPromedio': { '$gt': 0.0 } } }",
-
-        $$"{ '$group': { '_id': '$_class', 'promedioCalificacion': { '$avg': '$ratingPromedio' } } }",
-
-        $$"{ '$project': { 'tipoLibro': '$_id', 'promedioCalificacion': 1, '_id': 0 } }"
-    ])
-    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }
 
