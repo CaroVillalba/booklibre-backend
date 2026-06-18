@@ -6,7 +6,6 @@ import ar.edu.unsam.phm.dto.LibroDetalleDTO
 import ar.edu.unsam.phm.dto.LibroFormDTO
 import ar.edu.unsam.phm.exception.TipoLibroDesconocidoException
 import ar.edu.unsam.phm.repository.UsuarioRepository
-import ar.edu.unsam.phm.repository.projections.LibroConClicksProjection
 
 object LibroMapper {
     lateinit var usuarioRepository: UsuarioRepository
@@ -31,27 +30,6 @@ object LibroMapper {
             libro.duenioNombre ?: "Desconocido"
         ).apply {
             id = libro.id!!.toHexString()
-        }
-    }
-
-    fun toDTO(libro: LibroConClicksProjection): LibroDTO {
-        return LibroDTO(
-            libro.imgUrl,
-            libro.titulo,
-            libro.tipo,
-            libro.descripcion,
-            libro.genero,
-            libro.rating,
-            libro.autor,
-            libro.cantidadPaginas,
-            libro.isbn13,
-            libro.idioma,
-            libro.editorial,
-            libro.fechaPublicacion,
-            libro.estado,
-            libro.duenioNombre
-        ).apply {
-            id = libro.id.toHexString()
         }
     }
 
