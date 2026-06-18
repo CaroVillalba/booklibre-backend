@@ -25,6 +25,7 @@ class FeedLibroAgregado (
     usuario: String,
     @Column val titulo: String,
     @Column val autor: String,
+    @Column val imgUrl: String
 ): FeedActividadReciente (tipoEvento, fecha, usuario)
 
 class FeedReservaConfirmada (

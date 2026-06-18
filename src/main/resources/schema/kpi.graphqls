@@ -39,6 +39,7 @@ type FeedLibroAgregado implements FeedActividadReciente {
     usuario: String!
     titulo: String
     autor: String
+    imgUrl: String
 }
 
 type FeedReservaConfirmada implements FeedActividadReciente {
