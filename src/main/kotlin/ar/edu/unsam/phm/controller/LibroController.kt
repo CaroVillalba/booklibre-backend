@@ -26,7 +26,7 @@ import java.time.LocalDate
 
 @RestController
 @RequestMapping("/v1/libros")
-@CrossOrigin(origins = ["http://localhost:5173"])
+//@CrossOrigin(origins = ["http://localhost:5173"])
 class LibroController {
     @Autowired
     private lateinit var reservaService: ReservaService
