@@ -6,11 +6,14 @@ server:
     include-message: always
 
 spring:
+  jackson:
+    mapper:
+      default-view-inclusion: true
   #   base de datos posta
   datasource:
-    url: jdbc:postgresql://0.0.0.0:5432/booklibre
-    username: postgres
-    password: postgres
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -25,8 +28,9 @@ spring:
 
   data:
     mongodb:
-      uri: mongodb://localhost:27017/booklibre
+      uri: ${MONGO_URI}
       auto-index-creation: true
+#      uri: mongodb://localhost:27017/booklibre
     redis:
       host: localhost
       port: 6379

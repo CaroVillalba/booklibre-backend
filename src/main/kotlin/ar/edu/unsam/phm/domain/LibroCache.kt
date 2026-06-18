@@ -13,5 +13,5 @@ class LibroCache (
     val libro: LibroDTO,
 
     @TimeToLive
-    val ttl: Long = 86400
+    val ttl: Long = 600 // 10 minutos
 )

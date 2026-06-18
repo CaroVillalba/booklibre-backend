@@ -3,6 +3,7 @@ package ar.edu.unsam.phm.repository
 import ar.edu.unsam.phm.domain.Genero
 import ar.edu.unsam.phm.domain.Libro
 import ar.edu.unsam.phm.dto.PromedioPorTipoDTO
+import ar.edu.unsam.phm.repository.projections.ClickCountProjection
 import ar.edu.unsam.phm.repository.projections.LibroHomePageProjection
 import ar.edu.unsam.phm.repository.projections.LibroUsuarioPageProjection
 import org.bson.types.ObjectId
@@ -25,88 +26,88 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
     @Aggregation(pipeline = [
         // 1. Filtrado
         $$"""
-        {
-        $match: {
-            'activo': true,
-            $and: [
-                {
-                    $or: [
-                        { 'titulo': { $regex: ?0, $options: 'i' } },
-                        { 'autor': { $regex: ?0, $options: 'i' } }
-                    ]
-                },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $gte: ?2 } },
-                        { $expr: { $eq: [?2, null] } }
-                    ]
-                },
-                {
-                    $or: [
-                        { 'cantidadPaginas': { $lte: ?3 } },
-                        { $expr: { $eq: [?3, null] } }
-                    ]
-                },
-                { 'isbn13': { $regex: ?4, $options: 'i' } },
-                {
-                    $or: [
-                        { 'duenioNombre': { $regex: ?5, $options: 'i' } },
-                        { $expr: { $eq: [?5, null] } }
-                    ]
-                }
-            ],
-            'reservas': {
-                $not: {
-                    $elemMatch: {
-                        $and: [
-                            { 'fechaDesde': { $lte: ?7 } },
-                            { 'fechaHasta': { $gte: ?6 } }
-                        ]
+            {
+                $match: {
+                    'activo': true,
+                    $and: [
+                        {
+                            $or: [
+                                { 'titulo': { $regex: ?0, $options: 'i' } },
+                                { 'autor': { $regex: ?0, $options: 'i' } }
+                            ]
+                        },
+                        {
+                            $or: [
+                                { 'cantidadPaginas': { $gte: ?2 } },
+                                { $expr: { $eq: [?2, null] } }
+                            ]
+                        },
+                        {
+                            $or: [
+                                { 'cantidadPaginas': { $lte: ?3 } },
+                                { $expr: { $eq: [?3, null] } }
+                            ]
+                        },
+                        { 'isbn13': { $regex: ?4, $options: 'i' } },
+                        {
+                            $or: [
+                                { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                                { $expr: { $eq: [?5, null] } }
+                            ]
+                        }
+                    ],
+                    'reservas': {
+                        $not: {
+                            $elemMatch: {
+                                $and: [
+                                    { 'fechaDesde': { $lte: ?7 } },
+                                    { 'fechaHasta': { $gte: ?6 } }
+                                ]
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
-""",
+        """,
         // 2. Filtro dinámico para géneros
         $$"""
-    {
-      $match: {
-        $expr: {
-          $or: [
-                {
-                  $and: [
-                    { $eq: [?8, true] },
-                    { $in: ["$genero", ?1] }
+            {
+              $match: {
+                $expr: {
+                  $or: [
+                        {
+                          $and: [
+                            { $eq: [?8, true] },
+                            { $in: ["$genero", ?1] }
+                            ]           
+                        },
+                        {
+                          $eq: [?8, false] 
+                        }
                     ]           
-                },
-                {
-                  $eq: [?8, false] 
                 }
-            ]           
-        }
-      }
-    }
-    """,
-        // 3. Sort — FIX: antes del $facet, usando ?11 y ?12
+              }
+            }
+        """,
+        // 3. Sort
         $$"""{"$sort": {?11: ?12}}""",
         // 4. Paginación
         $$$"""
-        {
-        "$facet": {
-          "metadata": [{ $count: "total"}],
-          "data": [
-            {"$skip": ?9},
-            {"$limit": ?10},
             {
-              "$replaceRoot": {
-                "newRoot": "$$ROOT"
-              }
+            "$facet": {
+              "metadata": [{ $count: "total"}],
+              "data": [
+                {"$skip": ?9},
+                {"$limit": ?10},
+                {
+                  "$replaceRoot": {
+                    "newRoot": "$$ROOT"
+                  }
+                }
+              ]
             }
-          ]
-        }
-      }
-    """
+          }
+        """
     ])
     fun searchPaged(
         titulo: String,
@@ -123,6 +124,64 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortBy: String,
         sortOrder: Int
     ): LibroHomePageProjection
+
+    @Aggregation(pipeline = [
+        $$"""
+            {
+              $match: {
+                _id: { $in: ?0 }
+              }
+            }
+        """,
+        $$$"""
+            {
+                $lookup: {
+                    "from": "clicksLibro",
+                    "let": {
+                        libroId: "$_id"
+                    },
+                    "pipeline": [
+                        {
+                            $match: {
+                                $expr: {
+                                    $eq: ["$libroId", "$$libroId"]
+                                }
+                            }
+                        },
+                        {
+                            $count: "cantidadClicks"
+                        }
+                    ],
+                    "as": "clicks"
+                }
+            }
+        """,
+        $$"""
+            {
+                $addFields: {
+                  cantidadClicks: {
+                    $ifNull: [
+                      {
+                        $arrayElemAt: [
+                          "$clicks.cantidadClicks",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                }
+            }
+        """,
+        $$"""
+            {
+                $project: {
+                    cantidadClicks: 1
+                }
+            }
+        """
+    ])
+    fun obtenerClicks(librosIds: List<ObjectId>): List<ClickCountProjection>
 
     ////////////////////////////////////////
 
@@ -156,7 +215,7 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
             {
               "$addFields": {
                 "clickCount": { 
-                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
+                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total", 0]}, 0]
                  },
                 "reservado": {
                   "$anyElementTrue": {
@@ -241,15 +300,5 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         sortField: String,
         sortDirection: Int
     ): LibroUsuarioPageProjection
-
-
-    @Aggregation(pipeline = [
-        "{ '\$match': { 'ratingPromedio': { '\$gt': 0.0 } } }",
-
-        "{ '\$group': { '_id': '\$_class', 'promedioCalificacion': { '\$avg': '\$ratingPromedio' } } }",
-
-        "{ '\$project': { 'tipoLibro': '\$_id', 'promedioCalificacion': 1, '_id': 0 } }"
-    ])
-    fun obtenerPromedioCalificacionPorTipo(): List<PromedioPorTipoDTO>
 }
 

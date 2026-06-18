@@ -1,23 +1,34 @@
 package ar.edu.unsam.phm.dto
 
+import com.fasterxml.jackson.annotation.JsonView
 import java.time.LocalDate
+import org.springframework.data.annotation.Transient
+
+interface VistaPublica
+interface VistaInterna
 
 data class LibroDTO(
-    val id: String,
-    val imgUrl: String,
-    val titulo: String,
-    val tipo: String,
-    val descripcion: String,
-    val genero: String,
-    val rating: Double?, // null cuando el libro no tiene reseñas todavía
-    val autor: String,
-    val cantidadPaginas: Int,
-    val isbn13: String,
-    val idioma: String,
-    val editorial: String,
-    val fechaPublicacion: LocalDate,
-    val estado: String,
-    val duenioId: Long?,
-    val duenioNombre: String,
-    var bibliokarma: Int
-)
+    var imgUrl: String,
+    var titulo: String,
+    var tipo: String,
+    var descripcion: String,
+    var genero: String,
+    var rating: Double?, // null cuando el libro no tiene reseñas todavía
+    var autor: String,
+    var cantidadPaginas: Int,
+    var isbn13: String,
+    var idioma: String,
+    var editorial: String,
+    var fechaPublicacion: LocalDate,
+    var estado: String,
+    var duenioNombre: String,
+) {
+    @Transient
+    var id: String = ""
+
+    @Transient
+    var bibliokarma: Int = 0
+
+    @JsonView(VistaInterna::class)
+    var cantidadDeReservas: Int = 0
+}
