@@ -20,6 +20,7 @@ class DataInitializer(
 ) {
     //Cambiar esto si se corren los test de integracion
     val TESTING: Boolean = false
+    
 
     //para crear un user + un useranalytics
     fun crearUsuario(usuario: Usuario): Usuario {
