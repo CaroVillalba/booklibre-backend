@@ -27,71 +27,106 @@ interface LibroRepository : MongoRepository<Libro, ObjectId> {
         // 1. Filtrado
         $$"""
             {
-                $match: {
-                    'activo': true,
-                    $and: [
-                        {
-                            $or: [
-                                { 'titulo': { $regex: ?0, $options: 'i' } },
-                                { 'autor': { $regex: ?0, $options: 'i' } }
+            $match: {
+                'activo': true,
+                $and: [
+                    {
+                        $or: [
+                            { 'titulo': { $regex: ?0, $options: 'i' } },
+                            { 'autor': { $regex: ?0, $options: 'i' } }
+                        ]
+                    },
+                    {
+                        $or: [
+                            { 'cantidadPaginas': { $gte: ?2 } },
+                            { $expr: { $eq: [?2, null] } }
+                        ]
+                    },
+                    {
+                        $or: [
+                            { 'cantidadPaginas': { $lte: ?3 } },
+                            { $expr: { $eq: [?3, null] } }
+                        ]
+                    },
+                    { 'isbn13': { $regex: ?4, $options: 'i' } },
+                    {
+                        $or: [
+                            { 'duenioNombre': { $regex: ?5, $options: 'i' } },
+                            { $expr: { $eq: [?5, null] } }
+                        ]
+                    }
+                ],
+                'reservas': {
+                    $not: {
+                        $elemMatch: {
+                            $and: [
+                                { 'fechaDesde': { $lte: ?7 } },
+                                { 'fechaHasta': { $gte: ?6 } }
                             ]
-                        },
-                        {
-                            $or: [
-                                { 'cantidadPaginas': { $gte: ?2 } },
-                                { $expr: { $eq: [?2, null] } }
-                            ]
-                        },
-                        {
-                            $or: [
-                                { 'cantidadPaginas': { $lte: ?3 } },
-                                { $expr: { $eq: [?3, null] } }
-                            ]
-                        },
-                        { 'isbn13': { $regex: ?4, $options: 'i' } },
-                        {
-                            $or: [
-                                { 'duenioNombre': { $regex: ?5, $options: 'i' } },
-                                { $expr: { $eq: [?5, null] } }
-                            ]
-                        }
-                    ],
-                    'reservas': {
-                        $not: {
-                            $elemMatch: {
-                                $and: [
-                                    { 'fechaDesde': { $lte: ?7 } },
-                                    { 'fechaHasta': { $gte: ?6 } }
-                                ]
-                            }
                         }
                     }
                 }
             }
+        }
+    """,
+        $$$"""
+        {
+          "$lookup": {
+            "from": "clicksLibro",
+            "let": {
+              "libroId": "$_id"
+            },
+            "pipeline": [
+              {
+                "$match": {"$expr": {"$eq": ["$libroId","$$libroId"]}}
+              },
+              {
+                "$count": "total"
+              }
+            ],
+            "as": "clickInfo"
+          }
+        }
         """,
-        // 2. Filtro dinámico para géneros
-        $$"""
+        // 3. Calcula clickCount
+        $$$"""
             {
-              $match: {
-                $expr: {
-                  $or: [
-                        {
-                          $and: [
-                            { $eq: [?8, true] },
-                            { $in: ["$genero", ?1] }
-                            ]           
-                        },
-                        {
-                          $eq: [?8, false] 
-                        }
-                    ]           
-                }
+              "$addFields": {
+                "clickCount": { 
+                    "$ifNull": [{"$arrayElemAt": ["$clickInfo.total",0]},0]
+                 }
               }
             }
         """,
-        // 3. Sort
-        $$"""{"$sort": {?11: ?12}}""",
-        // 4. Paginación
+        // 4. Filtro dinámico para filtar por generos
+        // 2. Filtro dinámico para filtar por géneros
+        $$"""
+        {
+          $match: {
+            $expr: {
+              $or: [
+                    {
+                      $and: [
+                        { $eq: [?8, true] },
+                        { $in: ["$genero", ?1] }
+                        ]           
+                    },
+                    {
+                      $eq: [?8, false] 
+                    }
+                ]           
+            }
+          }
+        }
+        """,
+        // Sort por clicks
+        $$"""
+        {
+        $sort: { ?11: ?12 }
+        }
+        """,
+        // La foquin paginacion
+        // Paginación
         $$$"""
             {
             "$facet": {

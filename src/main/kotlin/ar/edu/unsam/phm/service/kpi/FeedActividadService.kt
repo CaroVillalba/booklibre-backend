@@ -6,6 +6,7 @@ import ar.edu.unsam.phm.dto.kpi.FeedReservaConfirmada
 import ar.edu.unsam.phm.repository.LibroRepository
 import ar.edu.unsam.phm.repository.ReservaRepository
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
@@ -18,8 +19,7 @@ class FeedActividadService {
     @Autowired
     private lateinit var reservaRepository: ReservaRepository
 
-    fun obtenerActividadReciente(): List<FeedActividadReciente> {
-        // Quiere que el feed sean los ultimos 5 eventos. Me traigo los ultimos 5 libros y las ultimas 5 reservas.
+    fun getReservas(): List<FeedReservaConfirmada> {
         val reservasPageRequest = PageRequest.of(
             0,
             5,
@@ -27,19 +27,19 @@ class FeedActividadService {
         )
         val reservas = reservaRepository.findAll(reservasPageRequest)
 
-
-        val reservasKPI = reservas.map {
-            reserva ->
+        return reservas.map {
+                reserva ->
             FeedReservaConfirmada(
                 "reservaConfirmada",
                 reserva.fechaAgregado.toString(),
                 reserva.lector.nombre,
                 reserva.fechaDesde.toString(),
                 reserva.fechaHasta.toString()
-                )
-        }
+            )
+        }.toList()
+    }
 
-
+    fun getLibros(): List<FeedLibroAgregado> {
         val librosPageRequest = PageRequest.of(
             0,
             5,
@@ -48,17 +48,23 @@ class FeedActividadService {
 
         val libros = libroRepository.findAll(librosPageRequest)
 
-
-        val librosKPI = libros.map {
-            libro ->
+        return libros.map {
+                libro ->
             FeedLibroAgregado(
                 "libroAgregado",
                 libro.fechaAgregado.toString(),
                 libro.duenioNombre!!,
                 libro.titulo,
-                libro.autor
+                libro.autor,
+                libro.imgUrl
             )
-        }
+        }.toList()
+    }
+
+    fun obtenerActividadReciente(): List<FeedActividadReciente> {
+        // Quiere que el feed sean los ultimos 5 eventos. Me traigo los ultimos 5 libros y las ultimas 5 reservas.
+        val reservasKPI = getReservas()
+        val librosKPI = getLibros()
 
         val feed = (reservasKPI + librosKPI)
             .sortedByDescending { it.fecha } // Asegúrate de que 'fecha' es comparable
