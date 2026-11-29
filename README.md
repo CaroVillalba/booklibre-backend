@@ -1,6 +1,10 @@
-# BookLibre - Backend - Programación con herramientas modernas
-
 <div align="center">
+
+<h1>📚 BookLibre</h1>
+
+<h3>Backend · Programación con herramientas modernas</h3>
+
+<p><i>Plataforma de préstamo de libros entre usuarios</i></p>
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Spring](https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white)
@@ -18,6 +22,8 @@
 ![Render](https://img.shields.io/badge/Render-%2346E3B7.svg?style=for-the-badge&logo=render&logoColor=white)
 
 </div>
+
+---
 
 ## Descripción del proyecto
 
