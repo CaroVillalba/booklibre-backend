@@ -25,6 +25,22 @@
 
 ---
 
+## Índice
+
+* [Descripción del proyecto](#descripción-del-proyecto)
+* [Funcionalidades](#funcionalidades)
+* [Arquitectura y persistencia políglota](#arquitectura-y-persistencia-políglota)
+  * [DER PostgreSQL](#der-de-postgresql)
+  * [DER MongoDB](#der-de-mongodb)
+  * [Estructuras en Redis](#estructuras-en-redis)
+  * [UML](#diagrama-uml)
+* [Tecnologías utilizadas](#tecnologías-utilizadas)
+* [Requisitos para ejecutar el proyecto](#requisitos-para-ejecutar-el-proyecto)
+* [Como correr el proyecto](#cómo-correr-el-proyecto)
+* [Deploy](#deploy)
+* [Apredizajes](#aprendizajes)
+* [Equipo de trabajo](#equipo-de-trabajo)
+ 
 ## Descripción del proyecto
 
 **BookLibre** es una aplicación de préstamo de libros entre usuarios. Cualquier usuario puede **subir libros** a la plataforma o **pedir prestados** los que otros publicaron. Este repositorio contiene el backend, desarrollado en **Kotlin con Spring Boot**.
@@ -58,6 +74,339 @@ El proyecto fue **desplegado en Render**, tanto el backend como el frontend.
 * **MongoDB** almacena el catálogo. Su modelo de documentos permite guardar libros con atributos variables y buscarlos con flexibilidad.
 * **Redis** guarda el ranking del inicio. Al ser una base en memoria, permite leerlo rápido y actualizarlo con frecuencia.
 * **PostgreSQL** guarda las transacciones de los préstamos. Al ser datos delicados, se necesita consistencia y garantías transaccionales (ACID).
+
+## DER de PostgreSQL
+
+Las tablas se generan automáticamente desde las entidades JPA (`ddl-auto: update`). Los libros viven en MongoDB, por eso las referencias a ellos son **lógicas**: se guarda el `ObjectId` del libro, sin clave foránea.
+
+```mermaid
+erDiagram
+    USUARIOS ||--o{ RESERVA : "lector"
+    USUARIOS ||--o{ RESENIA : "autor"
+    USUARIOS ||..o{ RESERVA : "dueño del libro (lógica)"
+    RESERVA |o--o| RESENIA : "tiene"
+    LIBROS_ESTADO ||..o{ RESERVA : "mongo_id = libro_id (lógica)"
+
+    USUARIOS {
+        bigint id PK
+        string nombre
+        string descripcion
+        string email UK
+        string celular
+        string ciudad
+        string tipo_usuario "LECTOR, PUBLICADOR o LECTOR_PUBLICADOR"
+        int biblio_karmas
+        string foto_perfil
+        date fecha_registro
+        string password "hash BCrypt"
+    }
+
+    RESERVA {
+        bigint id PK
+        bigint lector_id FK
+        bytea libro_id "ObjectId del libro en MongoDB"
+        date fecha_desde
+        date fecha_hasta
+        string titulo_libro
+        string autor_libro
+        string img_url_libro
+        string tipo_libro
+        bigint duenio_id "referencia lógica a USUARIOS"
+        string duenio_nombre
+        int bibliokarmas_calculados
+        datetime fecha_agregado
+        bigint resenia_id FK
+    }
+
+    RESENIA {
+        bigint id PK
+        double rating
+        string texto
+        date fecha
+        bigint autor_id FK
+        string calculated_usuario_nombre
+    }
+
+    REFRESH_TOKENS {
+        bigint id PK
+        string token_hash UK
+        string username "email del usuario"
+        datetime expiration_date
+        boolean revoked
+    }
+
+    LIBROS_ESTADO {
+        bigint id PK
+        bytea mongo_id "ObjectId del libro en MongoDB"
+        boolean activo
+    }
+```
+
+## DER de MongoDB
+
+Colecciones `libros` y `clicksLibro`. El libro **embebe** sus reservas y sus últimas 3 reseñas, y cada click referencia al libro por su `libroId`.
+
+```mermaid
+erDiagram
+    LIBROS ||--o{ RESERVA_EMBEBIDA : "embebe"
+    LIBROS ||--o{ RESENIA_EMBEBIDA : "embebe las últimas 3"
+    LIBROS ||--o{ CLICKS_LIBRO : "referenciado por libroId"
+
+    LIBROS {
+        objectid id PK
+        string tipo "COMUN, DEDICATORIA o COLECCIONABLE"
+        string imgUrl
+        string titulo
+        string descripcion
+        string genero
+        string autor
+        int cantidadPaginas
+        string isbn13
+        string idioma
+        string editorial
+        date fechaPublicacion
+        string estado
+        long duenioId
+        string duenioNombre
+        int cantidadDeReservas
+        boolean activo
+        datetime fechaAgregado
+        double ratingPromedio
+    }
+
+    RESERVA_EMBEBIDA {
+        date fechaDesde
+        date fechaHasta
+    }
+
+    RESENIA_EMBEBIDA {
+        long autorId
+        string autorNombre
+        double rating
+        string texto
+    }
+
+    CLICKS_LIBRO {
+        objectid id PK
+        string nombreUsuario
+        datetime tiempo
+        objectid libroId FK
+    }
+```
+
+## Estructuras en Redis
+
+| Dato | Clave | Estructura | Contenido | Vigencia |
+| --- | --- | --- | --- | --- |
+| Ranking de libros populares | `ranking` | Sorted Set | Miembro: id del libro. Score: cantidad de clicks | Sin vencimiento |
+| Posiciones del leaderboard | `leaderboard:ranking` | Sorted Set | Miembro: id del usuario. Score: BiblioKarmas | 30 minutos |
+| Datos del leaderboard | `leaderboard:usuarios` | Hash | Id del usuario → JSON con nombre y BiblioKarmas | 30 minutos |
+| Caché de libros | `libro:{id}` | Hash (`@RedisHash`) | `LibroDTO` | 10 minutos |
+
+* El **ranking** alimenta el top 10 del inicio y el KPI de tasa de conversión (top 5).
+* El **leaderboard** se calcula desde PostgreSQL (top 5 de usuarios) y se cachea. Si las claves vencieron, se vuelve a calcular.
+
+## Diagrama UML
+
+Muestra solo el **dominio**, agrupado según la base de datos donde se persiste cada clase.
+
+```mermaid
+classDiagram
+    namespace PostgreSQL {
+        class Usuario {
+            +Long id
+            +String nombre
+            +String descripcion
+            +String email
+            +String celular
+            +String ciudad
+            +TipoUsuario tipoUsuario
+            +Int biblioKarmas
+            +String fotoPerfil
+            +LocalDate fechaRegistro
+            +String password
+            +changePassword(String)
+            -getDefaultEncoder() PasswordEncoder
+            +validarCredenciales(String)
+            +realizarReserva(Libro, LocalDate, LocalDate) Reserva
+            +sumarBibliokarmas(Int)
+            +buildUser() User
+        }
+
+        class Reserva {
+            +Long id
+            +ObjectId libroId
+            +LocalDate fechaDesde
+            +LocalDate fechaHasta
+            +String tituloLibro
+            +String autorLibro
+            +String imgUrlLibro
+            +String tipoLibro
+            +Long duenioId
+            +String duenioNombre
+            +Int bibliokarmasCalculados
+            +LocalDateTime fechaAgregado
+            +diasDeReserva() Int
+            +calcularBibliokarmas(Libro) Int
+            +fechasPasadas() Boolean
+            +seSuperponeConRango(LocalDate, LocalDate) Boolean
+            +diasRestantes() Int
+            +estaProximaAVencer() Boolean
+            +estaActiva() Boolean
+            +estaVencida() Boolean
+            +esFutura() Boolean
+            +agregarResenia(Resenia)
+            +validarResenia(Resenia)
+        }
+
+        class Resenia {
+            +Long id
+            +Double rating
+            +String texto
+            +LocalDate fecha
+            +String calculatedUsuarioNombre
+        }
+
+        class RefreshToken {
+            +Long id
+            +String tokenHash
+            +String username
+            +LocalDateTime expirationDate
+            +Boolean revoked
+            +isValid() Boolean
+        }
+
+        class LibroEstado {
+            +Long id
+            +ObjectId mongoId
+            +Boolean activo
+        }
+    }
+
+    namespace MongoDB {
+        class Libro {
+            <<abstract>>
+            +ObjectId id
+            +String imgUrl
+            +String titulo
+            +String descripcion
+            +Genero genero
+            +String autor
+            +Int cantidadPaginas
+            +String isbn13
+            +Idioma idioma
+            +String editorial
+            +LocalDate fechaPublicacion
+            +EstadoLibro estado
+            +Long duenioId
+            +String duenioNombre
+            +Int cantidadDeReservas
+            +Boolean activo
+            +LocalDateTime fechaAgregado
+            +Double ratingPromedio
+            +calcularPlus(Usuario) Int
+            +validar()
+            +agregarReservaEmbebida(ReservaEmbebida)
+            +agregarReseniaEmbebida(ReseniaEmbebida)
+        }
+
+        class LibroComun {
+            +calcularPlus(Usuario) Int
+        }
+
+        class LibroConDedicatoria {
+            +calcularPlus(Usuario) Int
+        }
+
+        class LibroColeccionable {
+            +calcularPlus(Usuario) Int
+        }
+
+        class ReservaEmbebida {
+            +LocalDate fechaDesde
+            +LocalDate fechaHasta
+        }
+
+        class ReseniaEmbebida {
+            +Long autorId
+            +String autorNombre
+            +Double rating
+            +String texto
+        }
+
+        class LogLibro {
+            +ObjectId id
+            +String nombreUsuario
+            +LocalDateTime tiempo
+            +ObjectId libroId
+        }
+    }
+
+    namespace Redis {
+        class LibroCache {
+            +String id
+            +LibroDTO libro
+            +Long ttl
+        }
+    }
+
+    class TipoUsuario {
+        <<enumeration>>
+        LECTOR
+        PUBLICADOR
+        LECTOR_PUBLICADOR
+    }
+
+    class EstadoLibro {
+        <<enumeration>>
+        EXCELENTE
+        MUY_BUENO
+        BUENO
+        REGULAR
+        MALO
+    }
+
+    class Genero {
+        <<enumeration>>
+        DRAMA
+        CIENCIA_FICCION
+        ROMANCE
+        AUTOAYUDA
+        DISENO
+        LITERATURA
+    }
+
+    class Idioma {
+        <<enumeration>>
+        FRANCES
+        ESPANOL
+        INGLES
+        PORTUGUES
+    }
+
+    Libro <|-- LibroComun
+    Libro <|-- LibroConDedicatoria
+    Libro <|-- LibroColeccionable
+    Libro "1" *-- "0..*" ReservaEmbebida : reservas
+    Libro "1" *-- "0..3" ReseniaEmbebida : reseñas
+
+    Reserva "0..*" --> "1" Usuario : lector
+    Reserva "1" *-- "0..1" Resenia
+    Resenia "0..*" --> "1" Usuario : autor
+
+    Usuario --> TipoUsuario
+    Libro --> EstadoLibro
+    Libro --> Genero
+    Libro --> Idioma
+
+    Usuario ..> Reserva : crea
+    Usuario ..> Libro : realizarReserva
+    Libro ..> Usuario : calcularPlus
+    Reserva ..> Libro : libroId
+    LogLibro ..> Libro : libroId
+    LibroEstado ..> Libro : mongoId
+    RefreshToken ..> Usuario : username = email
+```
 
 ## Tecnologías utilizadas
 
